@@ -2518,7 +2518,7 @@ function spawnHybridCapsules(totalCount) {
     if (bedFloorBody) { world.removeBody(bedFloorBody); bedFloorBody = null; }
 
     const gs = getActiveGameSettings();
-    const style = gs.capsuleStyle || 'gacha';
+    const style = gs.capsuleStyle || 'exhibition';
     const total = Math.max(20, Math.min(400, Number(totalCount) || 120));
     STATE.remainingCapsules = total;
     const radius = 0.42;
@@ -2536,7 +2536,6 @@ function spawnHybridCapsules(totalCount) {
                 z = (Math.random() * 2 - 1) * padZ;
             } while (isInChute(x, z));
             const baseY = radius + Math.random() * Math.max(0.2, currentBedHeight - radius * 1.15);
-            // ★ 천장 내부 높이에서 낙하시켜 빠르고 자연스럽게 안착!
             const startY = Math.min(BOX.height - 0.7, baseY + 1.8 + Math.random() * 2.4);
             const isSpec = Math.random() < 0.2;
             const skinKey = isSpec ? (Math.random() < 0.65 ? 'specialGold' : 'specialBlack') : (Math.random() < 0.5 ? 'normalCyan' : 'normalCoral');
@@ -2566,7 +2565,6 @@ function spawnHybridCapsules(totalCount) {
                 ? (-padZ + 0.1 + Math.random() * (padZ * 0.9))
                 : ((Math.random() * 2 - 1) * (padZ - 0.12));
         } while (isInChute(sx, sz));
-        // ★ 절대 천장 밖으로 나가지 않도록 박스 상단 내부(y <= BOX.height - 0.65)에 배치!
         const layerY = currentBedHeight + 1.1 + (i % 6) * 0.52 + Math.random() * 0.35;
         const sy = Math.min(BOX.height - 0.65, layerY);
         group.position.set(sx, sy, sz); scene.add(group);
@@ -2578,7 +2576,6 @@ function spawnHybridCapsules(totalCount) {
     }
     STATE.bedWaveTimer = 1.4;
     STATE.airParticlesActive = false;
-    // ★ 배출구가 아닌 중앙 플레이 대기 위치 상단에서 빠르게 등장!
     clawPos.x = BOX.readyX; clawPos.y = BOX.height + 0.35; clawPos.z = BOX.readyZ;
     clawPrevX = clawPos.x; clawPrevZ = clawPos.z;
     STATE.waitingCapsulesSettle = true;
@@ -2766,197 +2763,207 @@ if (capsules.length === 0) spawnHybridCapsules(gs.capsuleCount);
 
         let lastWarnSec = 6;
         function updateClawGame(dt) {
-    if (APP.activeGame !== 'claw') return;
-    if (STATE.phase === 'CHUTE_ROLL') {
-        if (APP.isHost) {
-            STATE.chuteRollProgress += dt * 0.34; ServerSync.broadcastFastClaw();
-            if (STATE.chuteRollProgress >= 1.0) {
-                document.getElementById('chute-cam-banner').classList.add('hidden'); document.getElementById('chute-flash').style.opacity = '0';
-                if (chuteRimMesh) chuteRimMesh.material.color.setHex((INTERIOR_THEMES[getActiveGameSettings().interiorTheme] || INTERIOR_THEMES.underwater).led);
-                const c = document.getElementById('canvas-container'); updateFixedCamera(c.clientWidth, c.clientHeight);
-                triggerWinFlow(pickPrizeForCapsuleType(STATE.grabbedIsSpecial), '캡슐뽑기');
-                return;
-            }
-        }
-        updateChuteCameraRoll(dt); return;
-    }
-
-    if (!APP.isHost) {
-        SPECTATOR_INTERP.targetX += SPECTATOR_INTERP.vx * dt * 0.45;
-        SPECTATOR_INTERP.targetZ += SPECTATOR_INTERP.vz * dt * 0.45;
-        const lerp = 1 - Math.exp(-22 * dt);
-        clawPos.x += (SPECTATOR_INTERP.targetX - clawPos.x) * lerp;
-        clawPos.y += (SPECTATOR_INTERP.targetY - clawPos.y) * lerp;
-        clawPos.z += (SPECTATOR_INTERP.targetZ - clawPos.z) * lerp;
-        targetClawOpenAngle = SPECTATOR_INTERP.targetOpen;
-        if (STATE.phase === 'POWER_GAUGE') {
-            SPECTATOR_INTERP.gaugePos += SPECTATOR_INTERP.gaugeDir * 152 * dt;
-            if (SPECTATOR_INTERP.gaugePos >= 98) { SPECTATOR_INTERP.gaugePos = 98; SPECTATOR_INTERP.gaugeDir = -1; }
-            else if (SPECTATOR_INTERP.gaugePos <= 2) { SPECTATOR_INTERP.gaugePos = 2; SPECTATOR_INTERP.gaugeDir = 1; }
-            document.getElementById('gauge-pointer').style.left = `${SPECTATOR_INTERP.gaugePos}%`;
-        }
-        return;
-    }
-
-    let activeMotion = false;
-    if (STATE.phase === 'IDLE') {
-        if (STATE.waitingCapsulesSettle) {
-            STATE.introSettleElapsed += dt;
-            const settledCount = capsules.filter(c => c.body.position.y < BOX.clawTopY - 1.4 && Math.abs(c.body.velocity.y) < 1.8).length;
-            const mostlySettled = capsules.length === 0 || (settledCount / capsules.length) >= 0.85;
-            if ((STATE.introSettleElapsed > 0.5 && mostlySettled) || STATE.introSettleElapsed > 1.35) {
-                STATE.waitingCapsulesSettle = false;
-            }
-        }
-        ...
-        // 플레이어가 이미 상단 높이에서 이동을 입력하면 자동 복귀를 즉시 해제하고 조작 인계
-        if (!STATE.waitingCapsulesSettle && STATE.introClawActive && clawPos.y <= BOX.clawTopY + 0.15 && (STATE.moveX !== 0 || STATE.moveZ !== 0)) {
-            clawPos.y = BOX.clawTopY;
-            STATE.introClawActive = false;
-        }
-        if (STATE.introClawActive && !STATE.waitingCapsulesSettle) {
-            const dx = BOX.readyX - clawPos.x, dy = BOX.clawTopY - clawPos.y, dz = BOX.readyZ - clawPos.z;
-            const d = Math.hypot(dx, dy, dz);
-            const step = 6.5 * dt;
-            if (d <= step) {
-                clawPos.x = BOX.readyX; clawPos.y = BOX.clawTopY; clawPos.z = BOX.readyZ;
-                STATE.introClawActive = false;
-            } else {
-                clawPos.x += (dx / d) * step;
-                clawPos.y += (dy / d) * step;
-                clawPos.z += (dz / d) * step;
-                activeMotion = true;
-            }
-        }
-        if (!STATE.waitingCapsulesSettle && !STATE.introClawActive && (STATE.moveX !== 0 || STATE.moveZ !== 0)) {
-            const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4));
-            const spdZ = spdX * 0.86;
-            const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, clawPos.x + STATE.moveX * spdX * dt));
-            const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, clawPos.z + STATE.moveZ * spdZ * dt));
-            const isInChuteZone = (x, z) => (x < BOX.chuteX + 1.55 && z > BOX.chuteZ - 1.65);
-            const wasInChute = isInChuteZone(clawPos.x, clawPos.z);
-            if (!isInChuteZone(nx, nz)) {
-                clawPos.x = nx; clawPos.z = nz;
-            } else if (wasInChute) {
-                if (nx >= clawPos.x) clawPos.x = nx;
-                if (nz <= clawPos.z) clawPos.z = nz;
-            } else {
-                if (!isInChuteZone(nx, clawPos.z)) clawPos.x = nx;
-                if (!isInChuteZone(clawPos.x, nz)) clawPos.z = nz;
-            }
-            activeMotion = true; SoundFX.tick();
-        }
-        targetClawOpenAngle = 0.52;
-    } else if (STATE.phase === 'POWER_GAUGE') {
-        STATE.gaugePos += STATE.gaugeDir * 152 * dt;
-        if (STATE.gaugePos >= 98) { STATE.gaugePos = 98; STATE.gaugeDir = -1; }
-        else if (STATE.gaugePos <= 2) { STATE.gaugePos = 2; STATE.gaugeDir = 1; }
-        document.getElementById('gauge-pointer').style.left = `${STATE.gaugePos}%`; activeMotion = true;
-    } else if (STATE.phase === 'DROPPING') {
-        clawPos.y -= 5.6 * dt; activeMotion = true;
-        const hp = getClawHeadWorldPos(); let stopY = BOX.clawBottomY;
-        for (const cap of capsules) {
-            const distXZ = Math.hypot(cap.body.position.x - hp.x, cap.body.position.z - hp.z);
-            if (distXZ < 0.85) stopY = Math.max(stopY, cap.body.position.y + 0.96);
-        }
-        if (clawPos.y <= stopY) { clawPos.y = stopY; STATE.phase = 'CLOSING'; STATE.phaseTimer = 0.45; targetClawOpenAngle = 0.08; SoundFX.grab(); evaluateClawGrab(); }
-    } else if (STATE.phase === 'CLOSING') {
-        STATE.phaseTimer -= dt; holdGrabbedCapsule(); activeMotion = true;
-        if (STATE.phaseTimer <= 0) STATE.phase = 'LIFTING';
-    } else if (STATE.phase === 'LIFTING') {
-        clawPos.y += 4.2 * dt; activeMotion = true;
-        holdGrabbedCapsule();
-        if (clawPos.y >= BOX.clawTopY) {
-            clawPos.y = BOX.clawTopY;
-            if (STATE.grabbedCapsule) {
-                STATE.phase = 'MOVING_TO_CHUTE';
-                showToast(STATE.grabbedCapsule.isSpecial ? '✨ 스페셜 캡슐을 잡았습니다!' : '🎁 캡슐을 잡았습니다! 배출구로 이동합니다', 'super');
-            } else {
-                SoundFX.setTension(false); STATE.phase = 'IDLE';
-                STATE.introClawActive = true;
-                SheetAPI.logResult(STATE.currentPlayer, null, '-', '캡슐뽑기');
-                if (STATE.playsLeft > 0) resetTurnTimer();
-                ServerSync.broadcastState();
-            }
-            updateStageHUD();
-        }
-    } else if (STATE.phase === 'MOVING_TO_CHUTE') {
-        const destX = (STATE.willSlip && !STATE.slipTriggered) ? STATE.slipTargetX : BOX.chuteX;
-        const destZ = (STATE.willSlip && !STATE.slipTriggered) ? STATE.slipTargetZ : BOX.chuteZ;
-        const dx = destX - clawPos.x, dz = destZ - clawPos.z, dist = Math.hypot(dx, dz);
-        const step = 4.8 * dt; activeMotion = true;
-        if (dist <= step + 0.05) {
-            clawPos.x = destX; clawPos.z = destZ;
-            if (STATE.willSlip && !STATE.slipTriggered) {
-                STATE.slipTriggered = true;
-                targetClawOpenAngle = 0.72;
-                const cap = STATE.grabbedCapsule;
-                if (cap) {
-                    cap.body.collisionResponse = true;
-                    cap.body.velocity.set((Math.random()-0.5)*0.9, -2.4, (Math.random()-0.5)*0.9);
-                    cap.body.angularVelocity.set((Math.random()-0.5)*4, (Math.random()-0.5)*4, (Math.random()-0.5)*4);
-                    STATE.grabbedCapsule = null;
+            if (APP.activeGame !== 'claw') return;
+            if (STATE.phase === 'CHUTE_ROLL') {
+                if (APP.isHost) {
+                    STATE.chuteRollProgress += dt * 0.34; ServerSync.broadcastFastClaw();
+                    if (STATE.chuteRollProgress >= 1.0) {
+                        document.getElementById('chute-cam-banner').classList.add('hidden'); document.getElementById('chute-flash').style.opacity = '0';
+                        if (chuteRimMesh) chuteRimMesh.material.color.setHex((INTERIOR_THEMES[getActiveGameSettings().interiorTheme] || INTERIOR_THEMES.facade).led);
+                        const c = document.getElementById('canvas-container'); updateFixedCamera(c.clientWidth, c.clientHeight);
+                        triggerWinFlow(pickPrizeForCapsuleType(STATE.grabbedIsSpecial), '캡슐뽑기');
+                        return;
+                    }
                 }
-                SoundFX.setTension(false); SoundFX.fail();
-                showToast('앗! 배출구 코앞에서 캡슐이 떨어졌어요! 💦', 'warn');
-                SheetAPI.logResult(STATE.currentPlayer, null, '-', '캡슐뽑기');
-                STATE.phase = 'IDLE';
-                STATE.introClawActive = true;
-                if (STATE.playsLeft > 0) resetTurnTimer();
-                updateStageHUD();
-                ServerSync.broadcastFastClaw(); ServerSync.broadcastState();
+                updateChuteCameraRoll(dt); return;
+            }
+
+            if (!APP.isHost) {
+                SPECTATOR_INTERP.targetX += SPECTATOR_INTERP.vx * dt * 0.45;
+                SPECTATOR_INTERP.targetZ += SPECTATOR_INTERP.vz * dt * 0.45;
+                const lerp = 1 - Math.exp(-22 * dt);
+                clawPos.x += (SPECTATOR_INTERP.targetX - clawPos.x) * lerp;
+                clawPos.y += (SPECTATOR_INTERP.targetY - clawPos.y) * lerp;
+                clawPos.z += (SPECTATOR_INTERP.targetZ - clawPos.z) * lerp;
+                targetClawOpenAngle = SPECTATOR_INTERP.targetOpen;
+                if (STATE.phase === 'POWER_GAUGE') {
+                    SPECTATOR_INTERP.gaugePos += SPECTATOR_INTERP.gaugeDir * 152 * dt;
+                    if (SPECTATOR_INTERP.gaugePos >= 98) { SPECTATOR_INTERP.gaugePos = 98; SPECTATOR_INTERP.gaugeDir = -1; }
+                    else if (SPECTATOR_INTERP.gaugePos <= 2) { SPECTATOR_INTERP.gaugePos = 2; SPECTATOR_INTERP.gaugeDir = 1; }
+                    document.getElementById('gauge-pointer').style.left = `${SPECTATOR_INTERP.gaugePos}%`;
+                }
                 return;
             }
-            STATE.phase = 'RELEASING_CHUTE'; STATE.phaseTimer = 0.14; targetClawOpenAngle = 0.84;
-            if (STATE.grabbedCapsule) {
-    STATE.grabbedIsSpecial = Boolean(STATE.grabbedCapsule.isSpecial);
-    rebuildTunnelBallMesh(getActiveGameSettings().capsuleStyle || 'gacha', STATE.grabbedCapsule.skinKey, STATE.grabbedIsSpecial);
-                STATE.grabbedCapsule.body.collisionResponse = false;
-                chuteDropState = { vx: (Math.random()-0.5)*1.3, vy: -0.5, vz: (Math.random()-0.5)*1.3, rx: 3.5, rz: (Math.random()-0.5)*5.0, passedRing: false, bounceCount: 0 };
-            }
-            SoundFX.drop();
-        } else {
-            clawPos.x += (dx / dist) * step; clawPos.z += (dz / dist) * step;
-        }
-        holdGrabbedCapsule();
-    } else if (STATE.phase === 'RELEASING_CHUTE') {
-        activeMotion = true; if (STATE.phaseTimer > 0) STATE.phaseTimer -= dt;
-        const cap = STATE.grabbedCapsule;
-        if (cap && STATE.phaseTimer <= 0) {
-            chuteDropState.vy -= 26.0 * dt;
-            cap.body.position.x += chuteDropState.vx * dt;
-            cap.body.position.y += chuteDropState.vy * dt;
-            cap.body.position.z += chuteDropState.vz * dt;
-            cap.body.angularVelocity.set(chuteDropState.rx, 1.5, chuteDropState.rz);
 
-            const dx = cap.body.position.x - BOX.chuteX, dz = cap.body.position.z - BOX.chuteZ, rOff = Math.hypot(dx, dz);
-            const maxOff = cap.body.position.y > BOX.chuteTopY ? 0.45 : 0.25;
-            if (rOff > maxOff) {
-                const nx = dx / rOff, nz = dz / rOff;
-                cap.body.position.x = BOX.chuteX + nx * maxOff; cap.body.position.z = BOX.chuteZ + nz * maxOff;
-                chuteDropState.vx = -nx * 0.8; chuteDropState.vz = -nz * 0.8;
-                if (chuteDropState.bounceCount < 2) { chuteDropState.bounceCount++; SoundFX.mono('B4', '32n'); }
+            let activeMotion = false;
+            if (STATE.phase === 'IDLE') {
+                if (STATE.waitingCapsulesSettle) {
+                    STATE.introSettleElapsed += dt;
+                    const settledCount = capsules.filter(c => c.body.position.y < BOX.clawTopY - 1.4 && Math.abs(c.body.velocity.y) < 1.8).length;
+                    const mostlySettled = capsules.length === 0 || (settledCount / capsules.length) >= 0.85;
+                    if ((STATE.introSettleElapsed > 0.5 && mostlySettled) || STATE.introSettleElapsed > 1.35) {
+                        STATE.waitingCapsulesSettle = false;
+                    }
+                }
+                if (STATE.turnTimerActive && STATE.playsLeft > 0 && !STATE.waitingCapsulesSettle && !STATE.introClawActive) {
+                    STATE.turnTimeLeft -= dt; updateTimerUI();
+                    const sec = Math.ceil(STATE.turnTimeLeft);
+                    if (sec <= 5 && sec > 0 && sec < lastWarnSec) { lastWarnSec = sec; SoundFX.beepWarn(); }
+                    if (STATE.turnTimeLeft <= 0) {
+                        const limit = Math.max(10, Number(getActiveGameSettings().turnTimeLimit) || 30);
+                        STATE.turnTimeLeft = 0; STATE.turnTimerActive = false; lastWarnSec = 6;
+                        showToast(`⏱️ ${limit}초 제한 시간 종료! 집게 자동 하강!`, 'warn');
+                        STATE.playsLeft = Math.max(0, STATE.playsLeft - 1); updateStageHUD();
+                        STATE.gaugeBonus = 0; STATE.phase = 'DROPPING'; SoundFX.drop(); targetClawOpenAngle = 0.72; ServerSync.broadcastState();
+                    }
+                }
+                if (!STATE.waitingCapsulesSettle && STATE.introClawActive && clawPos.y <= BOX.clawTopY + 0.15 && (STATE.moveX !== 0 || STATE.moveZ !== 0)) {
+                    clawPos.y = BOX.clawTopY;
+                    STATE.introClawActive = false;
+                }
+                if (STATE.introClawActive && !STATE.waitingCapsulesSettle) {
+                    const dx = BOX.readyX - clawPos.x, dy = BOX.clawTopY - clawPos.y, dz = BOX.readyZ - clawPos.z;
+                    const d = Math.hypot(dx, dy, dz);
+                    const step = 6.5 * dt;
+                    if (d <= step) {
+                        clawPos.x = BOX.readyX; clawPos.y = BOX.clawTopY; clawPos.z = BOX.readyZ;
+                        STATE.introClawActive = false;
+                    } else {
+                        clawPos.x += (dx / d) * step;
+                        clawPos.y += (dy / d) * step;
+                        clawPos.z += (dz / d) * step;
+                        activeMotion = true;
+                    }
+                }
+                if (!STATE.waitingCapsulesSettle && !STATE.introClawActive && (STATE.moveX !== 0 || STATE.moveZ !== 0)) {
+                    const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4));
+                    const spdZ = spdX * 0.86;
+                    const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, clawPos.x + STATE.moveX * spdX * dt));
+                    const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, clawPos.z + STATE.moveZ * spdZ * dt));
+                    const isInChuteZone = (x, z) => (x < BOX.chuteX + 1.55 && z > BOX.chuteZ - 1.65);
+                    const wasInChute = isInChuteZone(clawPos.x, clawPos.z);
+                    if (!isInChuteZone(nx, nz)) {
+                        clawPos.x = nx; clawPos.z = nz;
+                    } else if (wasInChute) {
+                        if (nx >= clawPos.x) clawPos.x = nx;
+                        if (nz <= clawPos.z) clawPos.z = nz;
+                    } else {
+                        if (!isInChuteZone(nx, clawPos.z)) clawPos.x = nx;
+                        if (!isInChuteZone(clawPos.x, nz)) clawPos.z = nz;
+                    }
+                    activeMotion = true; SoundFX.tick();
+                }
+                targetClawOpenAngle = 0.52;
+            } else if (STATE.phase === 'POWER_GAUGE') {
+                STATE.gaugePos += STATE.gaugeDir * 152 * dt;
+                if (STATE.gaugePos >= 98) { STATE.gaugePos = 98; STATE.gaugeDir = -1; }
+                else if (STATE.gaugePos <= 2) { STATE.gaugePos = 2; STATE.gaugeDir = 1; }
+                document.getElementById('gauge-pointer').style.left = `${STATE.gaugePos}%`; activeMotion = true;
+            } else if (STATE.phase === 'DROPPING') {
+                clawPos.y -= 5.6 * dt; activeMotion = true;
+                const hp = getClawHeadWorldPos(); let stopY = BOX.clawBottomY;
+                for (const cap of capsules) {
+                    const distXZ = Math.hypot(cap.body.position.x - hp.x, cap.body.position.z - hp.z);
+                    if (distXZ < 0.85) stopY = Math.max(stopY, cap.body.position.y + 0.96);
+                }
+                if (clawPos.y <= stopY) { clawPos.y = stopY; STATE.phase = 'CLOSING'; STATE.phaseTimer = 0.45; targetClawOpenAngle = 0.08; SoundFX.grab(); evaluateClawGrab(); }
+            } else if (STATE.phase === 'CLOSING') {
+                STATE.phaseTimer -= dt; holdGrabbedCapsule(); activeMotion = true;
+                if (STATE.phaseTimer <= 0) STATE.phase = 'LIFTING';
+            } else if (STATE.phase === 'LIFTING') {
+                clawPos.y += 4.2 * dt; activeMotion = true;
+                holdGrabbedCapsule();
+                if (clawPos.y >= BOX.clawTopY) {
+                    clawPos.y = BOX.clawTopY;
+                    if (STATE.grabbedCapsule) {
+                        STATE.phase = 'MOVING_TO_CHUTE';
+                        showToast(STATE.grabbedCapsule.isSpecial ? '✨ 스페셜 캡슐을 잡았습니다!' : '🎁 캡슐을 잡았습니다! 배출구로 이동합니다', 'super');
+                    } else {
+                        SoundFX.setTension(false); STATE.phase = 'IDLE';
+                        STATE.introClawActive = true;
+                        SheetAPI.logResult(STATE.currentPlayer, null, '-', '캡슐뽑기');
+                        if (STATE.playsLeft > 0) resetTurnTimer();
+                        ServerSync.broadcastState();
+                    }
+                    updateStageHUD();
+                }
+            } else if (STATE.phase === 'MOVING_TO_CHUTE') {
+                const destX = (STATE.willSlip && !STATE.slipTriggered) ? STATE.slipTargetX : BOX.chuteX;
+                const destZ = (STATE.willSlip && !STATE.slipTriggered) ? STATE.slipTargetZ : BOX.chuteZ;
+                const dx = destX - clawPos.x, dz = destZ - clawPos.z, dist = Math.hypot(dx, dz);
+                const step = 4.8 * dt; activeMotion = true;
+                if (dist <= step + 0.05) {
+                    clawPos.x = destX; clawPos.z = destZ;
+                    if (STATE.willSlip && !STATE.slipTriggered) {
+                        STATE.slipTriggered = true;
+                        targetClawOpenAngle = 0.72;
+                        const cap = STATE.grabbedCapsule;
+                        if (cap) {
+                            cap.body.collisionResponse = true;
+                            cap.body.velocity.set((Math.random()-0.5)*0.9, -2.4, (Math.random()-0.5)*0.9);
+                            cap.body.angularVelocity.set((Math.random()-0.5)*4, (Math.random()-0.5)*4, (Math.random()-0.5)*4);
+                            STATE.grabbedCapsule = null;
+                        }
+                        SoundFX.setTension(false); SoundFX.fail();
+                        showToast('앗! 배출구 코앞에서 캡슐이 떨어졌어요! 💦', 'warn');
+                        SheetAPI.logResult(STATE.currentPlayer, null, '-', '캡슐뽑기');
+                        STATE.phase = 'IDLE';
+                        STATE.introClawActive = true;
+                        if (STATE.playsLeft > 0) resetTurnTimer();
+                        updateStageHUD();
+                        ServerSync.broadcastFastClaw(); ServerSync.broadcastState();
+                        return;
+                    }
+                    STATE.phase = 'RELEASING_CHUTE'; STATE.phaseTimer = 0.14; targetClawOpenAngle = 0.84;
+                    if (STATE.grabbedCapsule) {
+                        STATE.grabbedIsSpecial = Boolean(STATE.grabbedCapsule.isSpecial);
+                        rebuildTunnelBallMesh(getActiveGameSettings().capsuleStyle || 'exhibition', STATE.grabbedCapsule.skinKey, STATE.grabbedIsSpecial);
+                        STATE.grabbedCapsule.body.collisionResponse = false;
+                        chuteDropState = { vx: (Math.random()-0.5)*1.3, vy: -0.5, vz: (Math.random()-0.5)*1.3, rx: 3.5, rz: (Math.random()-0.5)*5.0, passedRing: false, bounceCount: 0 };
+                    }
+                    SoundFX.drop();
+                } else {
+                    clawPos.x += (dx / dist) * step; clawPos.z += (dz / dist) * step;
+                }
+                holdGrabbedCapsule();
+            } else if (STATE.phase === 'RELEASING_CHUTE') {
+                activeMotion = true; if (STATE.phaseTimer > 0) STATE.phaseTimer -= dt;
+                const cap = STATE.grabbedCapsule;
+                if (cap && STATE.phaseTimer <= 0) {
+                    chuteDropState.vy -= 26.0 * dt;
+                    cap.body.position.x += chuteDropState.vx * dt;
+                    cap.body.position.y += chuteDropState.vy * dt;
+                    cap.body.position.z += chuteDropState.vz * dt;
+                    cap.body.angularVelocity.set(chuteDropState.rx, 1.5, chuteDropState.rz);
+
+                    const dx = cap.body.position.x - BOX.chuteX, dz = cap.body.position.z - BOX.chuteZ, rOff = Math.hypot(dx, dz);
+                    const maxOff = cap.body.position.y > BOX.chuteTopY ? 0.45 : 0.25;
+                    if (rOff > maxOff) {
+                        const nx = dx / rOff, nz = dz / rOff;
+                        cap.body.position.x = BOX.chuteX + nx * maxOff; cap.body.position.z = BOX.chuteZ + nz * maxOff;
+                        chuteDropState.vx = -nx * 0.8; chuteDropState.vz = -nz * 0.8;
+                        if (chuteDropState.bounceCount < 2) { chuteDropState.bounceCount++; SoundFX.mono('B4', '32n'); }
+                    }
+                    if (!chuteDropState.passedRing && cap.body.position.y <= BOX.chuteTopY) {
+                        chuteDropState.passedRing = true;
+                        if (chuteRimMesh) chuteRimMesh.material.color.setHex(0x4ade80);
+                        SoundFX.mono('G5', '16n'); SoundFX.mono('C6', '8n', 0.07);
+                    }
+                    if (cap.body.position.y <= 0.65) {
+                        const idx = capsules.indexOf(cap); if (idx !== -1) capsules.splice(idx, 1);
+                        scene.remove(cap.mesh); world.removeBody(cap.body);
+                        STATE.grabbedCapsule = null;
+                        STATE.remainingCapsules = Math.max(0, STATE.remainingCapsules - 1);
+                        updateStageHUD();
+                        SoundFX.setTension(false); SoundFX.chuteRoll();
+                        STATE.phase = 'CHUTE_ROLL'; STATE.chuteRollProgress = 0; lastTubeBounceStage = 0;
+                        document.getElementById('chute-cam-banner')?.classList.remove('hidden');
+                        ServerSync.broadcastFastClaw(); ServerSync.broadcastState();
+                    }
+                }
             }
-            if (!chuteDropState.passedRing && cap.body.position.y <= BOX.chuteTopY) {
-                chuteDropState.passedRing = true;
-                if (chuteRimMesh) chuteRimMesh.material.color.setHex(0x4ade80);
-                SoundFX.mono('G5', '16n'); SoundFX.mono('C6', '8n', 0.07);
-            }
-            if (cap.body.position.y <= 0.65) {
-                const idx = capsules.indexOf(cap); if (idx !== -1) capsules.splice(idx, 1);
-                scene.remove(cap.mesh); world.removeBody(cap.body);
-                STATE.grabbedCapsule = null;
-                STATE.remainingCapsules = Math.max(0, STATE.remainingCapsules - 1);
-                updateStageHUD();
-                SoundFX.setTension(false); SoundFX.chuteRoll();
-                STATE.phase = 'CHUTE_ROLL'; STATE.chuteRollProgress = 0; lastTubeBounceStage = 0;
-                document.getElementById('chute-cam-banner')?.classList.remove('hidden');
-                ServerSync.broadcastFastClaw(); ServerSync.broadcastState();
-            }
+            if (activeMotion) ServerSync.broadcastFastClaw();
         }
-    }
-    if (activeMotion) ServerSync.broadcastFastClaw();
-}
 
         function evaluateClawGrab() {
             const gs = getActiveGameSettings(), hp = getClawHeadWorldPos(), grabY = clawPos.y - 0.95;
@@ -3329,41 +3336,41 @@ cctvSize: Math.max(100, Math.min(260, Number(document.getElementById('admin-cctv
     };
 }
 function loadDraftSrvToDOM(sid) {
-    adminEditingSrv = sid; const s = { ...makeDefaultServerSetting(), ...(draftServerSettings[sid] || {}) };
-    draftServerSettings[sid] = s;
-    document.getElementById('admin-capsule-count').value = s.capsuleCount; document.getElementById('admin-capsule-val').textContent = `${s.capsuleCount}개`;
-document.getElementById('admin-win-rate').value = s.winRate; document.getElementById('admin-winrate-val').textContent = `${s.winRate}%`;
-document.getElementById('admin-overlap-threshold').value = s.overlapThreshold; document.getElementById('admin-overlap-val').textContent = `${s.overlapThreshold}%`;
-document.getElementById('admin-capsule-style').value = s.capsuleStyle || 'exhibition';
-document.getElementById('admin-use-gauge').checked = Boolean(s.useTimingGauge);
-    document.getElementById('admin-turn-time').value = s.turnTimeLimit;
-    document.getElementById('admin-special-ratio').value = s.specialRatio;
-    document.getElementById('admin-claw-speed').value = s.clawSpeed;
-    document.getElementById('admin-cam-fov').value = s.camFov; document.getElementById('admin-cam-fov-val').textContent = `${s.camFov}°`;
-document.getElementById('admin-cam-dist').value = s.camDist; document.getElementById('admin-cam-dist-val').textContent = s.camDist;
-document.getElementById('admin-cam-height').value = s.camHeight; document.getElementById('admin-cam-height-val').textContent = s.camHeight;
-document.getElementById('admin-cctv-mode').value = s.cctvMode || 'zoom';
-document.getElementById('admin-cctv-zoom').value = s.cctvZoom || 1.0; document.getElementById('admin-cctv-zoom-val').textContent = `${Number(s.cctvZoom || 1.0).toFixed(1)}x`;
-document.getElementById('admin-cctv-size').value = s.cctvSize || 168; document.getElementById('admin-cctv-size-val').textContent = `${s.cctvSize || 168}px`;
-    document.getElementById('admin-yabawi-cups').value = s.yabawiCups; document.getElementById('admin-yabawi-speed').value = s.yabawiSpeedMs;
-    document.getElementById('admin-yabawi-swaps').value = s.yabawiSwaps;
-    document.getElementById('admin-frame-theme').value = s.frameTheme && s.frameTheme.startsWith('pat-') ? s.frameTheme : 'pat-facade';
-    document.getElementById('admin-frame-c1').value = s.frameC1 || '#38bdf8';
-    document.getElementById('admin-frame-c2').value = s.frameC2 || '#0369a1';
-    document.getElementById('admin-interior-theme').value = s.interiorTheme;
-    ensurePrizesByGame(s);
-    document.querySelectorAll('#admin-srv-selector button').forEach(b => { b.className = `px-3 py-1.5 rounded-xl text-xs font-black ${b.dataset.asrv===sid ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-600'}`; });
-    document.querySelectorAll('#admin-game-selector button').forEach(b => { b.className = `px-3 py-1.5 rounded-xl text-xs font-black ${b.dataset.agame===adminEditingGame ? 'bg-sky-600 text-white shadow' : 'bg-slate-100 text-slate-600'}`; });
-    ['claw','yabawi','kuji'].forEach(g => document.getElementById(`apnl-${g}`)?.classList.toggle('hidden', g !== adminEditingGame));
-const showCam = adminEditingGame === 'claw';
-document.getElementById('apnl-camera')?.classList.toggle('hidden', !showCam);
-const pGrid = document.getElementById('admin-game-panels-grid');
-if (pGrid) pGrid.className = `grid grid-cols-1 ${showCam ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-3`;
-    document.querySelectorAll('.asrv-badge').forEach(el => { el.textContent = `${sid.replace('S','')}서버`; });
-    const gNames = { claw:'캡슐 뽑기', yabawi:'떡 먹는 용만이', kuji:'피날레 쿠지' };
-    document.querySelectorAll('.agame-badge').forEach(el => { el.textContent = gNames[adminEditingGame] || adminEditingGame; });
-    renderPrizeEditor('admin-prize-list', s.prizesByGame[adminEditingGame]);
-}
+            adminEditingSrv = sid; const s = { ...makeDefaultServerSetting(), ...(draftServerSettings[sid] || {}) };
+            draftServerSettings[sid] = s;
+            document.getElementById('admin-capsule-count').value = s.capsuleCount; document.getElementById('admin-capsule-val').textContent = `${s.capsuleCount}개`;
+            document.getElementById('admin-win-rate').value = s.winRate; document.getElementById('admin-winrate-val').textContent = `${s.winRate}%`;
+            document.getElementById('admin-overlap-threshold').value = s.overlapThreshold; document.getElementById('admin-overlap-val').textContent = `${s.overlapThreshold}%`;
+            document.getElementById('admin-capsule-style').value = s.capsuleStyle || 'exhibition';
+            document.getElementById('admin-use-gauge').checked = Boolean(s.useTimingGauge);
+            document.getElementById('admin-turn-time').value = s.turnTimeLimit;
+            document.getElementById('admin-special-ratio').value = s.specialRatio;
+            document.getElementById('admin-claw-speed').value = s.clawSpeed;
+            document.getElementById('admin-cam-fov').value = s.camFov; document.getElementById('admin-cam-fov-val').textContent = `${s.camFov}°`;
+            document.getElementById('admin-cam-dist').value = s.camDist; document.getElementById('admin-cam-dist-val').textContent = s.camDist;
+            document.getElementById('admin-cam-height').value = s.camHeight; document.getElementById('admin-cam-height-val').textContent = s.camHeight;
+            document.getElementById('admin-cctv-mode').value = s.cctvMode || 'zoom';
+            document.getElementById('admin-cctv-zoom').value = s.cctvZoom || 1.0; document.getElementById('admin-cctv-zoom-val').textContent = `${Number(s.cctvZoom || 1.0).toFixed(1)}x`;
+            document.getElementById('admin-cctv-size').value = s.cctvSize || 168; document.getElementById('admin-cctv-size-val').textContent = `${s.cctvSize || 168}px`;
+            document.getElementById('admin-yabawi-cups').value = s.yabawiCups; document.getElementById('admin-yabawi-speed').value = s.yabawiSpeedMs;
+            document.getElementById('admin-yabawi-swaps').value = s.yabawiSwaps;
+            document.getElementById('admin-frame-theme').value = s.frameTheme && s.frameTheme.startsWith('pat-') ? s.frameTheme : 'pat-facade';
+            document.getElementById('admin-frame-c1').value = s.frameC1 || '#60a5fa';
+            document.getElementById('admin-frame-c2').value = s.frameC2 || '#2563eb';
+            document.getElementById('admin-interior-theme').value = s.interiorTheme || 'facade';
+            ensurePrizesByGame(s);
+            document.querySelectorAll('#admin-srv-selector button').forEach(b => { b.className = `px-3 py-1.5 rounded-xl text-xs font-black ${b.dataset.asrv===sid ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 text-slate-600'}`; });
+            document.querySelectorAll('#admin-game-selector button').forEach(b => { b.className = `px-3 py-1.5 rounded-xl text-xs font-black ${b.dataset.agame===adminEditingGame ? 'bg-sky-600 text-white shadow' : 'bg-slate-100 text-slate-600'}`; });
+            ['claw','yabawi','kuji'].forEach(g => document.getElementById(`apnl-${g}`)?.classList.toggle('hidden', g !== adminEditingGame));
+            const showCam = adminEditingGame === 'claw';
+            document.getElementById('apnl-camera')?.classList.toggle('hidden', !showCam);
+            const pGrid = document.getElementById('admin-game-panels-grid');
+            if (pGrid) pGrid.className = `grid grid-cols-1 ${showCam ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-3`;
+            document.querySelectorAll('.asrv-badge').forEach(el => { el.textContent = `${sid.replace('S','')}서버`; });
+            const gNames = { claw:'캡슐 뽑기', yabawi:'떡 먹는 용만이', kuji:'피날레 쿠지' };
+            document.querySelectorAll('.agame-badge').forEach(el => { el.textContent = gNames[adminEditingGame] || adminEditingGame; });
+            renderPrizeEditor('admin-prize-list', s.prizesByGame[adminEditingGame]);
+        }
         function updatePrizeMetrics(containerId, listArr) {
     const listEl = document.getElementById(containerId); if (!listEl) return;
     const totalW = listArr.reduce((s, p) => s + Math.max(0, Number(p.weight) || 0), 0);
@@ -3448,13 +3455,13 @@ document.getElementById('admin-lobby-logo-right-sz').value = CONFIG.lobbyLogoRig
         function openFreeConfigModal() {
             const fs = APP.freeSettings;
             document.getElementById('free-cap-count').value = fs.capsuleCount; document.getElementById('free-cap-val').textContent = `${fs.capsuleCount}개`;
-document.getElementById('free-win-rate').value = fs.winRate; document.getElementById('free-win-val').textContent = `${fs.winRate}%`;
-document.getElementById('free-ov-threshold').value = fs.overlapThreshold; document.getElementById('free-ov-val').textContent = `${fs.overlapThreshold}%`;
-document.getElementById('free-capsule-style').value = fs.capsuleStyle || 'exhibition';
+            document.getElementById('free-win-rate').value = fs.winRate; document.getElementById('free-win-val').textContent = `${fs.winRate}%`;
+            document.getElementById('free-ov-threshold').value = fs.overlapThreshold; document.getElementById('free-ov-val').textContent = `${fs.overlapThreshold}%`;
+            document.getElementById('free-capsule-style').value = fs.capsuleStyle || 'exhibition';
             document.getElementById('free-yabawi-cups').value = fs.yabawiCups; document.getElementById('free-yabawi-speed').value = fs.yabawiSpeedMs;
             document.getElementById('free-frame-theme').value = fs.frameTheme && fs.frameTheme.startsWith('pat-') ? fs.frameTheme : 'pat-facade';
-            document.getElementById('free-frame-c1').value = fs.frameC1 || '#38bdf8';
-            document.getElementById('free-frame-c2').value = fs.frameC2 || '#0284c7';
+            document.getElementById('free-frame-c1').value = fs.frameC1 || '#60a5fa';
+            document.getElementById('free-frame-c2').value = fs.frameC2 || '#2563eb';
             document.getElementById('free-interior-theme').value = fs.interiorTheme || 'facade';
             ensurePrizesByGame(fs);
             draftFreePrizes = JSON.parse(JSON.stringify(fs.prizesByGame[APP.activeGame || 'claw'] || DEFAULT_PRIZES));
