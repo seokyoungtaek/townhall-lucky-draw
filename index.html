@@ -78,12 +78,19 @@
                 box-shadow: 0 12px 28px rgba(0, 35, 95, 0.35), inset 0 3px 8px rgba(255,255,255,0.65);
                 border-bottom: none;
             }
-            /* 첨부 레퍼런스 이미지의 6단 볼륨 스캘럽(물결) 어닝 하단 드롭 */
+        
+            /* 첨부 레퍼런스 이미지의 6단 볼륨 스캘럽(물결) 어닝 하단 드롭 + 상단 HUD 가림 방지 */
             .kiosk-shell.facade-clean > header::after {
-                content: ''; position: absolute; left: 0; right: 0; bottom: -22px; height: 26px;
-                background: radial-gradient(circle at 50% 0%, #1d6fdb 69%, transparent 72%) 0 0 / 16.666% 100% repeat-x;
-                filter: drop-shadow(0 10px 10px rgba(0, 20, 60, 0.28));
+                content: ''; position: absolute; left: 0; right: 0; bottom: -18px; height: 20px;
+                background: radial-gradient(50% 100% at 50% 0%, #1d6fdb 96%, transparent 100%) 0 0 / 16.666% 100% repeat-x;
+                filter: drop-shadow(0 8px 10px rgba(0, 20, 60, 0.25));
                 pointer-events: none;
+            }
+            .kiosk-shell.facade-clean .screen-bezel > div.absolute.top-3 {
+                top: 26px !important;
+            }
+            .kiosk-shell.facade-clean #claw-cctv-frame {
+                top: 82px !important;
             }
             .kiosk-shell.facade-clean #kiosk-main-title {
                 font-family: 'Montserrat', 'Black Han Sans', sans-serif !important;
@@ -2271,13 +2278,9 @@ world.addBody(chuteLidBody);
         // ★ 작아진 캡슐(r=0.42)에 딱 맞는 정밀 슬림 집게발 (scale 0.66!)
         let clawStyleMats = null;
         const CLAW_STYLE_THEMES = {
-            // 1) 기본 가챠/럭키볼: 첨부 레퍼런스 이미지의 네온 마젠타-퍼플 스쿱 집게 + 텔레스코픽 컬러 폴대
             gacha:    { hub: 0xd946ef, accent: 0xa21caf, prong: 0xe879f9, rod: 0xd946ef, ring: 0xfef08a, metalness: 0.25, roughness: 0.22, isScoop: true  },
-            // 2) 달콤 마카롱: 파스텔 핑크 & 로즈골드 디저트 집게
             macaron:  { hub: 0xf472b6, accent: 0xfbbf24, prong: 0xfff1f2, rod: 0xf9a8d4, ring: 0xfef08a, metalness: 0.35, roughness: 0.25, isScoop: false },
-            // 3) 몬스터볼: 레드 & 다크 티타늄 테크 집게
             pokeball: { hub: 0xef4444, accent: 0x111827, prong: 0xf8fafc, rod: 0xef4444, ring: 0xfacc15, metalness: 0.82, roughness: 0.18, isScoop: false },
-            // 4) 선물상자: 로얄 골드 & 루비 크라운 집게
             giftbox:  { hub: 0xf59e0b, accent: 0xe11d48, prong: 0xfef08a, rod: 0xfbbf24, ring: 0xffffff, metalness: 0.75, roughness: 0.20, isScoop: true  }
         };
 
@@ -2291,7 +2294,6 @@ world.addBody(chuteLidBody);
             clawStyleMats.sm.metalness = cfg.metalness; clawStyleMats.sm.roughness = cfg.roughness;
             clawStyleMats.cm.color.setHex(cfg.rod);
             clawStyleMats.rm.color.setHex(cfg.ring);
-            // 레퍼런스 이미지처럼 넓적한 3D 버킷 스쿱 집게발 vs 슬림 아케이드 프롱 형태 전환
             clawProngs.forEach(({ up, lo }) => {
                 if (up && lo) {
                     up.scale.z = cfg.isScoop ? 4.2 : 1.15;
@@ -2548,7 +2550,7 @@ function spawnHybridCapsules(totalCount) {
     currentBedHeight = bedCount > 0 ? Math.min(3.4, 0.9 + (bedCount / 334) * 2.5) : 0;
     const isInChute = (x, z) => (x < BOX.chuteX + 1.65 && z > BOX.chuteZ - 1.7);
 
-    iapplyClawStyleForCapsule(style);
+    if (typeof applyClawStyleForCapsule === 'function') applyClawStyleForCapsule(style);
     const normalSkins = ['normalCyan', 'normalCoral', 'normalMint'];
 
     if (bedCount > 0) {
