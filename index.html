@@ -39,20 +39,88 @@
 
         .kiosk-shell {
             --fc1: #60a5fa; --fc2: #2563eb;
-            position: relative; width: min(94vw, 66dvh); height: 97dvh; flex-shrink: 0;
+            position: relative; width: min(94vw, 56dvh); height: 97dvh; flex-shrink: 0;
             display: flex; flex-direction: column;
-            padding: clamp(14px, 1.8dvh, 22px) clamp(26px, 3.6dvh, 42px) clamp(12px, 1.6dvh, 20px);
-            border-radius: 32px; overflow: hidden;
+            padding: clamp(12px, 1.5dvh, 18px) clamp(18px, 2.2dvh, 26px) clamp(12px, 1.5dvh, 18px);
+            border-radius: 28px; overflow: hidden;
             background: linear-gradient(160deg, var(--fc1) 0%, var(--fc2) 100%);
-            border: 4px solid rgba(255,255,255,0.75);
-            box-shadow: 0 40px 100px rgba(0,0,0,0.82), inset 0 2px 14px rgba(255,255,255,0.5), inset 0 -6px 18px rgba(0,0,0,0.28);
-            transition: background 0.35s ease, border-color 0.35s ease, padding 0.3s ease;
+            border: 3px solid rgba(255,255,255,0.72);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.85), inset 0 2px 14px rgba(255,255,255,0.45);
+            transition: background 0.35s ease, border-color 0.35s ease, padding 0.25s ease;
         }
-        /* ★ 레퍼런스 1~3 반영: 테두리 없는 3D 미디어 파사드 & 옥외 팝업 키오스크 프레임 */
+        #canvas-container { position: relative; width: 100%; height: 100%; overflow: hidden; }
+        #canvas-container canvas { width: 100% !important; height: 100% !important; display: block; }
+
+        /* ★ Image (45).jpg 완벽 재현: 다크 메탈릭 모노리스 + 글로우 네온 헤더 + 하단 곡선 LED 콘솔 */
+        .kiosk-shell.pat-neonfacade {
+            width: min(94vw, 55dvh); height: 98dvh;
+            padding: 14px 16px 14px; border-radius: 22px;
+            border: 1.5px solid rgba(203,213,225,0.34);
+            background: linear-gradient(168deg, #3b4661 0%, #252d42 36%, #181e2e 76%, #111623 100%);
+            box-shadow: 0 42px 110px rgba(0,0,0,0.92), inset 0 1px 2px rgba(255,255,255,0.36), inset 0 -2px 8px rgba(0,0,0,0.65);
+        }
+        .kiosk-shell.pat-neonfacade header {
+            border: 2px solid rgba(224,242,254,0.88);
+            border-radius: 16px;
+            padding: 7px 12px;
+            margin-bottom: 12px;
+            min-height: 52px;
+            background: linear-gradient(180deg, rgba(15,23,42,0.52), rgba(30,41,59,0.28));
+            box-shadow: 0 0 18px rgba(147,197,253,0.65), inset 0 0 14px rgba(186,230,253,0.28);
+        }
+        .kiosk-shell.pat-neonfacade #kiosk-main-title {
+            color: #ffffff !important;
+            letter-spacing: 0.08em;
+            text-shadow: 0 0 12px rgba(255,255,255,0.95), 0 0 26px rgba(147,197,253,0.75);
+        }
+        .kiosk-shell.pat-neonfacade .screen-bezel {
+            margin: 0 0 12px 0;
+            border-radius: 22px;
+            border: 3px solid #f0f9ff;
+            box-shadow: 0 0 24px rgba(186,230,253,0.62), inset 0 0 14px rgba(255,255,255,0.78);
+            background: #f8fafc;
+        }
+        .kiosk-shell.pat-neonfacade footer {
+            padding: 4px 10px 2px !important;
+            justify-content: center !important;
+        }
+        .kiosk-shell.pat-neonfacade footer > div {
+            position: relative;
+            width: 78%;
+            max-width: 340px;
+            padding: 10px 18px 13px;
+            border-radius: 14px 14px 26px 26px;
+            background: linear-gradient(180deg, #3b4764 0%, #20273a 58%, #131826 100%);
+            border: 1px solid rgba(255,255,255,0.22);
+            box-shadow: 0 12px 26px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.38);
+        }
+        .kiosk-shell.pat-neonfacade footer > div::after {
+            content: '';
+            position: absolute;
+            left: 16%; right: 16%; bottom: 5px; height: 3px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, transparent, #e0f2fe 20%, #ffffff 50%, #e0f2fe 80%, transparent);
+            box-shadow: 0 0 12px #bae6fd, 0 0 20px rgba(255,255,255,0.9);
+        }
+        .kiosk-shell.pat-neonfacade #kiosk-footer-brand {
+            font-size: 15px !important;
+            letter-spacing: 0.14em;
+            color: #f8fafc !important;
+            text-shadow: 0 0 10px rgba(224,242,254,0.6);
+        }
+        .kiosk-shell.pat-neonfacade #kiosk-waiting-pill {
+            margin-top: 4px !important;
+            background: rgba(15,23,42,0.52);
+            border-color: rgba(186,230,253,0.28);
+            color: #cbd5e1;
+            font-size: 9.5px;
+        }
+
+        /* 테두리 없는 순수 미디어 파사드 (레퍼런스 1) */
         .kiosk-shell.pat-facade {
-            width: min(96vw, 64dvh); height: 98dvh;
-            padding: 0 !important; border: 1.5px solid rgba(255,255,255,0.22) !important; border-radius: 20px;
-            background: #eef2ff;
+            width: min(96vw, 58dvh); height: 98dvh;
+            padding: 0 !important; border: 1.5px solid rgba(255,255,255,0.24) !important; border-radius: 20px;
+            background: #f4f6ff;
             box-shadow: 0 36px 96px rgba(0,0,0,0.82), 0 0 65px rgba(139,92,246,0.22);
         }
         .kiosk-shell.pat-facade .screen-bezel {
@@ -62,40 +130,19 @@
         .kiosk-shell.pat-facade header {
             position: absolute; top: 0; left: 0; right: 0; z-index: 26;
             padding: 12px 14px 18px;
-            background: linear-gradient(180deg, rgba(15,23,42,0.48) 0%, rgba(15,23,42,0.16) 65%, transparent 100%);
+            background: linear-gradient(180deg, rgba(15,23,42,0.5) 0%, rgba(15,23,42,0.14) 65%, transparent 100%);
         }
-        .kiosk-shell.pat-facade #stage-hud-top { top: 64px !important; }
-        .kiosk-shell.pat-facade #claw-cctv-frame { top: 126px !important; border-color: rgba(255,255,255,0.92); box-shadow: 0 12px 30px rgba(15,23,42,0.28); }
+        .kiosk-shell.pat-facade #stage-hud-top { top: 62px !important; }
+        .kiosk-shell.pat-facade #claw-cctv-frame { top: 124px !important; }
         .kiosk-shell.pat-facade footer {
             position: absolute; bottom: 0; left: 0; right: 0; z-index: 25;
             padding: 16px 14px 12px;
             background: linear-gradient(0deg, rgba(15,23,42,0.62) 0%, rgba(15,23,42,0.18) 68%, transparent 100%);
         }
 
-        /* 레퍼런스 3: 다크 메탈릭 슬림 베젤 + 글로우 네온 림 (LUCKY GRAB 스타일) */
-        .kiosk-shell.pat-neonfacade {
-            width: min(95vw, 64dvh); height: 98dvh;
-            padding: 12px 14px 10px; border-radius: 24px;
-            border: 2px solid rgba(186,230,253,0.42);
-            background: linear-gradient(165deg, #2d374e 0%, #171e2e 55%, #0c111d 100%);
-            box-shadow: 0 40px 100px rgba(0,0,0,0.88), inset 0 1px 0 rgba(255,255,255,0.28);
-        }
-        .kiosk-shell.pat-neonfacade header {
-            border: 1.5px solid rgba(186,230,253,0.75); border-radius: 14px;
-            padding: 6px 10px; margin-bottom: 8px;
-            background: rgba(15,23,42,0.45);
-            box-shadow: 0 0 18px rgba(125,211,252,0.32), inset 0 0 12px rgba(186,230,253,0.18);
-        }
-        .kiosk-shell.pat-neonfacade .screen-bezel {
-            margin: 0 0 8px 0; border-radius: 18px;
-            border: 2.5px solid rgba(224,242,254,0.92);
-            box-shadow: 0 0 22px rgba(125,211,252,0.42), inset 0 0 14px rgba(255,255,255,0.35);
-            background: #f8fafc;
-        }
-
-        /* 레퍼런스 2: 화이트 스튜디오 + 블루 스캘럽 어닝 파사드 */
+        /* 블루 어닝 팝업 키오스크 (레퍼런스 2) */
         .kiosk-shell.pat-canopy {
-            width: min(95vw, 64dvh); height: 98dvh;
+            width: min(95vw, 56dvh); height: 98dvh;
             padding: 0 10px 10px; border-radius: 22px;
             border: 2px solid rgba(255,255,255,0.9);
             background: #f1f5f9;
@@ -109,8 +156,7 @@
         }
         .kiosk-shell.pat-canopy .screen-bezel {
             margin: 0 0 6px 0; border-radius: 16px;
-            border: 2px solid #e2e8f0; box-shadow: inset 0 6px 18px rgba(15,23,42,0.08);
-            background: #ffffff;
+            border: 2px solid #e2e8f0; background: #ffffff;
         }
         .kiosk-shell.pat-canopy #kiosk-footer-brand { color: #0f172a !important; text-shadow: none !important; }
         .kiosk-shell.pat-canopy #kiosk-waiting-pill { background: rgba(15,23,42,0.82); }
@@ -124,19 +170,21 @@
         
         .screen-bezel { position: relative; flex: 1; min-height: 0; margin: 4px 0 6px 0; border-radius: 24px; overflow: hidden; border: 4px solid rgba(255,255,255,0.65); box-shadow: inset 0 10px 30px rgba(0,0,0,0.42), 0 12px 28px rgba(0,0,0,0.32); background: #0c4a6e; }
 
-        /* ★ 데스크탑 모드: 하단 조이스틱 & 뽑기 버튼 숨김 (실제 오프라인 3D 미디어 파사드/옥외광고 스타일) */
+        /* 데스크탑 모드: 하단 조이스틱 & 뽑기 버튼 숨김 */
         @media (min-width: 641px) {
             #kiosk-analog-base,
             #btn-green-grab { display: none !important; }
-            .kiosk-shell footer { justify-content: center !important; padding-top: 4px; padding-bottom: 4px; }
+            .kiosk-shell footer { justify-content: center !important; }
         }
 
-        /* ★ 모바일로 직접 링크 접속 시 반응형 최적화 */
+        /* 모바일 직접 접속 최적화 */
         @media (max-width: 640px) {
             .stage-wrap { padding: 0 !important; }
             .kiosk-shell { width: 100vw !important; height: 100dvh !important; border-radius: 0 !important; border-width: 0 !important; padding: 8px 10px 10px 10px !important; }
             .kiosk-shell.pat-facade header, .kiosk-shell.pat-facade footer { position: relative !important; background: transparent !important; padding: 4px !important; }
             .kiosk-shell.pat-facade #stage-hud-top { top: 10px !important; }
+            .kiosk-shell.pat-neonfacade footer > div { width: auto; padding: 4px 8px; background: transparent; border: none; box-shadow: none; }
+            .kiosk-shell.pat-neonfacade footer > div::after { display: none; }
             .kiosk-shell header { min-height: 32px !important; padding-bottom: 4px !important; }
             #kiosk-main-title { font-size: 20px !important; padding-left: 30px !important; padding-right: 30px !important; }
             .screen-bezel { margin: 2px 0 6px 0 !important; border-width: 2px !important; border-radius: 18px !important; }
@@ -997,7 +1045,7 @@
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_MOBILE_CONTROLLER = URL_PARAMS.get('mode') === 'controller';
 
-        const STORAGE_KEY_CFG = 'cjmezzomedia_luckydraw_cfg_v71';
+        const STORAGE_KEY_CFG = 'cjmezzomedia_luckydraw_cfg_v72';
         const STORAGE_KEY_GAS = 'cjmezzomedia_luckydraw_gas_v70';
         const MQTT_PREFIX = 'cjmezzomedia_2026_th_v70';
         const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
@@ -1029,19 +1077,19 @@
         ];
 
         const makeDefaultServerSetting = () => ({
-    capsuleCount: 220, winRate: 65, overlapThreshold: 50,
-    capsuleStyle: 'exhibition',
-    useTimingGauge: false,
-    turnTimeLimit: 30, specialRatio: 22, clawSpeed: 4.4,
-    camFov: 34, camDist: 20.2, camHeight: 6.7, cctvMode: 'zoom', cctvZoom: 1.0, cctvSize: 168,
-    yabawiCups: 3, yabawiSpeedMs: 320, yabawiSwaps: 10,
-    frameTheme: 'pat-facade', frameC1: '#60a5fa', frameC2: '#2563eb', interiorTheme: 'facade',
-    prizesByGame: {
-        claw: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
-        yabawi: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
-        kuji: JSON.parse(JSON.stringify(DEFAULT_PRIZES))
-    }
-});
+            capsuleCount: 220, winRate: 65, overlapThreshold: 50,
+            capsuleStyle: 'exhibition',
+            useTimingGauge: false,
+            turnTimeLimit: 30, specialRatio: 28, clawSpeed: 4.4,
+            camFov: 36, camDist: 21.8, camHeight: 6.7, cctvMode: 'zoom', cctvZoom: 1.0, cctvSize: 146,
+            yabawiCups: 3, yabawiSpeedMs: 320, yabawiSwaps: 10,
+            frameTheme: 'pat-neonfacade', frameC1: '#60a5fa', frameC2: '#2563eb', interiorTheme: 'facade',
+            prizesByGame: {
+                claw: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
+                yabawi: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
+                kuji: JSON.parse(JSON.stringify(DEFAULT_PRIZES))
+            }
+        });
 const DEFAULT_CONFIG = {
     eventTitle: '2026 CJ메조미디어 연말 타운홀 미팅 <럭키드로우>',
     footerBrand: 'CJ MEZZOMEDIA\n× DXE',
@@ -1909,7 +1957,7 @@ lobbyLogoLeftSize: CONFIG.lobbyLogoLeftSize, lobbyLogoRightSize: CONFIG.lobbyLog
         // =====================================================================
         // 5. TALL RECTANGULAR 3D DIORAMA CLAW MACHINE (물속 / 하늘 / 공원 / 갤럭시)
         // =====================================================================
-        const BOX = { width: 8.8, height: 11.6, depth: 5.6, clawMinX: -3.3, clawMaxX: 3.45, clawMinZ: -2.0, clawMaxZ: 2.0, readyX: 0.65, readyZ: 0.15, chuteX: -3.15, chuteZ: 1.55, chuteTopY: 4.6, clawTopY: 9.8, clawBottomY: 1.85 };
+        const BOX = { width: 8.4, height: 13.0, depth: 5.4, clawMinX: -3.15, clawMaxX: 3.25, clawMinZ: -1.9, clawMaxZ: 1.9, readyX: 0.6, readyZ: 0.15, chuteX: -2.95, chuteZ: 1.5, chuteTopY: 2.8, clawTopY: 11.2, clawBottomY: 1.95 };
         let scene, camera, cctvCamera, cctvWideMode = false, renderer, world, clock, capPhysMat, wallPhysMat;
         let capsules = [], bedLowerMesh = null, bedUpperMesh = null, bedAccentMesh = null, bedCapsData = [], bedFloorBody = null, airParticles = null, interiorRefs = {}, themePropsGroup = null;
         let gantryBeamMesh, clawCarriageMesh, clawGroup, aimBeamMesh, targetRingMesh, cableSegments = [], clawProngs = [];
@@ -1967,27 +2015,73 @@ function pickWeightedPrize() { return pickPrizeWithStock(false); }
         function triggerAirShake() {}
         function updateAirShakeBtn() {}
 
+        let studioEnvRT = null, glitterTexCache = null;
+
+        function createStudioEnvMap(rend) {
+            const pmrem = new THREE.PMREMGenerator(rend);
+            pmrem.compileEquirectangularShader();
+            const envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0xdbe4f3);
+            const panels = [
+                [0xffffff, 18, 12,  0, 10,  0,  Math.PI/2, 0, 0],   // 상단 대형 화이트 소프트박스
+                [0xf8fafc, 12, 12, -9,  3,  4,  0,  Math.PI/2.4, 0], // 좌측 소프트박스
+                [0xf1f5ff, 12, 12,  9,  3,  4,  0, -Math.PI/2.4, 0], // 우측 쿨화이트 소프트박스
+                [0xffffff, 14,  8,  0,  5, 11,  0,  Math.PI, 0],     // 정면 하이라이트 반사판
+                [0xc7d2fe, 16, 10,  0, -8,  2, -Math.PI/2, 0, 0]     // 하단 은은한 아이스블루 바운스
+            ];
+            panels.forEach(([col, w, h, x, y, z, rx, ry, rz]) => {
+                const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+                m.position.set(x, y, z); m.rotation.set(rx, ry, rz); envScene.add(m);
+            });
+            const rt = pmrem.fromScene(envScene, 0.035);
+            pmrem.dispose();
+            return rt;
+        }
+
+        function createGlitterTexture(baseHexStr) {
+            if (!glitterTexCache) glitterTexCache = {};
+            if (glitterTexCache[baseHexStr]) return glitterTexCache[baseHexStr];
+            const cvs = document.createElement('canvas'); cvs.width = 256; cvs.height = 256;
+            const ctx = cvs.getContext('2d');
+            ctx.fillStyle = baseHexStr; ctx.fillRect(0, 0, 256, 256);
+            for (let i = 0; i < 420; i++) {
+                const x = Math.random() * 256, y = Math.random() * 256;
+                const r = 0.6 + Math.random() * 1.4;
+                ctx.fillStyle = `rgba(255,255,255,${0.25 + Math.random() * 0.65})`;
+                ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            }
+            const tex = new THREE.CanvasTexture(cvs);
+            tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+            glitterTexCache[baseHexStr] = tex;
+            return tex;
+        }
+
         function init3D() {
             const c = document.getElementById('canvas-container'); clock = new THREE.Clock();
-            scene = new THREE.Scene(); scene.background = new THREE.Color(0x064e78); scene.fog = new THREE.FogExp2(0x064e78, 0.007);
-            // ★ 삐뚤어짐 없는 스튜디오 망원 화각(34°) 적용!
-            camera = new THREE.PerspectiveCamera(34, Math.max(1,c.clientWidth)/Math.max(1,c.clientHeight), 0.1, 110);
+            scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f6fb); scene.fog = new THREE.FogExp2(0xf4f6fb, 0.002);
+            camera = new THREE.PerspectiveCamera(36, Math.max(1,c.clientWidth)/Math.max(1,c.clientHeight), 0.1, 120);
             cctvCamera = new THREE.PerspectiveCamera(34, 1, 0.3, 30);
-            updateFixedCamera(c.clientWidth||600, c.clientHeight||850);
-            renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(c.clientWidth||600, c.clientHeight||850);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+            renderer.setSize(c.clientWidth || 540, c.clientHeight || 880, false);
             renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
             c.appendChild(renderer.domElement);
 
-            scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x0b1630, 0.92));
-            const dl = new THREE.DirectionalLight(0xffffff, 1.45); dl.position.set(4.5, 16, 10);
-            dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024);
-            dl.shadow.camera.near = 2; dl.shadow.camera.far = 34;
-            dl.shadow.camera.left = -6; dl.shadow.camera.right = 6; dl.shadow.camera.top = 13; dl.shadow.camera.bottom = -2;
+            // ★ 스튜디오 소프트박스 환경광 (미러 실버 크롬 볼 + 브러시드 실버 집게발 광택!)
+            studioEnvRT = createStudioEnvMap(renderer);
+            scene.environment = studioEnvRT.texture;
+
+            // 스튜디오 소프트 3점 조명
+            scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05));
+            const dl = new THREE.DirectionalLight(0xffffff, 0.95); dl.position.set(2.5, 16, 12);
+            dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024); dl.shadow.bias = -0.0012;
+            dl.shadow.camera.near = 2; dl.shadow.camera.far = 36;
+            dl.shadow.camera.left = -6; dl.shadow.camera.right = 6; dl.shadow.camera.top = 14; dl.shadow.camera.bottom = -2;
             scene.add(dl);
-            const cf = new THREE.PointLight(0x7dd3fc, 0.85, 28); cf.position.set(-4, 8, 7); scene.add(cf);
-            const rp = new THREE.PointLight(0xfde047, 0.72, 24); rp.position.set(5, 5, 5); scene.add(rp); interiorRefs.rimLight = rp;
+            const cf = new THREE.PointLight(0xe0f2fe, 0.55, 30); cf.position.set(-4.5, 9, 8); scene.add(cf);
+            const rp = new THREE.PointLight(0xf5d0fe, 0.45, 28); rp.position.set(4.5, 7, 7); scene.add(rp); interiorRefs.rimLight = rp;
 
             world = new CANNON.World(); world.gravity.set(0, -22, 0); world.broadphase = new CANNON.NaiveBroadphase(); world.solver.iterations = 12;
             capPhysMat = new CANNON.Material('capsule'); wallPhysMat = new CANNON.Material('wall');
@@ -1995,40 +2089,50 @@ function pickWeightedPrize() { return pickPrizeWithStock(false); }
             world.addContactMaterial(new CANNON.ContactMaterial(capPhysMat, capPhysMat, { friction: 0.32, restitution: 0.14 }));
 
             buildDeep3DInterior(); buildLongExitTunnel(); buildPrismClaw();
-            applyThemeSettings(); spawnHybridCapsules(getActiveGameSettings().capsuleCount);
+            applyThemeSettings();
+            updateFixedCamera(c.clientWidth || 540, c.clientHeight || 880);
+            spawnHybridCapsules(getActiveGameSettings().capsuleCount);
             window.addEventListener('resize', onResize);
             animate();
         }
 
-        // ★ 좌우 벽이 삐뚤어지지 않고 반듯하면서 깊이감이 선명한 건축적 3/4 구도!
         function applyCameraSettingsFromConfig() {
-    const gs = getActiveGameSettings();
-    cctvWideMode = gs.cctvMode === 'wide';
-    const lbl = document.getElementById('cctv-mode-label');
-    if (lbl) lbl.textContent = cctvWideMode ? 'WIDE CAM' : 'CLAW CAM';
-    const cctvBox = document.getElementById('claw-cctv-frame');
-    if (cctvBox) {
-        const rawSz = Math.max(100, Math.min(260, Number(gs.cctvSize) || 168));
-        const finalSz = window.innerWidth <= 640 ? Math.min(rawSz, 165) : rawSz;
-        cctvBox.style.width = `${finalSz}px`;
-        cctvBox.style.height = `${finalSz}px`;
-    }
-    const c = document.getElementById('canvas-container');
-    if (c && camera && STATE.phase !== 'CHUTE_ROLL') updateFixedCamera(c.clientWidth, c.clientHeight);
-}
+            const gs = getActiveGameSettings();
+            cctvWideMode = gs.cctvMode === 'wide';
+            const lbl = document.getElementById('cctv-mode-label');
+            if (lbl) lbl.textContent = cctvWideMode ? 'WIDE CAM' : 'CLAW CAM';
+            const cctvBox = document.getElementById('claw-cctv-frame');
+            if (cctvBox) {
+                const rawSz = Math.max(100, Math.min(260, Number(gs.cctvSize) || 146));
+                const finalSz = window.innerWidth <= 640 ? Math.min(rawSz, 150) : rawSz;
+                cctvBox.style.width = `${finalSz}px`;
+                cctvBox.style.height = `${finalSz}px`;
+            }
+            const c = document.getElementById('canvas-container');
+            if (c && camera && STATE.phase !== 'CHUTE_ROLL') updateFixedCamera(c.clientWidth, c.clientHeight);
+        }
 
-function updateFixedCamera(w, h) {
-    if (!camera) return;
-    const gs = getActiveGameSettings();
-    const aspect = Math.max(0.45, (w || 600) / Math.max(1, h || 850));
-    camera.fov = Number(gs.camFov) || 34;
-    camera.aspect = aspect;
-    const baseDist = Number(gs.camDist) || 20.2;
-    const zDist = Math.max(baseDist, 15.8 / aspect);
-    camera.position.set(0, Number(gs.camHeight) || 6.7, zDist);
-    camera.lookAt(0, 5.55, 0.0);
-    camera.updateProjectionMatrix();
-}
+        function updateFixedCamera(w, h) {
+            if (!camera) return;
+            const gs = getActiveGameSettings();
+            const aspect = Math.max(0.42, (w || 540) / Math.max(1, h || 880));
+            const fov = Number(gs.camFov) || 36;
+            camera.fov = fov;
+            camera.aspect = aspect;
+
+            // ★ 3D 화이트 스튜디오 전면 4모서리가 네온 유리 프레임에 여백 없이 꽉 차도록 자동 계산
+            const halfTan = Math.tan(THREE.MathUtils.degToRad(fov) / 2);
+            const distForH = (BOX.height * 0.5) / halfTan + BOX.depth * 0.5;
+            const distForW = (BOX.width * 0.5) / (halfTan * aspect) + BOX.depth * 0.5;
+            const autoZ = Math.min(distForH, distForW) - 0.12;
+            const userScale = (Number(gs.camDist) || 21.8) / 21.8;
+            const zDist = Math.max(12, autoZ * userScale);
+
+            const camY = (Number(gs.camHeight) || 6.7) * (BOX.height / 13.0);
+            camera.position.set(0, camY, zDist);
+            camera.lookAt(0, BOX.height * 0.495, 0.0);
+            camera.updateProjectionMatrix();
+        }
 
         function createBackWallTexture(key = 'facade') {
             const th = INTERIOR_THEMES[key] || INTERIOR_THEMES.facade;
@@ -2038,38 +2142,48 @@ function updateFixedCamera(w, h) {
             ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 768);
 
             if (key === 'facade' || key === 'lavender') {
-                // ★ 레퍼런스 1~3 스타일: 화이트/라벤더 스튜디오 건축 패널 & 소프트 탑라이트
-                const topGlow = ctx.createRadialGradient(256, 70, 20, 256, 150, 340);
-                topGlow.addColorStop(0, 'rgba(255,255,255,0.95)');
+                // 상단 스카이라이트 은은한 확산광
+                const topGlow = ctx.createRadialGradient(256, 30, 15, 256, 120, 360);
+                topGlow.addColorStop(0, 'rgba(255,255,255,1)');
                 topGlow.addColorStop(1, 'rgba(255,255,255,0)');
                 ctx.fillStyle = topGlow; ctx.fillRect(0, 0, 512, 460);
 
-                // 좌우 보라/스카이 간접광 (레퍼런스 1 느낌)
-                const lg = ctx.createLinearGradient(0, 0, 140, 0);
-                lg.addColorStop(0, key === 'lavender' ? 'rgba(139,92,246,0.22)' : 'rgba(99,102,241,0.12)');
-                lg.addColorStop(1, 'rgba(255,255,255,0)');
-                ctx.fillStyle = lg; ctx.fillRect(0, 0, 140, 768);
-                const rg = ctx.createLinearGradient(512, 0, 372, 0);
-                rg.addColorStop(0, key === 'lavender' ? 'rgba(168,85,247,0.26)' : 'rgba(129,140,248,0.15)');
-                rg.addColorStop(1, 'rgba(255,255,255,0)');
-                ctx.fillStyle = rg; ctx.fillRect(372, 0, 140, 768);
+                // Image (45).jpg 건축 백월 매립 도어/패널 프레임
+                ctx.strokeStyle = key === 'lavender' ? 'rgba(139,92,246,0.22)' : 'rgba(148,163,184,0.34)';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(28, 22, 456, 724);
+                ctx.beginPath(); ctx.moveTo(28, 78); ctx.lineTo(484, 78); ctx.stroke();
 
-                // 건축 프레임 미세 라인
-                ctx.strokeStyle = 'rgba(148,163,184,0.24)'; ctx.lineWidth = 2;
-                ctx.strokeRect(24, 24, 464, 720);
+                // 상단 좌우 미세 통풍 도트 디테일 (Image 45 상단 디테일)
+                ctx.fillStyle = 'rgba(148,163,184,0.38)';
+                for (let gx = 0; gx < 5; gx++) {
+                    for (let gy = 0; gy < 2; gy++) {
+                        ctx.beginPath(); ctx.arc(72 + gx * 9, 52 + gy * 9, 1.8, 0, Math.PI * 2); ctx.fill();
+                        ctx.beginPath(); ctx.arc(404 + gx * 9, 52 + gy * 9, 1.8, 0, Math.PI * 2); ctx.fill();
+                    }
+                }
 
-                // 백월 중앙 브랜드 워터마크 (레퍼런스 2~3 KIA 워터마크 스타일)
-                const brandText = (CONFIG.footerBrand || 'CJ MEZZOMEDIA').replace(/\n/g, ' ');
+                // ★ 선명한 브랜드 로고 워터마크 (Image 45 KIA 로고 톤)
+                const lines = (CONFIG.footerBrand || 'CJ MEZZOMEDIA\n× DXE').split('\n');
                 ctx.save();
-                ctx.fillStyle = key === 'lavender' ? 'rgba(79,70,229,0.22)' : 'rgba(30,41,59,0.18)';
-                ctx.font = '900 28px Montserrat, Noto Sans KR, sans-serif';
+                ctx.fillStyle = key === 'lavender' ? 'rgba(67,56,202,0.58)' : 'rgba(30,41,59,0.68)';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(brandText, 256, 268);
+                if (lines.length === 1) {
+                    ctx.font = '900 32px Montserrat, Noto Sans KR, sans-serif';
+                    ctx.fillText(lines[0], 256, 235);
+                } else {
+                    ctx.font = '900 30px Montserrat, Noto Sans KR, sans-serif';
+                    ctx.fillText(lines[0], 256, 222);
+                    ctx.font = '800 22px Montserrat, Noto Sans KR, sans-serif';
+                    ctx.fillStyle = key === 'lavender' ? 'rgba(99,102,241,0.5)' : 'rgba(71,85,105,0.55)';
+                    ctx.fillText(lines[1], 256, 258);
+                }
                 ctx.restore();
 
-                const ao = ctx.createRadialGradient(256, 340, 180, 256, 384, 480);
+                // 네 모서리 부드러운 스튜디오 AO 음영
+                const ao = ctx.createRadialGradient(256, 330, 175, 256, 384, 470);
                 ao.addColorStop(0, 'rgba(15,23,42,0)');
-                ao.addColorStop(1, 'rgba(71,85,105,0.18)');
+                ao.addColorStop(1, 'rgba(100,116,139,0.16)');
                 ctx.fillStyle = ao; ctx.fillRect(0, 0, 512, 768);
                 const tex = new THREE.CanvasTexture(cvs); tex.needsUpdate = true; return tex;
             }
@@ -2162,6 +2276,8 @@ function updateFixedCamera(w, h) {
             if (interiorRefs.rimLight) interiorRefs.rimLight.color.setHex(th.rim);
             if (interiorRefs.chuteRimMat) interiorRefs.chuteRimMat.color.setHex(th.led);
             rebuild3DThemeProps(key);
+            // ★ 프레임 테마 변경으로 레이아웃 크기가 바뀌면 즉시 WebGL 캔버스 & 카메라 재정렬!
+            requestAnimationFrame(() => onResize());
         }
 
         function buildDeep3DInterior() {
@@ -2303,11 +2419,11 @@ function updateFixedCamera(w, h) {
 function getCapsulePalette(style, skinKey) {
     const base = CAPSULE_SKINS[skinKey] || CAPSULE_SKINS.normalCyan;
     if (style === 'exhibition') {
-        // ★ 레퍼런스 1~3 팝업 컬러 팔레트 (코랄 핑크, 블루, 옐로우 골드, 바이올렛/실버 펄)
-        if (skinKey === 'normalCoral')  return { hex: 0xf43f5e, emissive: 0xbe123c, accent: 0xfda4af };
-        if (skinKey === 'normalCyan')   return { hex: 0x3b82f6, emissive: 0x1d4ed8, accent: 0x93c5fd };
-        if (skinKey === 'specialGold')  return { hex: 0xfbbf24, emissive: 0xb45309, accent: 0xfef08a };
-        return { hex: 0xc084fc, emissive: 0x7e22ce, accent: 0xe2e8f0 };
+        // ★ Image (45).jpg 정확 컬러 팔레트: 펄 핑크 / 코발트 블루 / 글리터 코랄레드 / 미러 크롬 실버!
+        if (skinKey === 'normalCoral')  return { hex: 0xf472b6, emissive: 0x9d174d, accent: 0xfbcfe8, mode: 'pearl' };
+        if (skinKey === 'normalCyan')   return { hex: 0x2563eb, emissive: 0x1e3a8a, accent: 0x93c5fd, mode: 'satin' };
+        if (skinKey === 'specialGold')  return { hex: 0xef4444, emissive: 0x991b1b, accent: 0xfca5a5, mode: 'glitter' };
+        return { hex: 0xe2e8f0, emissive: 0x475569, accent: 0xffffff, mode: 'chrome' };
     }
     if (style === 'pokeball') {
         if (skinKey === 'normalCoral')  return { hex: 0xef4444, emissive: 0x991b1b, accent: 0x111827 };
@@ -2335,18 +2451,22 @@ function createCapsuleMeshGroup(style, skinKey, radius, isSpecial) {
     const starBadgeMat = new THREE.MeshPhongMaterial({ color: 0xfde047, emissive: 0xca8a04, emissiveIntensity: 0.35, shininess: 150, specular: 0xffffff });
 
     if (style === 'exhibition') {
-        // ★ 레퍼런스 1~3 스타일: 매끈한 고광택/메탈릭 스튜디오 대형 럭키볼
-        const glossyMat = new THREE.MeshPhysicalMaterial({
-            color: pal.hex,
-            roughness: isSpecial ? 0.12 : 0.18,
-            metalness: skinKey === 'specialBlack' ? 0.55 : (isSpecial ? 0.38 : 0.08),
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.08
-        });
-        const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.04, 28, 22), glossyMat);
+        let mat;
+        if (pal.mode === 'chrome') {
+            // ★ Image (45).jpg 미러 실버 크롬 볼
+            mat = new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, metalness: 0.94, roughness: 0.1, clearcoat: 1.0, clearcoatRoughness: 0.04 });
+        } else if (pal.mode === 'glitter') {
+            // ★ Image (45).jpg 글리터 코랄-레드 볼
+            mat = new THREE.MeshPhysicalMaterial({ map: createGlitterTexture('#ef4444'), metalness: 0.25, roughness: 0.22, clearcoat: 1.0, clearcoatRoughness: 0.08 });
+        } else if (pal.mode === 'pearl') {
+            // ★ Image (45).jpg 소프트 펄 핑크 볼
+            mat = new THREE.MeshPhysicalMaterial({ color: 0xf472b6, metalness: 0.14, roughness: 0.2, clearcoat: 0.9, clearcoatRoughness: 0.1 });
+        } else {
+            // ★ Image (45).jpg 리치 코발트 블루 볼
+            mat = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, metalness: 0.18, roughness: 0.22, clearcoat: 0.95, clearcoatRoughness: 0.08 });
+        }
+        const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.08, 30, 24), mat);
         sphere.castShadow = true; sphere.receiveShadow = true; group.add(sphere);
-        const seam = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.04, 0.016, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32 }));
-        seam.rotation.x = Math.PI / 2; group.add(seam);
         return group;
     }
 
@@ -2436,13 +2556,13 @@ function buildBedInstancedMeshes(style, radius) {
     let upMat = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 150, specular: 0xffffff });
     let accMat = null;
 
-    // buildBedInstancedMeshes() 내부 분기 최상단에 추가:
     if (style === 'exhibition') {
-        lowGeo = new THREE.SphereGeometry(radius * 1.04, 16, 12);
-        upGeo = new THREE.TorusGeometry(radius * 1.04, 0.014, 6, 18);
-        upGeo.rotateX(Math.PI / 2);
-        upMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 });
+        // ★ 가로선 없이 매끈한 스튜디오 글로시 풀 구체
+        lowGeo = new THREE.SphereGeometry(radius * 1.08, 18, 14);
+        upGeo = new THREE.SphereGeometry(0.01, 4, 4);
+        upMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
     } else if (style === 'macaron') {
+        lowGeo = new THREE.SphereGeometry(radius, 14, 10);
         lowGeo.scale(1.12, 0.72, 1.12);
         upGeo = new THREE.CylinderGeometry(radius * 1.07, radius * 1.07, 0.2, 14);
         upMat = new THREE.MeshPhongMaterial({ color: 0xfff8dc, shininess: 95, specular: 0xffffff });
@@ -2463,10 +2583,16 @@ function buildBedInstancedMeshes(style, radius) {
         lowGeo.scale(0.94, 1.18, 0.94); upGeo.scale(0.94, 1.18, 0.94);
     }
 
-    bedLowerMesh = new THREE.InstancedMesh(lowGeo, new THREE.MeshPhongMaterial({ shininess: 130, specular: 0xffffff }), bedCount);
+    bedLowerMesh = new THREE.InstancedMesh(
+        lowGeo,
+        style === 'exhibition'
+            ? new THREE.MeshPhysicalMaterial({ metalness: 0.28, roughness: 0.16, clearcoat: 1.0, clearcoatRoughness: 0.06 })
+            : new THREE.MeshPhongMaterial({ shininess: 130, specular: 0xffffff }),
+        bedCount
+    );
     bedUpperMesh = new THREE.InstancedMesh(upGeo, upMat, bedCount);
     bedLowerMesh.castShadow = true; bedLowerMesh.receiveShadow = true;
-    bedUpperMesh.castShadow = true; bedUpperMesh.receiveShadow = true;
+    bedUpperMesh.castShadow = style !== 'exhibition'; bedUpperMesh.receiveShadow = style !== 'exhibition';
     if (accGeo && accMat) {
         bedAccentMesh = new THREE.InstancedMesh(accGeo, accMat, bedCount);
         bedAccentMesh.castShadow = true; bedAccentMesh.receiveShadow = true;
@@ -3787,109 +3913,115 @@ CONFIG.lobbyLogoRightSize = Math.max(18, Math.min(96, Number(document.getElement
         }
 
         function onResize() {
-    const c = document.getElementById('canvas-container'); if (!c || !renderer || !camera || c.clientWidth === 0) return;
-    if (STATE.phase !== 'CHUTE_ROLL') updateFixedCamera(c.clientWidth, c.clientHeight);
-    renderer.setSize(c.clientWidth, c.clientHeight);
-}
+            const c = document.getElementById('canvas-container'); if (!c || !renderer || !camera || c.clientWidth === 0) return;
+            const w = Math.max(1, Math.floor(c.clientWidth)), h = Math.max(1, Math.floor(c.clientHeight));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+            renderer.setSize(w, h, false);
+            if (STATE.phase !== 'CHUTE_ROLL') updateFixedCamera(w, h);
+        }
 
-function animate() {
-    requestAnimationFrame(animate);
-    if (APP.activeGame !== 'claw' || !renderer) return;
-    const dt = Math.min(clock.getDelta(), 0.05);
-    if (STATE.phase !== 'CHUTE_ROLL') {
-        if (chuteLidBody) chuteLidBody.collisionResponse = (STATE.phase !== 'RELEASING_CHUTE');
-        world.step(dt < 0.011 ? 1 / 144 : 1 / 60, dt, 3);
-        updateClawVisuals(dt);
-        const minX = -BOX.width / 2 + 0.18, maxX = BOX.width / 2 - 0.18;
-        const minZ = -BOX.depth / 2 + 0.18, maxZ = BOX.depth / 2 - 0.18;
-        const chuteEdgeX = BOX.chuteX + 1.24, chuteEdgeZ = BOX.chuteZ - 1.24;
+        function animate() {
+            requestAnimationFrame(animate);
+            if (APP.activeGame !== 'claw' || !renderer) return;
+            const dt = Math.min(clock.getDelta(), 0.05);
 
-        for (const cap of capsules) {
-            if (cap !== STATE.grabbedCapsule) {
-                const p = cap.body.position, v = cap.body.velocity, r = cap.radius;
-                // 1) 3D 박스 내부 절대 경계 클램프 (화면 밖 이탈/기둥 관통 원천 차단)
-                if (p.x < minX + r) { p.x = minX + r; if (v.x < 0) v.x *= -0.25; }
-                if (p.x > maxX - r) { p.x = maxX - r; if (v.x > 0) v.x *= -0.25; }
-                if (p.z < minZ + r) { p.z = minZ + r; if (v.z < 0) v.z *= -0.25; }
-                if (p.z > maxZ - r) { p.z = maxZ - r; if (v.z > 0) v.z *= -0.25; }
-                if (p.y < r + 0.02) { p.y = r + 0.02; if (v.y < 0) v.y *= -0.2; }
-                if (p.y > BOX.height - r - 0.16) { p.y = BOX.height - r - 0.16; if (v.y > 0) v.y *= -0.2; }
+            // 0) 컨테이너와 WebGL 버퍼 크기 불일치 시 자동 동기화 (잘림/CLAW CAM 밀림 영구 차단)
+            const c = document.getElementById('canvas-container');
+            const w = Math.max(1, Math.floor(c.clientWidth)), h = Math.max(1, Math.floor(c.clientHeight));
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.8);
+            if (Math.abs(renderer.domElement.width - Math.floor(w * dpr)) > 2 || Math.abs(renderer.domElement.height - Math.floor(h * dpr)) > 2) {
+                renderer.setPixelRatio(dpr);
+                renderer.setSize(w, h, false);
+                if (STATE.phase !== 'CHUTE_ROLL') updateFixedCamera(w, h);
+            }
 
-                // 2) 배출구 영역 침범 시 가장 가까운 출구 축(+X 또는 -Z)으로 부드럽게 밀어냄
-                if (p.x < chuteEdgeX + r && p.z > chuteEdgeZ - r) {
-                    const pushX = (chuteEdgeX + r) - p.x;
-                    const pushZ = p.z - (chuteEdgeZ - r);
-                    if (pushX <= pushZ) {
-                        p.x = chuteEdgeX + r;
-                        if (v.x < 0.4) v.x = 0.6;
-                    } else {
-                        p.z = chuteEdgeZ - r;
-                        if (v.z > -0.4) v.z = -0.6;
+            if (STATE.phase !== 'CHUTE_ROLL') {
+                if (chuteLidBody) chuteLidBody.collisionResponse = (STATE.phase !== 'RELEASING_CHUTE');
+                world.step(dt < 0.011 ? 1 / 144 : 1 / 60, dt, 3);
+                updateClawVisuals(dt);
+
+                const minX = -BOX.width / 2 + 0.18, maxX = BOX.width / 2 - 0.18;
+                const minZ = -BOX.depth / 2 + 0.18, maxZ = BOX.depth / 2 - 0.18;
+                const chuteEdgeX = BOX.chuteX + 1.24, chuteEdgeZ = BOX.chuteZ - 1.24;
+
+                for (const cap of capsules) {
+                    if (cap !== STATE.grabbedCapsule) {
+                        const p = cap.body.position, v = cap.body.velocity, r = cap.radius;
+                        if (p.x < minX + r) { p.x = minX + r; if (v.x < 0) v.x *= -0.25; }
+                        if (p.x > maxX - r) { p.x = maxX - r; if (v.x > 0) v.x *= -0.25; }
+                        if (p.z < minZ + r) { p.z = minZ + r; if (v.z < 0) v.z *= -0.25; }
+                        if (p.z > maxZ - r) { p.z = maxZ - r; if (v.z > 0) v.z *= -0.25; }
+                        if (p.y < r + 0.02) { p.y = r + 0.02; if (v.y < 0) v.y *= -0.2; }
+                        if (p.y > BOX.height - r - 0.16) { p.y = BOX.height - r - 0.16; if (v.y > 0) v.y *= -0.2; }
+
+                        if (p.x < chuteEdgeX + r && p.z > chuteEdgeZ - r) {
+                            const pushX = (chuteEdgeX + r) - p.x;
+                            const pushZ = p.z - (chuteEdgeZ - r);
+                            if (pushX <= pushZ) { p.x = chuteEdgeX + r; if (v.x < 0.4) v.x = 0.6; }
+                            else { p.z = chuteEdgeZ - r; if (v.z > -0.4) v.z = -0.6; }
+                        }
                     }
+                    cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
                 }
             }
-            cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
+            updateClawGame(dt);
+
+            // 1) 메인 정면 3D 화면 렌더링
+            renderer.setScissorTest(false);
+            renderer.setViewport(0, 0, w, h);
+            renderer.render(scene, camera);
+
+            // 2) 우측 상단 CLAW CAM PiP 렌더링 (실제 canvas BoundingRect 기준 픽셀 정확 일치!)
+            const cctvBox = document.getElementById('claw-cctv-frame');
+            const cctvEnabled = (getActiveGameSettings().cctvMode || 'zoom') !== 'off';
+            if (cctvEnabled && cctvCamera && cctvBox && STATE.phase !== 'CHUTE_ROLL' && STATE.phase !== 'REVEALING') {
+                cctvBox.classList.remove('hidden');
+                const cRect = renderer.domElement.getBoundingClientRect(), pRect = cctvBox.getBoundingClientRect();
+                const vx = Math.round(Math.max(0, pRect.left - cRect.left));
+                const vy = Math.round(Math.max(0, cRect.bottom - pRect.bottom));
+                const vw = Math.round(Math.max(10, Math.min(pRect.width, cRect.right - pRect.left)));
+                const vh = Math.round(Math.max(10, Math.min(pRect.height, pRect.bottom - cRect.top)));
+
+                const hp = getClawHeadWorldPos();
+                const zoom = Math.max(0.6, Math.min(2.5, Number(getActiveGameSettings().cctvZoom) || 1.0));
+                if (cctvWideMode) {
+                    cctvCamera.fov = Math.max(18, Math.min(76, 56 / zoom));
+                    cctvCamera.updateProjectionMatrix();
+                    cctvCamera.position.set(0, BOX.height - 0.6, 0.01);
+                    cctvCamera.lookAt(0, currentBedHeight, 0);
+                } else {
+                    cctvCamera.fov = Math.max(12, Math.min(62, 34 / zoom));
+                    cctvCamera.updateProjectionMatrix();
+                    const camY = Math.min(BOX.height - 1.0, currentBedHeight + 4.9);
+                    cctvCamera.position.set(hp.x, camY, hp.z + 0.01);
+                    cctvCamera.lookAt(hp.x, currentBedHeight + 0.3, hp.z);
+                }
+
+                const prevAimVis = aimBeamMesh ? aimBeamMesh.visible : false;
+                const prevClawVis = clawGroup ? clawGroup.visible : true;
+                const prevCableVis = cableSegments.map(s => s.visible);
+                if (gantryBeamMesh) gantryBeamMesh.visible = false;
+                if (clawCarriageMesh) clawCarriageMesh.visible = false;
+                if (clawGroup) clawGroup.visible = false;
+                if (aimBeamMesh) aimBeamMesh.visible = false;
+                cableSegments.forEach(s => { s.visible = false; });
+
+                renderer.setScissorTest(true);
+                renderer.setViewport(vx, vy, vw, vh);
+                renderer.setScissor(vx, vy, vw, vh);
+                renderer.clearDepth();
+                renderer.render(scene, cctvCamera);
+                renderer.setScissorTest(false);
+
+                if (gantryBeamMesh) gantryBeamMesh.visible = true;
+                if (clawCarriageMesh) clawCarriageMesh.visible = true;
+                if (clawGroup) clawGroup.visible = prevClawVis;
+                if (aimBeamMesh) aimBeamMesh.visible = prevAimVis;
+                cableSegments.forEach((s, i) => { s.visible = prevCableVis[i]; });
+            } else if (cctvBox) {
+                cctvBox.classList.add('hidden');
+            }
         }
-    }
-    updateClawGame(dt);
-
-    // 1) 메인 정면 3D 화면 렌더링
-    const c = document.getElementById('canvas-container');
-    const w = c.clientWidth || 1, h = c.clientHeight || 1;
-    renderer.setScissorTest(false);
-    renderer.setViewport(0, 0, w, h);
-    renderer.render(scene, camera);
-
-    // 2) 우측 상단 CLAW CAM PiP 렌더링
-    const cctvBox = document.getElementById('claw-cctv-frame');
-    const cctvEnabled = (getActiveGameSettings().cctvMode || 'zoom') !== 'off';
-    if (cctvEnabled && cctvCamera && cctvBox && STATE.phase !== 'CHUTE_ROLL' && STATE.phase !== 'REVEALING') {
-        cctvBox.classList.remove('hidden');
-        const cRect = c.getBoundingClientRect(), pRect = cctvBox.getBoundingClientRect();
-        const vx = Math.max(0, pRect.left - cRect.left);
-        const vy = Math.max(0, cRect.bottom - pRect.bottom);
-        const vw = Math.max(10, pRect.width), vh = Math.max(10, pRect.height);
-
-        const hp = getClawHeadWorldPos();
-        const zoom = Math.max(0.6, Math.min(2.5, Number(getActiveGameSettings().cctvZoom) || 1.0));
-        if (cctvWideMode) {
-            cctvCamera.fov = Math.max(18, Math.min(76, 56 / zoom));
-            cctvCamera.updateProjectionMatrix();
-            cctvCamera.position.set(0, BOX.height - 0.6, 0.01);
-            cctvCamera.lookAt(0, currentBedHeight, 0);
-        } else {
-            cctvCamera.fov = Math.max(12, Math.min(62, 34 / zoom));
-            cctvCamera.updateProjectionMatrix();
-            const camY = Math.min(BOX.height - 1.0, currentBedHeight + 4.9);
-            cctvCamera.position.set(hp.x, camY, hp.z + 0.01);
-            cctvCamera.lookAt(hp.x, currentBedHeight + 0.3, hp.z);
-        }
-
-        const prevAimVis = aimBeamMesh ? aimBeamMesh.visible : false;
-        const prevClawVis = clawGroup ? clawGroup.visible : true;
-        const prevCableVis = cableSegments.map(s => s.visible);
-        if (gantryBeamMesh) gantryBeamMesh.visible = false;
-        if (clawCarriageMesh) clawCarriageMesh.visible = false;
-        if (clawGroup) clawGroup.visible = false;
-        if (aimBeamMesh) aimBeamMesh.visible = false;
-        cableSegments.forEach(s => { s.visible = false; });
-
-        renderer.setScissorTest(true);
-        renderer.setViewport(vx, vy, vw, vh);
-        renderer.setScissor(vx, vy, vw, vh);
-        renderer.clearDepth();
-        renderer.render(scene, cctvCamera);
-        renderer.setScissorTest(false);
-
-        if (gantryBeamMesh) gantryBeamMesh.visible = true;
-        if (clawCarriageMesh) clawCarriageMesh.visible = true;
-        if (clawGroup) clawGroup.visible = prevClawVis;
-        if (aimBeamMesh) aimBeamMesh.visible = prevAimVis;
-        cableSegments.forEach((s, i) => { s.visible = prevCableVis[i]; });
-    } else if (cctvBox) {
-        cctvBox.classList.add('hidden');
-    }
-}
 
         window.onload = function () {
     SheetAPI.init();
