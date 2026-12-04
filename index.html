@@ -59,6 +59,45 @@
         
         .screen-bezel { position: relative; flex: 1; min-height: 0; margin: 4px 0 6px 0; border-radius: 24px; overflow: hidden; border: 4px solid rgba(255,255,255,0.65); box-shadow: inset 0 10px 30px rgba(0,0,0,0.42), 0 12px 28px rgba(0,0,0,0.32); background: #0c4a6e; }
 
+        /* ★ 신규: 데스크톱 3D 옥외광고판 / LUCKY GRAB 파사드 보더리스 모드 (하단 컨트롤러 제거 & 스캘럽 어닝) */
+        @media (min-width: 641px) {
+            .kiosk-shell.facade-clean {
+                width: min(92vw, 66dvh) !important; height: 96dvh !important;
+                padding: 0 !important; border: none !important; border-radius: 28px !important;
+                background: transparent !important;
+                box-shadow: 0 40px 110px rgba(0,0,0,0.88) !important;
+                overflow: visible !important;
+            }
+            .kiosk-shell.facade-clean > footer { display: none !important; }
+            .kiosk-shell.facade-clean > header {
+                position: relative; z-index: 30;
+                height: clamp(82px, 10.5dvh, 112px);
+                margin: 0 -4px; padding: 0 28px 10px !important;
+                background: linear-gradient(180deg, #4facfe 0%, #2b86f6 65%, #1d6fdb 100%);
+                border-radius: 26px 26px 0 0;
+                box-shadow: 0 12px 28px rgba(0, 35, 95, 0.35), inset 0 3px 8px rgba(255,255,255,0.65);
+                border-bottom: none;
+            }
+            /* 첨부 레퍼런스 이미지의 6단 볼륨 스캘럽(물결) 어닝 하단 드롭 */
+            .kiosk-shell.facade-clean > header::after {
+                content: ''; position: absolute; left: 0; right: 0; bottom: -22px; height: 26px;
+                background: radial-gradient(circle at 50% 0%, #1d6fdb 69%, transparent 72%) 0 0 / 16.666% 100% repeat-x;
+                filter: drop-shadow(0 10px 10px rgba(0, 20, 60, 0.28));
+                pointer-events: none;
+            }
+            .kiosk-shell.facade-clean #kiosk-main-title {
+                font-family: 'Montserrat', 'Black Han Sans', sans-serif !important;
+                font-weight: 900 !important; letter-spacing: 0.06em !important;
+                text-shadow: 0 4px 0 rgba(12, 58, 130, 0.45), 0 10px 22px rgba(0,0,0,0.25) !important;
+            }
+            .kiosk-shell.facade-clean > .screen-bezel {
+                margin: 0 !important; border-radius: 0 0 26px 26px !important;
+                border: 10px solid #f8fafc !important; border-top: none !important;
+                background: #f8fafc !important;
+                box-shadow: inset 0 12px 32px rgba(15,23,42,0.12), 0 25px 60px rgba(0,0,0,0.65) !important;
+            }
+        }
+
         /* ★ 모바일로 직접 링크 접속 시 반응형 최적화 (테두리 축소 · 글자/버튼/CCTV 최적화!) */
         @media (max-width: 640px) {
             .stage-wrap { padding: 0 !important; }
@@ -362,12 +401,9 @@
                             <div class="absolute w-7 h-7 rounded-full border border-yellow-300/80"></div>
                         </div>
                     </div>
-                    <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="px-2.5 py-1 rounded-full bg-slate-950/75 border border-cyan-400/50 text-[11px] font-bold text-cyan-200">🫧 일반 (80% · 깜짝 1등!)</span>
-                            <span class="px-2.5 py-1 rounded-full bg-slate-950/80 border border-amber-400/80 text-[11px] font-black text-amber-300">✨ 스페셜 골드/퍼플 (20% · 고등급 UP!)</span>
-                        </div>
-                        <button id="btn-air-shake" type="button" class="pointer-events-auto px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 active:scale-95 text-slate-950 font-black text-xs shadow-lg border border-yellow-200">💨 판 띄우기 (1회 찬스)</button>
+                    <!-- ★ 요구사항 3: 확률 및 판 띄우기 UI는 화면에서 숨기되 DOM ID와 기능(모바일 조이콘/키보드 E키 연동)은 100% 유지 -->
+                    <div class="hidden" aria-hidden="true">
+                        <button id="btn-air-shake" type="button">💨 판 띄우기 (1회 찬스)</button>
                     </div>
                     <div id="chute-cam-banner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-25 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow-xl animate-bounce">🎬 배출 파이프 추적 중!! 과연 어떤 경품이?!</div>
                     <div id="power-gauge-overlay" class="hidden absolute inset-x-4 bottom-14 z-25 flex-col items-center pointer-events-none">
@@ -663,6 +699,7 @@
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
                     <div class="font-black text-xs text-indigo-800">🎨 프레임 패턴 · 컬러 · 3D 공간 (<span class="asrv-badge">1서버</span>)</div>
                     <select id="admin-frame-theme" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                        <option value="facade-clean">패턴: 🏢 LUCKY GRAB 무테두리 어닝 파사드 (추천)</option>
                         <option value="pat-sunburst">패턴: ☀️ 팝 선버스트 (투톤)</option>
                         <option value="pat-stripe">패턴: 🎪 페스티벌 스트라이프</option>
                         <option value="pat-dots">패턴: ✨ 파티 도트</option>
@@ -675,6 +712,7 @@
                         <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>포인트색</span><input id="admin-frame-c2" type="color" value="#0369a1" class="w-6 h-5 cursor-pointer"></label>
                     </div>
                     <select id="admin-interior-theme" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                        <option value="luckyfacade">3D 공간: 🏢 LUCKY GRAB 화이트 LED 파사드</option>
                         <option value="underwater">3D 공간: 🌊 물속 아쿠아리움</option>
                         <option value="sky">3D 공간: ☁️ 몽글몽글 하늘</option>
                         <option value="park">3D 공간: 🌳 햇살 가득 공원</option>
@@ -750,6 +788,7 @@
     <select id="free-yabawi-cups" class="px-2 py-1.5 rounded-lg border text-xs font-bold"><option value="3">용만이 3돔</option><option value="4">용만이 4돔</option><option value="5">용만이 5돔</option></select>
     <select id="free-yabawi-speed" class="px-2 py-1.5 rounded-lg border text-xs font-bold"><option value="420">속도: 보통</option><option value="280">속도: 빠름</option><option value="180">속도: 초고속</option></select>
     <select id="free-frame-theme" class="px-2 py-1.5 rounded-lg border text-xs font-bold">
+        <option value="facade-clean">패턴: 🏢 어닝 파사드</option>
         <option value="pat-sunburst">패턴: ☀️ 선버스트</option>
         <option value="pat-stripe">패턴: 🎪 스트라이프</option>
         <option value="pat-dots">패턴: ✨ 도트</option>
@@ -757,7 +796,7 @@
         <option value="pat-diamond">패턴: 💎 다이아</option>
         <option value="pat-smooth">패턴: 🌊 심플</option>
     </select>
-    <select id="free-interior-theme" class="px-2 py-1.5 rounded-lg border text-xs font-bold"><option value="underwater">3D: 🌊 물속</option><option value="sky">3D: ☁️ 하늘</option><option value="park">3D: 🌳 공원</option><option value="galaxy">3D: 🌌 갤럭시</option></select>
+    <select id="free-interior-theme" class="px-2 py-1.5 rounded-lg border text-xs font-bold"><option value="luckyfacade">3D: 🏢 LED 파사드</option><option value="underwater">3D: 🌊 물속</option><option value="sky">3D: ☁️ 하늘</option><option value="park">3D: 🌳 공원</option><option value="galaxy">3D: 🌌 갤럭시</option></select>
 </div>
                     <div class="grid grid-cols-3 gap-2">
                         <label class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border text-xs font-bold"><span>메인색</span><input id="free-frame-c1" type="color" value="#38bdf8" class="w-7 h-5 cursor-pointer"></label>
@@ -931,12 +970,14 @@
 
         const CAPSULE_SKINS = {
             normalCyan:   { hex: 0x38bdf8, emissive: 0x0284c7, metalness: 0.12, isSpecial: false },
-            normalCoral:  { hex: 0xfb7185, emissive: 0xe11d48, metalness: 0.12, isSpecial: false },
-            specialGold:  { hex: 0xfde047, emissive: 0xeab308, metalness: 0.28, isSpecial: true  },
-            specialBlack: { hex: 0xa855f7, emissive: 0x7e22ce, metalness: 0.28, isSpecial: true  }
+            normalCoral:  { hex: 0xff8a1e, emissive: 0xd97706, metalness: 0.12, isSpecial: false },
+            normalMint:   { hex: 0x86efac, emissive: 0x16a34a, metalness: 0.12, isSpecial: false },
+            specialGold:  { hex: 0xfacc15, emissive: 0xca8a04, metalness: 0.22, isSpecial: true  },
+            specialBlack: { hex: 0xa855f7, emissive: 0x7e22ce, metalness: 0.22, isSpecial: true  }
         };
 
         const INTERIOR_THEMES = {
+            luckyfacade:{ bg: 0xf4f7fb, top: '#ffffff', mid: '#f8fafc', bot: '#e8eef7', side: 0xf1f5f9, floor: 0xe2e8f0, ceil: 0xffffff, led: 0xffffff, rim: 0x38bdf8 },
             underwater: { bg: 0x064e78, top: '#38bdf8', mid: '#0284c7', bot: '#063052', side: 0x0369a1, floor: 0xd6b888, ceil: 0x7dd3fc, led: 0x67e8f9, rim: 0x38bdf8 },
             sky:        { bg: 0x56a8f5, top: '#3b82f6', mid: '#7dd3fc', bot: '#fde68a', side: 0x60a5fa, floor: 0xf0f9ff, ceil: 0x93c5fd, led: 0xffffff, rim: 0xfef08a },
             park:       { bg: 0x38bdf8, top: '#38bdf8', mid: '#bae6fd', bot: '#86efac', side: 0x4ade80, floor: 0x22c55e, ceil: 0x7dd3fc, led: 0xfef08a, rim: 0xfbbf24 },
@@ -960,7 +1001,7 @@
     turnTimeLimit: 30, specialRatio: 22, clawSpeed: 4.4,
     camFov: 34, camDist: 20.2, camHeight: 6.7, cctvMode: 'zoom', cctvZoom: 1.0, cctvSize: 168,
     yabawiCups: 3, yabawiSpeedMs: 320, yabawiSwaps: 10,
-    frameTheme: 'pat-sunburst', frameC1: '#38bdf8', frameC2: '#0284c7', interiorTheme: 'underwater',
+    frameTheme: 'facade-clean', frameC1: '#38bdf8', frameC2: '#0284c7', interiorTheme: 'luckyfacade',
     prizesByGame: {
         claw: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
         yabawi: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
@@ -1982,13 +2023,42 @@ function updateFixedCamera(w, h) {
     camera.updateProjectionMatrix();
 }
 
-        function createBackWallTexture(key = 'underwater') {
-            const th = INTERIOR_THEMES[key] || INTERIOR_THEMES.underwater;
+        function createBackWallTexture(key = 'luckyfacade') {
+            const th = INTERIOR_THEMES[key] || INTERIOR_THEMES.luckyfacade;
             const cvs = document.createElement('canvas'); cvs.width = 512; cvs.height = 768; const ctx = cvs.getContext('2d');
             const g = ctx.createLinearGradient(0, 0, 0, 768);
             g.addColorStop(0, th.top); g.addColorStop(0.55, th.mid); g.addColorStop(1, th.bot);
             ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 768);
-            if (key === 'underwater') {
+
+            if (key === 'luckyfacade') {
+                // ★ 첨부 레퍼런스 이미지의 화이트 리세스 파사드 배경: 은은한 LED 프레임 라인 + 포인트 서클 번호(4, 12, 14) + 중앙 워터마크
+                ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(26, 26, 460, 716);
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.9)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(52, 52, 408, 664);
+
+                // 은은한 중앙 브랜드 워터마크
+                ctx.save();
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.font = '900 54px Montserrat, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('CJ × DXE', 256, 305);
+                ctx.restore();
+
+                // 레퍼런스 이미지의 번호 마커 (4, 12, 14) 및 핀트 볼트 디테일
+                [[190, 195, '4'], [238, 400, '12'], [316, 455, '14']].forEach(([cx, cy, num]) => {
+                    ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(241, 245, 249, 0.95)'; ctx.fill();
+                    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.stroke();
+                    ctx.fillStyle = 'rgba(100, 116, 139, 0.85)';
+                    ctx.font = '800 14px Montserrat, sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(num, cx, cy);
+                });
+                const tex = new THREE.CanvasTexture(cvs); tex.needsUpdate = true; return tex;
+            } else if (key === 'underwater') {
                 for (let i = 0; i < 6; i++) {
                     const bg = ctx.createLinearGradient(80+i*75, 0, 30+i*85, 620);
                     bg.addColorStop(0, 'rgba(224,242,254,0.28)'); bg.addColorStop(1, 'rgba(224,242,254,0)');
@@ -2015,12 +2085,52 @@ function updateFixedCamera(w, h) {
             const tex = new THREE.CanvasTexture(cvs); tex.needsUpdate = true; return tex;
         }
 
-        function rebuild3DThemeProps(key = 'underwater') {
+        function rebuild3DThemeProps(key = 'luckyfacade') {
             if (!scene) return;
             if (themePropsGroup) { scene.remove(themePropsGroup); themePropsGroup = null; }
             themePropsGroup = new THREE.Group(); scene.add(themePropsGroup);
-            const hd = BOX.depth / 2;
-            if (key === 'underwater') {
+            const hd = BOX.depth / 2, hw = BOX.width / 2, h = BOX.height;
+
+            if (key === 'luckyfacade') {
+                // ★ 첨부 레퍼런스 이미지 완벽 재현: 3단 다중 리세스(Recessed) 화이트 LED 라이트박스 몰딩 & 배경 서브 데코 집게(블루/라임)
+                const frameMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.05 });
+                const glowMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                [-1.95, -0.75, 0.55].forEach((zPos, idx) => {
+                    const inset = idx * 0.24;
+                    const w = BOX.width - 0.3 - inset * 2;
+                    const ht = h - 0.3 - inset * 1.5;
+                    const topBar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, 0.22), frameMat);
+                    topBar.position.set(0, h - 0.22 - inset * 0.65, zPos); themePropsGroup.add(topBar);
+                    [-w/2 + 0.11, w/2 - 0.11].forEach(xPos => {
+                        const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.22, ht, 0.22), frameMat);
+                        sideBar.position.set(xPos, h/2, zPos); themePropsGroup.add(sideBar);
+                    });
+                    const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(w - 0.3, 0.06, 0.06), glowMat);
+                    ledStrip.position.set(0, h - 0.35 - inset * 0.65, zPos + 0.1); themePropsGroup.add(ledStrip);
+                });
+
+                // 레퍼런스 이미지 좌측 상단 블루 집게 & 중앙 라임그린 집게 (배경 원근감 연출용)
+                const makeDecoClaw = (x, y, z, hex, rotZ) => {
+                    const g = new THREE.Group(); g.position.set(x, y, z);
+                    const m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.25, metalness: 0.15 });
+                    const rodLen = Math.max(1, h - y);
+                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, rodLen, 14), m);
+                    rod.position.y = rodLen / 2 + 0.35; g.add(rod);
+                    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85 }));
+                    chain.position.y = 0.2; g.add(chain);
+                    const head = new THREE.Group(); head.rotation.z = rotZ; g.add(head);
+                    const scoopL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.56), m);
+                    scoopL.position.set(-0.42, -0.35, 0); scoopL.rotation.z = -0.32; head.add(scoopL);
+                    const scoopR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.56), m);
+                    scoopR.position.set(0.42, -0.35, 0); scoopR.rotation.z = 0.32; head.add(scoopR);
+                    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.22, 0.58), m);
+                    cap.position.y = 0.02; head.add(cap);
+                    g.userData = { animType: 'drift', speed: 0.4, baseX: x, phase: x * 2 };
+                    themePropsGroup.add(g);
+                };
+                makeDecoClaw(-1.65, 7.6, -1.75, 0x0ea5e9, 0.18);
+                makeDecoClaw(-0.55, 6.2, -1.95, 0xa3e635, -0.12);
+            } else if (key === 'underwater') {
                 const cm1 = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.4 }), cm2 = new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.45 });
                 [[-3.6,-2.2,2.2,cm1],[3.6,-2.1,2.6,cm2],[2.6,-2.3,1.8,cm1],[-2.0,-2.4,1.9,cm2]].forEach(([x,z,h,m]) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.26,h,10), m); c.position.set(x,h/2,z); themePropsGroup.add(c); });
                 const bm = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.48, roughness: 0.05, clearcoat: 1 });
@@ -2050,13 +2160,17 @@ function updateFixedCamera(w, h) {
 
         function applyThemeSettings() {
             const gs = getActiveGameSettings(), shell = document.getElementById('kiosk-shell');
-            shell.classList.remove('pat-smooth','pat-stripe','pat-sunburst','pat-dots','pat-checker','pat-diamond');
-            shell.classList.add(gs.frameTheme && gs.frameTheme.startsWith('pat-') ? gs.frameTheme : 'pat-sunburst');
+            shell.classList.remove('facade-clean','pat-smooth','pat-stripe','pat-sunburst','pat-dots','pat-checker','pat-diamond');
+            const fTheme = gs.frameTheme || 'facade-clean';
+            shell.classList.add((fTheme === 'facade-clean' || fTheme.startsWith('pat-')) ? fTheme : 'facade-clean');
             shell.style.setProperty('--fc1', gs.frameC1 || '#38bdf8');
             shell.style.setProperty('--fc2', gs.frameC2 || '#0369a1');
             if (!scene || !interiorRefs.backMat) return;
-            const key = gs.interiorTheme || 'underwater', th = INTERIOR_THEMES[key] || INTERIOR_THEMES.underwater;
-            scene.background.setHex(th.bg); scene.fog.color.setHex(th.bg);
+            const key = gs.interiorTheme || 'luckyfacade', th = INTERIOR_THEMES[key] || INTERIOR_THEMES.luckyfacade;
+            scene.background.setHex(th.bg);
+            scene.fog.color.setHex(th.bg);
+            scene.fog.density = key === 'luckyfacade' ? 0.0015 : 0.007;
+            if (interiorRefs.frameMat) interiorRefs.frameMat.color.setHex(key === 'luckyfacade' ? 0xe2e8f0 : 0x0f172a);
             if (interiorRefs.backMat.map) interiorRefs.backMat.map.dispose();
             interiorRefs.backMat.map = createBackWallTexture(key); interiorRefs.backMat.needsUpdate = true;
             interiorRefs.sideMat.color.setHex(th.side); interiorRefs.floorMat.color.setHex(th.floor);
@@ -2064,6 +2178,8 @@ function updateFixedCamera(w, h) {
             if (interiorRefs.rimLight) interiorRefs.rimLight.color.setHex(th.rim);
             if (interiorRefs.chuteRimMat) interiorRefs.chuteRimMat.color.setHex(th.led);
             rebuild3DThemeProps(key);
+            if (typeof applyClawStyleForCapsule === 'function') applyClawStyleForCapsule(gs.capsuleStyle || 'gacha');
+            setTimeout(() => { if (typeof onResize === 'function') onResize(); }, 30);
         }
 
         function buildDeep3DInterior() {
@@ -2118,7 +2234,7 @@ function updateFixedCamera(w, h) {
             const aGeo = new THREE.BufferGeometry(); aGeo.setAttribute('position', new THREE.BufferAttribute(aPos,3));
             airParticles = new THREE.Points(aGeo, new THREE.PointsMaterial({ color:0xffffff, size:0.22, transparent:true, opacity:0 })); scene.add(airParticles);
 
-            interiorRefs = { ...interiorRefs, backMat, sideMat, floorMat, ceilMat, ledMat };
+            interiorRefs = { ...interiorRefs, backMat, sideMat, floorMat, ceilMat, ledMat, frameMat };
 
             const t = 0.4;
             [[hw+t,t,hd+t,0,-t,0],[t,h/2+t,hd+t,-hw-t,h/2,0],[t,h/2+t,hd+t,hw+t,h/2,0],[hw+t,h/2+t,t,0,h/2,-hd-t],[hw+t,h/2+t,t,0,h/2,hd+t],
@@ -2153,31 +2269,75 @@ world.addBody(chuteLidBody);
 }
 
         // ★ 작아진 캡슐(r=0.42)에 딱 맞는 정밀 슬림 집게발 (scale 0.66!)
+        let clawStyleMats = null;
+        const CLAW_STYLE_THEMES = {
+            // 1) 기본 가챠/럭키볼: 첨부 레퍼런스 이미지의 네온 마젠타-퍼플 스쿱 집게 + 텔레스코픽 컬러 폴대
+            gacha:    { hub: 0xd946ef, accent: 0xa21caf, prong: 0xe879f9, rod: 0xd946ef, ring: 0xfef08a, metalness: 0.25, roughness: 0.22, isScoop: true  },
+            // 2) 달콤 마카롱: 파스텔 핑크 & 로즈골드 디저트 집게
+            macaron:  { hub: 0xf472b6, accent: 0xfbbf24, prong: 0xfff1f2, rod: 0xf9a8d4, ring: 0xfef08a, metalness: 0.35, roughness: 0.25, isScoop: false },
+            // 3) 몬스터볼: 레드 & 다크 티타늄 테크 집게
+            pokeball: { hub: 0xef4444, accent: 0x111827, prong: 0xf8fafc, rod: 0xef4444, ring: 0xfacc15, metalness: 0.82, roughness: 0.18, isScoop: false },
+            // 4) 선물상자: 로얄 골드 & 루비 크라운 집게
+            giftbox:  { hub: 0xf59e0b, accent: 0xe11d48, prong: 0xfef08a, rod: 0xfbbf24, ring: 0xffffff, metalness: 0.75, roughness: 0.20, isScoop: true  }
+        };
+
+        function applyClawStyleForCapsule(style = 'gacha') {
+            if (!clawGroup || !clawStyleMats) return;
+            const cfg = CLAW_STYLE_THEMES[style] || CLAW_STYLE_THEMES.gacha;
+            clawStyleMats.hm.color.setHex(cfg.hub);
+            clawStyleMats.hm.metalness = cfg.metalness; clawStyleMats.hm.roughness = cfg.roughness;
+            clawStyleMats.am.color.setHex(cfg.accent);
+            clawStyleMats.sm.color.setHex(cfg.prong);
+            clawStyleMats.sm.metalness = cfg.metalness; clawStyleMats.sm.roughness = cfg.roughness;
+            clawStyleMats.cm.color.setHex(cfg.rod);
+            clawStyleMats.rm.color.setHex(cfg.ring);
+            // 레퍼런스 이미지처럼 넓적한 3D 버킷 스쿱 집게발 vs 슬림 아케이드 프롱 형태 전환
+            clawProngs.forEach(({ up, lo }) => {
+                if (up && lo) {
+                    up.scale.z = cfg.isScoop ? 4.2 : 1.15;
+                    lo.scale.z = cfg.isScoop ? 4.2 : 1.15;
+                }
+            });
+        }
+
         function buildPrismClaw() {
-            const hm = new THREE.MeshStandardMaterial({ color:0xf43f5e, roughness:0.22, metalness:0.45 }), am = new THREE.MeshStandardMaterial({ color:0xbe123c, roughness:0.3, metalness:0.5 }), sm = new THREE.MeshStandardMaterial({ color:0xf8fafc, roughness:0.15, metalness:0.92 }), cm = new THREE.MeshStandardMaterial({ color:0xe2e8f0, roughness:0.25, metalness:0.65 });
+            const hm = new THREE.MeshStandardMaterial({ color:0xd946ef, roughness:0.22, metalness:0.25 });
+            const am = new THREE.MeshStandardMaterial({ color:0xa21caf, roughness:0.3, metalness:0.35 });
+            const sm = new THREE.MeshStandardMaterial({ color:0xe879f9, roughness:0.22, metalness:0.25 });
+            const cm = new THREE.MeshStandardMaterial({ color:0xd946ef, roughness:0.25, metalness:0.3 });
+            const rm = new THREE.MeshBasicMaterial({ color:0xfef08a });
+            clawStyleMats = { hm, am, sm, cm, rm };
+
             clawCarriageMesh = new THREE.Mesh(new THREE.BoxGeometry(0.56,0.24,0.46), am); scene.add(clawCarriageMesh);
-            cableSegments = []; const sg = new THREE.CylinderGeometry(0.05,0.05,1,10);
+            // ★ 첨부 레퍼런스 이미지의 두꺼운 수직 텔레스코픽 폴대(Rod) 연출
+            cableSegments = []; const sg = new THREE.CylinderGeometry(0.085,0.085,1,14);
             for (let i=0;i<CABLE_SEG_COUNT;i++) { const s = new THREE.Mesh(sg, cm); scene.add(s); cableSegments.push(s); }
 
             clawGroup = new THREE.Group();
-            clawGroup.scale.setScalar(0.66); // ★ 캡슐 비율에 딱 맞는 정밀 집게 크기!
+            clawGroup.scale.setScalar(0.72);
             scene.add(clawGroup);
 
-            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.32,0.84,20), hm); hub.castShadow = true; clawGroup.add(hub);
-            const tc = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.32,0.22,16), am); tc.position.y = 0.5; clawGroup.add(tc);
-            const br = new THREE.Mesh(new THREE.TorusGeometry(0.37,0.06,10,24), new THREE.MeshBasicMaterial({ color:0xfde047 })); br.rotation.x = Math.PI/2; br.position.y = -0.42; clawGroup.add(br);
+            // 상단 체인 커넥터 + 폴리곤 하우징 헤드
+            const chainLink = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.45,10), new THREE.MeshStandardMaterial({ color:0xcbd5e1, metalness:0.9, roughness:0.15 }));
+            chainLink.position.y = 0.72; clawGroup.add(chainLink);
+            const hub = new THREE.Mesh(new THREE.BoxGeometry(0.76,0.34,0.68), hm); hub.position.y = 0.16; hub.castShadow = true; clawGroup.add(hub);
+            const tc = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.32,0.26,16), am); tc.position.y = 0.42; clawGroup.add(tc);
+            const br = new THREE.Mesh(new THREE.TorusGeometry(0.36,0.055,10,24), rm); br.rotation.x = Math.PI/2; br.position.y = -0.04; clawGroup.add(br);
+
             clawProngs = [];
-            for (let i=0;i<3;i++) {
-                const angle = (i*Math.PI*2)/3 + Math.PI/6, root = new THREE.Group(); root.rotation.y = angle; clawGroup.add(root);
-                const pivot = new THREE.Group(); pivot.position.set(0.26,-0.46,0); root.add(pivot);
-                const up = new THREE.Mesh(new THREE.BoxGeometry(0.09,0.8,0.11), sm); up.position.set(0.2,-0.34,0); up.rotation.z = 0.52; up.castShadow = true; pivot.add(up);
-                const lo = new THREE.Mesh(new THREE.BoxGeometry(0.085,0.76,0.11), sm); lo.position.set(0.24,-0.96,0); lo.rotation.z = -0.46; lo.castShadow = true; pivot.add(lo);
-                const tip = new THREE.Mesh(new THREE.SphereGeometry(0.08,10,10), hm); tip.position.set(0.08,-1.3,0); pivot.add(tip);
-                clawProngs.push({ pivot, angle });
+            for (let i=0;i<2;i++) {
+                // ★ 첨부 이미지와 동일한 양쪽 대칭 2-프롱 폴리곤 버킷 스쿱 집게발!
+                const angle = i * Math.PI, root = new THREE.Group(); root.rotation.y = angle; clawGroup.add(root);
+                const pivot = new THREE.Group(); pivot.position.set(0.32,-0.04,0); root.add(pivot);
+                const up = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.78,0.14), sm); up.position.set(0.22,-0.32,0); up.rotation.z = 0.48; up.castShadow = true; pivot.add(up);
+                const lo = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.78,0.14), sm); lo.position.set(0.24,-0.94,0); lo.rotation.z = -0.46; lo.castShadow = true; pivot.add(lo);
+                const tip = new THREE.Mesh(new THREE.BoxGeometry(0.14,0.16,0.48), hm); tip.position.set(0.08,-1.28,0); pivot.add(tip);
+                clawProngs.push({ pivot, angle, up, lo });
             }
-            aimBeamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,BOX.height,8), new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.25, depthWrite:false })); scene.add(aimBeamMesh);
-            targetRingMesh = new THREE.Mesh(new THREE.RingGeometry(0.41, 0.455, 36), new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.78, side:THREE.DoubleSide, depthWrite:false }));
+            aimBeamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,BOX.height,8), new THREE.MeshBasicMaterial({ color:0x38bdf8, transparent:true, opacity:0.25, depthWrite:false })); scene.add(aimBeamMesh);
+            targetRingMesh = new THREE.Mesh(new THREE.RingGeometry(0.41, 0.465, 36), new THREE.MeshBasicMaterial({ color:0x0284c7, transparent:true, opacity:0.82, side:THREE.DoubleSide, depthWrite:false }));
             targetRingMesh.rotation.x = -Math.PI/2; scene.add(targetRingMesh);
+            applyClawStyleForCapsule(getActiveGameSettings().capsuleStyle || 'gacha');
         }
 
         // ★ 커튼링 없는 깔끔 투톤 가챠폰 캡슐 + 높이 쌓기(최대 y=5.5) + 바닥 더미 전체 동적 물리!
@@ -2352,6 +2512,7 @@ function buildBedInstancedMeshes(style, radius) {
 function refreshCapsuleStylesInPlace() {
     if (!scene) return;
     const style = getActiveGameSettings().capsuleStyle || 'gacha';
+    applyClawStyleForCapsule(style);
     buildBedInstancedMeshes(style, 0.42);
     capsules.forEach(cap => {
         scene.remove(cap.mesh);
@@ -2387,19 +2548,23 @@ function spawnHybridCapsules(totalCount) {
     currentBedHeight = bedCount > 0 ? Math.min(3.4, 0.9 + (bedCount / 334) * 2.5) : 0;
     const isInChute = (x, z) => (x < BOX.chuteX + 1.65 && z > BOX.chuteZ - 1.7);
 
+    iapplyClawStyleForCapsule(style);
+    const normalSkins = ['normalCyan', 'normalCoral', 'normalMint'];
+
     if (bedCount > 0) {
         for (let i = 0; i < bedCount; i++) {
             let x, z;
-            do { x = -3.7 + Math.random()*7.4; z = -2.2 + Math.random()*4.4; } while (isInChute(x, z));
+            do { x = -3.55 + Math.random()*7.1; z = -2.05 + Math.random()*4.1; } while (isInChute(x, z));
             const baseY = radius + Math.random() * Math.max(0.2, currentBedHeight - radius * 1.15);
-            const startY = BOX.height + 0.8 + Math.random() * 5.2;
-            const isSpec = Math.random() < 0.2;
-            const skinKey = isSpec ? (Math.random() < 0.65 ? 'specialGold' : 'specialBlack') : (Math.random() < 0.5 ? 'normalCyan' : 'normalCoral');
+            // ★ 천장 밖이 아닌 박스 내부 안전 높이에서 빠르게 낙하하도록 수정
+            const startY = baseY + 2.2 + Math.random() * 3.6;
+            const isSpec = Math.random() < 0.22;
+            const skinKey = isSpec ? (Math.random() < 0.6 ? 'specialGold' : 'specialBlack') : normalSkins[i % normalSkins.length];
             bedCapsData.push({
                 x, baseY, y: startY, z, skinKey,
-                vy: -2.0 - Math.random() * 4.5,
+                vy: -6.5 - Math.random() * 5.0,
                 rx: (Math.random()-0.5)*1.2, ry: Math.random()*6.28, rz: (Math.random()-0.5)*1.2,
-                vrx: (Math.random()-0.5)*5, vry: (Math.random()-0.5)*5
+                vrx: (Math.random()-0.5)*4, vry: (Math.random()-0.5)*4
             });
         }
         buildBedInstancedMeshes(style, radius);
@@ -2411,25 +2576,27 @@ function spawnHybridCapsules(totalCount) {
     const specialCount = specRatio > 0 ? Math.max(1, Math.round(activeCount * specRatio)) : 0;
     for (let i = 0; i < activeCount; i++) {
         const isSpec = i < specialCount;
-        const skinKey = isSpec ? (i%2===0 ? 'specialGold' : 'specialBlack') : (i%2===0 ? 'normalCyan' : 'normalCoral');
+        const skinKey = isSpec ? (i%2===0 ? 'specialGold' : 'specialBlack') : normalSkins[i % normalSkins.length];
         const group = createCapsuleMeshGroup(style, skinKey, radius, isSpec);
 
         let sx, sz;
         do {
-            sx = -3.5 + Math.random()*7.0;
-            sz = (isSpec && i < Math.ceil(specialCount * 0.7)) ? (-2.05 + Math.random()*1.7) : (-2.05 + Math.random()*4.1);
+            sx = -3.4 + Math.random()*6.8;
+            sz = (isSpec && i < Math.ceil(specialCount * 0.7)) ? (-1.95 + Math.random()*1.6) : (-1.95 + Math.random()*3.9);
         } while (isInChute(sx, sz));
-        const sy = BOX.height - 0.35 + Math.floor(i / 10) * 0.68 + Math.random() * 0.45;
+        // ★ 모든 물리 캡슐을 박스 천장(BOX.height - 0.8) 아래 안전 영역에 생성하여 화면 밖 이탈/걸침 원천 차단!
+        const sy = Math.min(BOX.height - 0.85, currentBedHeight + 1.4 + Math.floor(i / 11) * 0.72 + Math.random() * 0.35);
         group.position.set(sx, sy, sz); scene.add(group);
-        const body = new CANNON.Body({ mass: 1.1, material: capPhysMat, shape: new CANNON.Sphere(radius), linearDamping: 0.44, angularDamping: 0.48 });
+        const body = new CANNON.Body({ mass: 1.1, material: capPhysMat, shape: new CANNON.Sphere(radius), linearDamping: 0.52, angularDamping: 0.55 });
         body.position.set(sx, sy, sz);
-        body.velocity.set((Math.random()-0.5)*0.6, -2.5 - Math.random()*2.5, (Math.random()-0.5)*0.6);
+        body.velocity.set((Math.random()-0.5)*0.4, -5.5 - Math.random()*2.5, (Math.random()-0.5)*0.4);
         world.addBody(body);
         capsules.push({ mesh: group, body, radius, isSpecial: isSpec, skinKey, colorHex: getCapsulePalette(style, skinKey).hex });
     }
-    STATE.bedWaveTimer = 3.2;
+    STATE.bedWaveTimer = 1.65;
     STATE.airParticlesActive = false;
-    clawPos.x = BOX.chuteX; clawPos.y = BOX.height + 1.1; clawPos.z = BOX.chuteZ;
+    // ★ 집게발이 중앙 상단 천장 바로 위에서 대기하다가 마지막 캡슐이 떨어지자마자 즉시 내려오도록 설정
+    clawPos.x = 0.45; clawPos.y = BOX.height + 0.65; clawPos.z = 0.0;
     clawPrevX = clawPos.x; clawPrevZ = clawPos.z;
     STATE.waitingCapsulesSettle = true;
     STATE.introSettleElapsed = 0;
@@ -2652,9 +2819,10 @@ if (capsules.length === 0) spawnHybridCapsules(gs.capsuleCount);
     if (STATE.phase === 'IDLE') {
         if (STATE.waitingCapsulesSettle) {
             STATE.introSettleElapsed += dt;
-            const bedSettled = bedCapsData.every(b => b.y <= b.baseY + 0.12 && Math.abs(b.vy) < 1.1);
-            const capSettled = capsules.every(c => c.body.position.y < BOX.height - 1.2 && Math.abs(c.body.velocity.y) < 1.15);
-            if ((STATE.introSettleElapsed > 0.75 && bedSettled && capSettled) || STATE.introSettleElapsed > 4.5) {
+            const bedSettled = bedCapsData.every(b => b.y <= b.baseY + 0.18);
+            const capSettled = capsules.every(c => c.body.position.y <= currentBedHeight + 2.8 && Math.abs(c.body.velocity.y) < 2.2);
+            // ★ 마지막 캡슐이 바닥 더미에 착지하는 즉시(최대 1.15초 이내) 딜레이 없이 집게발 등장 트리거!
+            if ((STATE.introSettleElapsed > 0.35 && bedSettled && capSettled) || STATE.introSettleElapsed > 1.15) {
                 STATE.waitingCapsulesSettle = false;
             }
         }
@@ -2671,11 +2839,13 @@ if (capsules.length === 0) spawnHybridCapsules(gs.capsuleCount);
             }
         }
         if (STATE.introClawActive && !STATE.waitingCapsulesSettle) {
-            const dx = BOX.chuteX - clawPos.x, dy = BOX.clawTopY - clawPos.y, dz = BOX.chuteZ - clawPos.z;
+            const targetX = 0.45, targetY = BOX.clawTopY, targetZ = 0.0;
+            const dx = targetX - clawPos.x, dy = targetY - clawPos.y, dz = targetZ - clawPos.z;
             const d = Math.hypot(dx, dy, dz);
-            const step = 1.65 * dt;
+            // ★ 기존(1.65) 대비 3.5배 빠른 속도(5.8)로 마지막 캡슐 착지 직후 집게발이 즉시 내려옴!
+            const step = 5.8 * dt;
             if (d <= step) {
-                clawPos.x = BOX.chuteX; clawPos.y = BOX.clawTopY; clawPos.z = BOX.chuteZ;
+                clawPos.x = targetX; clawPos.y = targetY; clawPos.z = targetZ;
                 STATE.introClawActive = false;
             } else {
                 clawPos.x += (dx / d) * step;
@@ -3649,10 +3819,21 @@ function animate() {
         if (chuteLidBody) chuteLidBody.collisionResponse = (STATE.phase !== 'RELEASING_CHUTE');
         world.step(dt < 0.011 ? 1 / 144 : 1 / 60, dt, 3);
         updateClawVisuals(dt);
+        const maxX = BOX.width / 2 - 0.52, maxZ = BOX.depth / 2 - 0.52, minY = currentBedHeight + 0.4;
         for (const cap of capsules) {
-            if (cap !== STATE.grabbedCapsule && cap.body.position.x < BOX.chuteX + 1.38 && cap.body.position.z > BOX.chuteZ - 1.48) {
-                cap.body.position.x = BOX.chuteX + 1.42;
-                cap.body.velocity.x = Math.max(1.8, cap.body.velocity.x);
+            if (cap !== STATE.grabbedCapsule) {
+                // 1) 배출구 타워 상단/경계 걸침 방지 밀어내기
+                if (cap.body.position.x < BOX.chuteX + 1.42 && cap.body.position.z > BOX.chuteZ - 1.52) {
+                    cap.body.position.x = BOX.chuteX + 1.46;
+                    cap.body.velocity.x = Math.max(2.0, cap.body.velocity.x);
+                }
+                // 2) 좌/우/전/후/상/하 박스 경계 밖 이탈 100% 차단 (Hard-Boundary Clamping)
+                if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; cap.body.velocity.x = Math.abs(cap.body.velocity.x) * 0.4; }
+                if (cap.body.position.x >  maxX) { cap.body.position.x =  maxX; cap.body.velocity.x = -Math.abs(cap.body.velocity.x) * 0.4; }
+                if (cap.body.position.z < -maxZ) { cap.body.position.z = -maxZ; cap.body.velocity.z = Math.abs(cap.body.velocity.z) * 0.4; }
+                if (cap.body.position.z >  maxZ) { cap.body.position.z =  maxZ; cap.body.velocity.z = -Math.abs(cap.body.velocity.z) * 0.4; }
+                if (cap.body.position.y > BOX.height - 0.55) { cap.body.position.y = BOX.height - 0.55; cap.body.velocity.y = Math.min(0, cap.body.velocity.y); }
+                if (cap.body.position.y < minY) { cap.body.position.y = minY; cap.body.velocity.y = Math.max(0, cap.body.velocity.y); }
             }
             cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
         }
