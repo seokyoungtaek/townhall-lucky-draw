@@ -2976,7 +2976,6 @@
         function getCapsulePalette(style, skinKey) {
             const base = CAPSULE_SKINS[skinKey] || CAPSULE_SKINS.normalCyan;
             if (style === 'orb') {
-                // 메인 홈 3D 구슬 컬러 팔레트 (시안 · 민트에메랄드 · 골드 · 퍼플)
                 if (skinKey === 'normalCyan')   return { hex: 0x38bdf8, emissive: 0x0284c7, accent: 0xe0f2fe };
                 if (skinKey === 'normalCoral')  return { hex: 0x34d399, emissive: 0x059669, accent: 0xd1fae5 };
                 if (skinKey === 'specialGold')  return { hex: 0xfbbf24, emissive: 0xd97706, accent: 0xfef08a };
@@ -3008,7 +3007,6 @@
             const starBadgeMat = new THREE.MeshPhongMaterial({ color: 0xfde047, emissive: 0xca8a04, emissiveIntensity: 0.35, shininess: 150, specular: 0xffffff });
 
             if (style === 'orb') {
-                // ★ 메인 홈 3D 구슬 스타일: 반투명 고광택 클리어코트 글래스 구체 + 은은한 내부 빛 코어!
                 const outerMat = new THREE.MeshPhysicalMaterial({
                     color: pal.hex, emissive: pal.emissive, emissiveIntensity: isSpecial ? 0.32 : 0.16,
                     roughness: 0.1, metalness: 0.38, clearcoat: 1.0, clearcoatRoughness: 0.05,
@@ -3023,6 +3021,7 @@
                 group.add(innerCore);
                 return group;
             }
+
             if (style === 'macaron') {
                 const shellMat = new THREE.MeshPhongMaterial({ color: pal.hex, emissive: pal.emissive, emissiveIntensity: isSpecial ? 0.2 : 0.08, shininess: 65, specular: 0xfff7ed });
                 const creamMat = new THREE.MeshPhongMaterial({ color: pal.accent, shininess: 85, specular: 0xffffff });
@@ -3109,7 +3108,6 @@
             let accMat = null;
 
             if (style === 'orb') {
-                // 바닥 더미 구슬도 매끈한 3D 글래스 구체로 통일!
                 lowGeo = new THREE.SphereGeometry(radius, 16, 12);
                 upGeo  = new THREE.SphereGeometry(radius * 0.35, 8, 8);
                 upMat  = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38 });
