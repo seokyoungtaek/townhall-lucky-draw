@@ -2330,22 +2330,6 @@
                 renderQueueListBox(APP.queueP1, 'pillar-q-names-p1', 'pillar-q-cnt-1');
             },
 
-                const w = document.getElementById('hud-remote-wrap'), t = document.getElementById('hud-remote-text');
-                if (APP.isHost && APP.activeClient) {
-                    w.classList.remove('hidden');
-                    t.textContent = APP.activeClient.player ? `📱 ${APP.activeClient.player.name}님` : '📱 1:1 연결됨';
-                } else w.classList.add('hidden');
-
-                const qp = document.getElementById('hud-queue-pill');
-                if (APP.queueP1.length > 0) {
-                    qp.classList.remove('hidden');
-                    document.getElementById('hud-queue-count').textContent = APP.queueP1.length;
-                    document.getElementById('hud-queue-next').textContent = APP.queueP1[0].employee?.name || '대기자';
-                } else qp.classList.add('hidden');
-                const pil1 = document.getElementById('pillar-q-p1');
-                if (pil1) pil1.textContent = `대기열 ${APP.queueP1.length}명`;
-            },
-
             broadcastFastClaw() {
                 if (!APP.isHost || APP.activeGame !== 'claw') return;
                 const now = performance.now(); if (now - this.lastFastSent < 30) return; this.lastFastSent = now;
@@ -2637,6 +2621,7 @@
             STATE.airShakeUsed = true; STATE.bedWaveTimer = 2.1; STATE.airParticlesActive = true; SoundFX.airShake();
             const shell = document.getElementById('kiosk-shell'); shell.classList.remove('shake-anim'); void shell.offsetWidth; shell.classList.add('shake-anim');
             capsules.forEach(c => {
+                c.body.wakeUp?.();
                 const vy = c.isSpecial ? (19.5 + Math.random()*3.0) : (13.5 + Math.random()*5.0);
                 c.body.velocity.set((Math.random()-0.5)*6.5, vy, (Math.random()-0.5)*5.0);
                 c.body.angularVelocity.set((Math.random()-0.5)*14, (Math.random()-0.5)*14, (Math.random()-0.5)*14);
