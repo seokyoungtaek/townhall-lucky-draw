@@ -3737,7 +3737,6 @@
                 this.world.addBody(this.chuteLidBody);
             },
 
-            // ▼▼▼ 바로 이 위치(buildInterior 끝과 buildClaw 사이)에 붙여넣으세요! ▼▼▼
             buildExitTunnel() {
                 this.tunnelGroup = new THREE.Group(); this.tunnelGroup.position.set(0, -42, 0); this.scene.add(this.tunnelGroup);
                 [[0x38bdf8,-4,4,5,2.2],[0xffffff,0,3,7,2.0],[0xfef08a,6.5,-0.5,2.5,3.6]].forEach(([c,x,y,z,i]) => { const l = new THREE.PointLight(c,i,26); l.position.set(x,y,z); this.tunnelGroup.add(l); });
@@ -3787,7 +3786,6 @@
                 const fl = document.getElementById('chute-flash-p2');
                 if (fl) fl.style.opacity = p > 0.86 ? String(Math.min(1, (p-0.86)/0.14)) : '0';
             },
-            // ▲▲▲ 여기까지 붙여넣으세요! ▲▲▲
 
             buildClaw() {
                 const hm = new THREE.MeshStandardMaterial({ color:0xf43f5e, roughness:0.2, metalness:0.35 });
@@ -3907,7 +3905,7 @@
                     do { sx = -3.35 + Math.random()*6.7; sz = -1.85 + Math.random()*3.7; } while (isInChute(sx, sz));
                     const sy = this.currentBedHeight + 2.2 + Math.floor(i / 11) * 0.62 + Math.random() * 0.3;
                     group.position.set(sx, sy, sz); this.scene.add(group);
-                    const body = new CANNON.Body({ mass: 1.1, material: capPhysMat, shape: new CANNON.Sphere(radius), linearDamping: 0.52, angularDamping: 0.56});
+                    const body = new CANNON.Body({ mass: 1.1, material: capPhysMat, shape: new CANNON.Sphere(radius), linearDamping: 0.65, angularDamping: 0.85, allowSleep: true, sleepSpeedLimit: 0.25, sleepTimeLimit: 0.6 });
                     body.position.set(sx, sy, sz);
                     body.velocity.set((Math.random()-0.5)*0.4, -5.0 - Math.random()*2.5, (Math.random()-0.5)*0.4);
                     this.world.addBody(body);
@@ -3988,6 +3986,7 @@
                 const shell = document.getElementById('kiosk-shell-p2');
                 if (shell) { shell.classList.remove('shake-anim'); void shell.offsetWidth; shell.classList.add('shake-anim'); }
                 this.capsules.forEach(c => {
+                    c.body.wakeUp?.();
                     c.body.velocity.set((Math.random()-0.5)*6.5, 15 + Math.random()*5, (Math.random()-0.5)*5.0);
                     c.body.angularVelocity.set((Math.random()-0.5)*14, (Math.random()-0.5)*14, (Math.random()-0.5)*14);
                 });
@@ -4055,6 +4054,7 @@
                 }
                 if (bestCap && bestOv >= (gs.overlapThreshold || 50) / 100) {
                     this.state.grabbedCapsule = bestCap;
+                    bestCap.body.wakeUp?.();
                     bestCap.body.velocity.set(0,0,0); bestCap.body.angularVelocity.set(0,0,0); bestCap.body.collisionResponse = false;
                     if (Math.random() * 100 >= Math.min(100, (gs.winRate ?? 65) + this.state.gaugeBonus)) {
                         this.state.willSlip = true;
@@ -4096,204 +4096,6 @@
 
             stepAndRender(dt) {
                 if (!this.ready || APP.playerCount !== 2 || APP.activeGame !== 'claw') return;
-                if (this.chuteLidBody) this.chuteLidBody.collisionResponse = (this.state.phase !== 'RELEASING_CHUTE');
-                this.world.step(dt < 0.011 ? 1 / 144 : 1 / 60, dt, 3);
-
-                const sDt = Math.max(0.001, Math.min(dt, 0.05));
-                const vx = (this.clawPos.x - this.clawPrevX)/sDt, vz = (this.clawPos.z - this.clawPrevZ)/sDt;
-                const ax = (vx - this.clawVelX)/sDt, az = (vz - this.clawVelZ)/sDt;
-                this.clawPrevX = this.clawPos.x; this.clawPrevZ = this.clawPos.z; this.clawVelX = vx; this.clawVelZ = vz;
-
-                const py = BOX.height - 0.18, rawDd = py - this.clawPos.y, dd = Math.max(0.05, rawDd);
-                const stiff = 20/Math.max(0.9, Math.sqrt(dd*0.55)), damp = 2.8;
-                this.swayVelX += (-stiff*(this.swayX + vx*0.05) - damp*this.swayVelX - Math.max(-30,Math.min(30,ax))*0.04)*sDt;
-                this.swayX = Math.max(-0.26, Math.min(0.26, this.swayX + this.swayVelX*sDt));
-                this.swayVelZ += (-stiff*(this.swayZ + vz*0.05) - damp*this.swayVelZ - Math.max(-30,Math.min(30,az))*0.04)*sDt;
-                this.swayZ = Math.max(-0.26, Math.min(0.26, this.swayZ + this.swayVelZ*sDt));
-
-                if (this.gantryBeamMesh) this.gantryBeamMesh.position.z = this.clawPos.z;
-                this.clawCarriageMesh.position.set(this.clawPos.x, py, this.clawPos.z);
-
-                const hx = rawDd > 0 ? this.clawPos.x + Math.sin(this.swayX)*dd : this.clawPos.x;
-                const hz = rawDd > 0 ? this.clawPos.z + Math.sin(this.swayZ)*dd : this.clawPos.z;
-                const hy = rawDd > 0 ? (py - Math.cos(Math.hypot(this.swayX, this.swayZ))*dd) : this.clawPos.y;
-
-                this.clawGroup.visible = (hy <= BOX.height + 0.95);
-                this.clawGroup.position.set(hx, hy, hz);
-                this.clawGroup.rotation.set(-this.swayZ*1.15, 0, this.swayX*1.15);
-
-                const showCable = (hy < py - 0.14);
-                for (let i=0;i<CABLE_SEG_COUNT;i++) {
-                    const s = this.cableSegments[i]; s.visible = showCable; if (!showCable) continue;
-                    const tA = i/CABLE_SEG_COUNT, tB = (i+1)/CABLE_SEG_COUNT;
-                    const ax2 = this.clawPos.x+(hx-this.clawPos.x)*tA, ay2 = py+(hy+0.18-py)*tA, az2 = this.clawPos.z+(hz-this.clawPos.z)*tA;
-                    const bx2 = this.clawPos.x+(hx-this.clawPos.x)*tB, by2 = py+(hy+0.18-py)*tB, bz2 = this.clawPos.z+(hz-this.clawPos.z)*tB;
-                    const upDir = new THREE.Vector3(ax2-bx2, ay2-by2, az2-bz2);
-                    s.position.set((ax2+bx2)*0.5, (ay2+by2)*0.5, (az2+bz2)*0.5);
-                    s.scale.set(1, Math.max(0.05, upDir.length()) * 1.15, 1);
-                    s.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), upDir.normalize());
-                }
-                this.clawOpenAngle += (this.targetClawOpenAngle - this.clawOpenAngle)*0.18;
-                this.clawProngs.forEach(({pivot}) => { pivot.rotation.z = this.clawOpenAngle; });
-
-                const showAim = (this.state.phase === 'IDLE' || this.state.phase === 'POWER_GAUGE') && !this.state.waitingCapsulesSettle;
-                this.aimBeamMesh.position.set(hx, BOX.height/2, hz); this.aimBeamMesh.visible = showAim;
-                if (this.targetRingMesh) {
-                    let hitY = this.currentBedHeight + 0.45;
-                    for (const c of this.capsules) {
-                        if (Math.hypot(c.body.position.x - hx, c.body.position.z - hz) < 0.65 && c.body.position.y + 0.45 > hitY) hitY = c.body.position.y + 0.45;
-                    }
-                    this.targetRingMesh.position.set(hx, hitY, hz); this.targetRingMesh.visible = showAim;
-                }
-
-                // 2P 상태 머신 업데이트
-                if (this.state.phase === 'IDLE') {
-                    if (this.state.waitingCapsulesSettle) {
-                        this.state.introSettleElapsed += dt;
-                        const capDropped = this.capsules.every(c => c.body.position.y < this.currentBedHeight + 2.6);
-                        if ((this.state.introSettleElapsed > 0.45 && capDropped) || this.state.introSettleElapsed > 1.15) {
-                            this.state.waitingCapsulesSettle = false;
-                        }
-                    }
-                    if (this.state.turnTimerActive && this.state.playsLeft > 0 && !this.state.waitingCapsulesSettle && !this.state.introClawActive) {
-                        this.state.turnTimeLeft -= dt; this.updateTimerUI();
-                        if (this.state.turnTimeLeft <= 0) {
-                            this.state.turnTimeLeft = 0; this.state.turnTimerActive = false;
-                            this.state.playsLeft = Math.max(0, this.state.playsLeft - 1); this.updateHUD();
-                            this.state.phase = 'DROPPING'; SoundFX.drop(); this.targetClawOpenAngle = 0.76; ServerSync.broadcastState(2);
-                        }
-                    }
-                    if (this.state.introClawActive && !this.state.waitingCapsulesSettle) {
-                        const dx = 0.6 - this.clawPos.x, dy = BOX.clawTopY - this.clawPos.y, dz = 0.0 - this.clawPos.z;
-                        const d = Math.hypot(dx, dy, dz), step = 4.2 * dt;
-                        if (d <= step) { this.clawPos.x = 0.6; this.clawPos.y = BOX.clawTopY; this.clawPos.z = 0.0; this.state.introClawActive = false; }
-                        else { this.clawPos.x += (dx/d)*step; this.clawPos.y += (dy/d)*step; this.clawPos.z += (dz/d)*step; }
-                    }
-                    if (!this.state.waitingCapsulesSettle && !this.state.introClawActive && (this.state.moveX !== 0 || this.state.moveZ !== 0)) {
-                        const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4)), spdZ = spdX * 0.86;
-                        const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, this.clawPos.x + this.state.moveX * spdX * dt));
-                        const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, this.clawPos.z + this.state.moveZ * spdZ * dt));
-                        const isInChuteZone = (x, z) => (x < BOX.chuteX + 1.55 && z > BOX.chuteZ - 1.65);
-                        if (!isInChuteZone(nx, nz)) { this.clawPos.x = nx; this.clawPos.z = nz; }
-                    }
-                    this.targetClawOpenAngle = 0.52;
-                } else if (this.state.phase === 'POWER_GAUGE') {
-                    this.state.gaugePos += this.state.gaugeDir * 152 * dt;
-                    if (this.state.gaugePos >= 98) { this.state.gaugePos = 98; this.state.gaugeDir = -1; }
-                    else if (this.state.gaugePos <= 2) { this.state.gaugePos = 2; this.state.gaugeDir = 1; }
-                    document.getElementById('gauge-pointer-p2').style.left = `${this.state.gaugePos}%`;
-                } else if (this.state.phase === 'DROPPING') {
-                    this.clawPos.y -= 5.8 * dt;
-                    let stopY = Math.max(1.55, this.currentBedHeight + 0.68);
-                    for (const cap of this.capsules) {
-                        if (Math.hypot(cap.body.position.x - hx, cap.body.position.z - hz) < 0.72) stopY = Math.max(stopY, cap.body.position.y + 0.68);
-                    }
-                    if (this.clawPos.y <= stopY) {
-                        this.clawPos.y = stopY; this.state.phase = 'CLOSING'; this.state.phaseTimer = 0.46;
-                        this.targetClawOpenAngle = 0.14; SoundFX.grab(); this.evaluateGrab();
-                    }
-                } else if (this.state.phase === 'CLOSING') {
-                    this.state.phaseTimer -= dt; this.holdGrabbed();
-                    if (this.state.phaseTimer <= 0) this.state.phase = 'LIFTING';
-                } else if (this.state.phase === 'LIFTING') {
-                    this.clawPos.y += 4.2 * dt; this.holdGrabbed();
-                    if (this.clawPos.y >= BOX.clawTopY) {
-                        this.clawPos.y = BOX.clawTopY;
-                        if (this.state.grabbedCapsule) {
-                            this.state.phase = 'MOVING_TO_CHUTE';
-                            showToast('[2P] 🎁 캡슐을 잡았습니다!', 'super', 2);
-                        } else {
-                            this.state.phase = 'IDLE'; this.state.introClawActive = true;
-                            SheetAPI.logResult(this.state.currentPlayer, null, '-', '스크린랜덤뽑기', 2);
-                            if (this.state.playsLeft > 0) this.resetTurnTimer();
-                            ServerSync.broadcastState(2);
-                        }
-                        this.updateHUD();
-                    }
-                } else if (this.state.phase === 'MOVING_TO_CHUTE') {
-                    const destX = (this.state.willSlip && !this.state.slipTriggered) ? this.state.slipTargetX : BOX.chuteX;
-                    const destZ = (this.state.willSlip && !this.state.slipTriggered) ? this.state.slipTargetZ : BOX.chuteZ;
-                    const dx = destX - this.clawPos.x, dz = destZ - this.clawPos.z, dist = Math.hypot(dx, dz), step = 4.8 * dt;
-                    if (dist <= step + 0.05) {
-                        this.clawPos.x = destX; this.clawPos.z = destZ;
-                        if (this.state.willSlip && !this.state.slipTriggered) {
-                            this.state.slipTriggered = true; this.targetClawOpenAngle = 0.72;
-                            const cap = this.state.grabbedCapsule;
-                            if (cap) { cap.body.collisionResponse = true; cap.body.velocity.set(0, -2.5, 0); this.state.grabbedCapsule = null; }
-                            SoundFX.fail(); showToast('[2P] 앗! 배출구 앞에서 떨어졌어요! 💦', 'warn', 2);
-                            SheetAPI.logResult(this.state.currentPlayer, null, '-', '스크린랜덤뽑기', 2);
-                            this.state.phase = 'IDLE'; this.state.introClawActive = true;
-                            if (this.state.playsLeft > 0) this.resetTurnTimer();
-                            this.updateHUD(); ServerSync.broadcastState(2);
-                       } else {
-                            this.state.phase = 'RELEASING_CHUTE'; this.state.phaseTimer = 0.14; this.targetClawOpenAngle = 0.84;
-                            if (this.state.grabbedCapsule) {
-                                this.state.grabbedIsSpecial = Boolean(this.state.grabbedCapsule.isSpecial);
-                                this.rebuildTunnelBall(getActiveGameSettings().capsuleStyle || 'gacha', this.state.grabbedCapsule.skinKey, this.state.grabbedIsSpecial);
-                                this.state.grabbedCapsule.body.collisionResponse = false;
-                                this.chuteDropState = { vx: 0, vy: -0.5, vz: 0, rx: 3.5, rz: 2.0, passedRing: false };
-                            }
-                            SoundFX.drop();
-                        }
-                    } else {
-                        this.clawPos.x += (dx/dist)*step; this.clawPos.z += (dz/dist)*step;
-                    }
-                    this.holdGrabbed();
-                } else if (this.state.phase === 'RELEASING_CHUTE') {
-                    if (this.state.phaseTimer > 0) this.state.phaseTimer -= dt;
-                    const cap = this.state.grabbedCapsule;
-                    if (cap && this.state.phaseTimer <= 0) {
-                        this.chuteDropState.vy -= 26.0 * dt;
-                        cap.body.position.y += this.chuteDropState.vy * dt;
-                        if (cap.body.position.y <= 0.65) {
-                            const idx = this.capsules.indexOf(cap); if (idx !== -1) this.capsules.splice(idx, 1);
-                            this.scene.remove(cap.mesh); this.world.removeBody(cap.body);
-                            this.state.grabbedCapsule = null;
-                            this.state.remainingCapsules = Math.max(0, this.state.remainingCapsules - 1);
-                            this.updateHUD();
-                            // ★ 2번 해결: 2P도 즉시 당첨창을 띄우지 않고 1P와 동일하게 배출 파이프(CHUTE_ROLL) 이벤트 진행!
-                            SoundFX.chuteRoll();
-                            this.state.phase = 'CHUTE_ROLL';
-                            this.state.chuteRollProgress = 0;
-                            this.lastTubeBounceStage = 0;
-                            document.getElementById('chute-cam-banner-p2')?.classList.remove('hidden');
-                            ServerSync.broadcastState(2);
-                        }
-                    }
-                } else if (this.state.phase === 'CHUTE_ROLL') {
-                    this.state.chuteRollProgress += dt * 0.34;
-                    if (this.state.chuteRollProgress >= 1.0) {
-                        document.getElementById('chute-cam-banner-p2')?.classList.add('hidden');
-                        document.getElementById('chute-flash-p2').style.opacity = '0';
-                        const c2 = document.getElementById('canvas-container-p2');
-                        if (c2) updateFixedCamera(c2.clientWidth, c2.clientHeight, this.camera);
-                        triggerWinFlow(pickPrizeForCapsuleType(this.state.grabbedIsSpecial), '스크린랜덤뽑기', 2);
-                    } else {
-                        this.updateChuteRoll(dt);
-                    }
-                }
-
-                // 2P 캡슐 바운더리 클램핑 & 무한 회전 방지
-                const maxX = BOX.width / 2 - 0.52, maxZ = BOX.depth / 2 - 0.52, minY = this.currentBedHeight + 0.42;
-                for (const cap of this.capsules) {
-                    if (cap !== this.state.grabbedCapsule) {
-                        if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; if (cap.body.velocity.x < 0) cap.body.velocity.x *= -0.2; }
-                        else if (cap.body.position.x > maxX) { cap.body.position.x = maxX; if (cap.body.velocity.x > 0) cap.body.velocity.x *= -0.2; }
-                        if (cap.body.position.z < -maxZ) { cap.body.position.z = -maxZ; if (cap.body.velocity.z < 0) cap.body.velocity.z *= -0.2; }
-                        else if (cap.body.position.z > maxZ) { cap.body.position.z = maxZ; if (cap.body.velocity.z > 0) cap.body.velocity.z *= -0.2; }
-                        if (cap.body.position.y < minY) { cap.body.position.y = minY; if (cap.body.velocity.y < 0) cap.body.velocity.y = 0; }
-                        if (cap.body.position.x < BOX.chuteX + 1.52 && cap.body.position.z > BOX.chuteZ - 1.58) {
-                            cap.body.position.x = BOX.chuteX + 1.54;
-                            if (cap.body.velocity.x < 0) cap.body.velocity.x = 0;
-                        }
-                        if (!this.state.waitingCapsulesSettle && cap.body.velocity.lengthSquared() < 0.04 && cap.body.angularVelocity.lengthSquared() < 0.25) {
-                            cap.body.velocity.set(0, 0, 0); cap.body.angularVelocity.set(0, 0, 0);
-                        }
-                    }
-                    cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
-                }
-
-                // 2P 메인 화면 & CCTV 렌더링 (모니터 변경 시 캔버스 크기 자동 동기화 포함)
                 const c = document.getElementById('canvas-container-p2');
                 const w = c.clientWidth || 1, h = c.clientHeight || 1;
                 const dSize2 = this.renderer.getSize(new THREE.Vector2());
@@ -4301,6 +4103,202 @@
                     this.renderer.setSize(w, h);
                     if (this.state.phase !== 'CHUTE_ROLL') updateFixedCamera(w, h, this.camera);
                 }
+
+                if (this.state.phase !== 'CHUTE_ROLL') {
+                    if (this.chuteLidBody) this.chuteLidBody.collisionResponse = (this.state.phase !== 'RELEASING_CHUTE');
+                    this.world.step(dt < 0.011 ? 1 / 144 : 1 / 60, dt, 3);
+
+                    const sDt = Math.max(0.001, Math.min(dt, 0.05));
+                    const vx = (this.clawPos.x - this.clawPrevX)/sDt, vz = (this.clawPos.z - this.clawPrevZ)/sDt;
+                    const ax = (vx - this.clawVelX)/sDt, az = (vz - this.clawVelZ)/sDt;
+                    this.clawPrevX = this.clawPos.x; this.clawPrevZ = this.clawPos.z; this.clawVelX = vx; this.clawVelZ = vz;
+
+                    const py = BOX.height - 0.18, rawDd = py - this.clawPos.y, dd = Math.max(0.05, rawDd);
+                    const stiff = 20/Math.max(0.9, Math.sqrt(dd*0.55)), damp = 2.8;
+                    this.swayVelX += (-stiff*(this.swayX + vx*0.05) - damp*this.swayVelX - Math.max(-30,Math.min(30,ax))*0.04)*sDt;
+                    this.swayX = Math.max(-0.26, Math.min(0.26, this.swayX + this.swayVelX*sDt));
+                    this.swayVelZ += (-stiff*(this.swayZ + vz*0.05) - damp*this.swayVelZ - Math.max(-30,Math.min(30,az))*0.04)*sDt;
+                    this.swayZ = Math.max(-0.26, Math.min(0.26, this.swayZ + this.swayVelZ*sDt));
+
+                    if (this.gantryBeamMesh) this.gantryBeamMesh.position.z = this.clawPos.z;
+                    this.clawCarriageMesh.position.set(this.clawPos.x, py, this.clawPos.z);
+
+                    const hx = rawDd > 0 ? this.clawPos.x + Math.sin(this.swayX)*dd : this.clawPos.x;
+                    const hz = rawDd > 0 ? this.clawPos.z + Math.sin(this.swayZ)*dd : this.clawPos.z;
+                    const hy = rawDd > 0 ? (py - Math.cos(Math.hypot(this.swayX, this.swayZ))*dd) : this.clawPos.y;
+
+                    this.clawGroup.visible = (hy <= BOX.height + 0.95);
+                    this.clawGroup.position.set(hx, hy, hz);
+                    this.clawGroup.rotation.set(-this.swayZ*1.15, 0, this.swayX*1.15);
+
+                    const showCable = (hy < py - 0.14);
+                    for (let i=0;i<CABLE_SEG_COUNT;i++) {
+                        const s = this.cableSegments[i]; s.visible = showCable; if (!showCable) continue;
+                        const tA = i/CABLE_SEG_COUNT, tB = (i+1)/CABLE_SEG_COUNT;
+                        const ax2 = this.clawPos.x+(hx-this.clawPos.x)*tA, ay2 = py+(hy+0.18-py)*tA, az2 = this.clawPos.z+(hz-this.clawPos.z)*tA;
+                        const bx2 = this.clawPos.x+(hx-this.clawPos.x)*tB, by2 = py+(hy+0.18-py)*tB, bz2 = this.clawPos.z+(hz-this.clawPos.z)*tB;
+                        const upDir = new THREE.Vector3(ax2-bx2, ay2-by2, az2-bz2);
+                        s.position.set((ax2+bx2)*0.5, (ay2+by2)*0.5, (az2+bz2)*0.5);
+                        s.scale.set(1, Math.max(0.05, upDir.length()) * 1.15, 1);
+                        s.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), upDir.normalize());
+                    }
+                    this.clawOpenAngle += (this.targetClawOpenAngle - this.clawOpenAngle)*0.18;
+                    this.clawProngs.forEach(({pivot}) => { pivot.rotation.z = this.clawOpenAngle; });
+
+                    const showAim = (this.state.phase === 'IDLE' || this.state.phase === 'POWER_GAUGE') && !this.state.waitingCapsulesSettle;
+                    this.aimBeamMesh.position.set(hx, BOX.height/2, hz); this.aimBeamMesh.visible = showAim;
+                    if (this.targetRingMesh) {
+                        let hitY = this.currentBedHeight + 0.45;
+                        for (const cap of this.capsules) {
+                            if (Math.hypot(cap.body.position.x - hx, cap.body.position.z - hz) < 0.65 && cap.body.position.y + 0.45 > hitY) hitY = cap.body.position.y + 0.45;
+                        }
+                        this.targetRingMesh.position.set(hx, hitY, hz); this.targetRingMesh.visible = showAim;
+                    }
+
+                    if (this.state.phase === 'IDLE') {
+                        if (this.state.waitingCapsulesSettle) {
+                            this.state.introSettleElapsed += dt;
+                            const capDropped = this.capsules.every(cap => cap.body.position.y < this.currentBedHeight + 2.6);
+                            if ((this.state.introSettleElapsed > 0.45 && capDropped) || this.state.introSettleElapsed > 1.15) {
+                                this.state.waitingCapsulesSettle = false;
+                            }
+                        }
+                        if (this.state.turnTimerActive && this.state.playsLeft > 0 && !this.state.waitingCapsulesSettle && !this.state.introClawActive) {
+                            this.state.turnTimeLeft -= dt; this.updateTimerUI();
+                            if (this.state.turnTimeLeft <= 0) {
+                                this.state.turnTimeLeft = 0; this.state.turnTimerActive = false;
+                                this.state.playsLeft = Math.max(0, this.state.playsLeft - 1); this.updateHUD();
+                                this.state.phase = 'DROPPING'; SoundFX.drop(); this.targetClawOpenAngle = 0.76; ServerSync.broadcastState(2);
+                            }
+                        }
+                        if (this.state.introClawActive && !this.state.waitingCapsulesSettle) {
+                            const dx = 0.6 - this.clawPos.x, dy = BOX.clawTopY - this.clawPos.y, dz = 0.0 - this.clawPos.z;
+                            const d = Math.hypot(dx, dy, dz), step = 4.2 * dt;
+                            if (d <= step) { this.clawPos.x = 0.6; this.clawPos.y = BOX.clawTopY; this.clawPos.z = 0.0; this.state.introClawActive = false; }
+                            else { this.clawPos.x += (dx/d)*step; this.clawPos.y += (dy/d)*step; this.clawPos.z += (dz/d)*step; }
+                        }
+                        if (!this.state.waitingCapsulesSettle && !this.state.introClawActive && (this.state.moveX !== 0 || this.state.moveZ !== 0)) {
+                            const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4)), spdZ = spdX * 0.86;
+                            const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, this.clawPos.x + this.state.moveX * spdX * dt));
+                            const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, this.clawPos.z + this.state.moveZ * spdZ * dt));
+                            const isInChuteZone = (x, z) => (x < BOX.chuteX + 1.55 && z > BOX.chuteZ - 1.65);
+                            if (!isInChuteZone(nx, nz)) { this.clawPos.x = nx; this.clawPos.z = nz; }
+                        }
+                        this.targetClawOpenAngle = 0.52;
+                    } else if (this.state.phase === 'POWER_GAUGE') {
+                        this.state.gaugePos += this.state.gaugeDir * 152 * dt;
+                        if (this.state.gaugePos >= 98) { this.state.gaugePos = 98; this.state.gaugeDir = -1; }
+                        else if (this.state.gaugePos <= 2) { this.state.gaugePos = 2; this.state.gaugeDir = 1; }
+                        document.getElementById('gauge-pointer-p2').style.left = `${this.state.gaugePos}%`;
+                    } else if (this.state.phase === 'DROPPING') {
+                        this.clawPos.y -= 5.8 * dt;
+                        let stopY = Math.max(1.55, this.currentBedHeight + 0.68);
+                        for (const cap of this.capsules) {
+                            if (Math.hypot(cap.body.position.x - hx, cap.body.position.z - hz) < 0.72) stopY = Math.max(stopY, cap.body.position.y + 0.68);
+                        }
+                        if (this.clawPos.y <= stopY) {
+                            this.clawPos.y = stopY; this.state.phase = 'CLOSING'; this.state.phaseTimer = 0.46;
+                            this.targetClawOpenAngle = 0.14; SoundFX.grab(); this.evaluateGrab();
+                        }
+                    } else if (this.state.phase === 'CLOSING') {
+                        this.state.phaseTimer -= dt; this.holdGrabbed();
+                        if (this.state.phaseTimer <= 0) this.state.phase = 'LIFTING';
+                    } else if (this.state.phase === 'LIFTING') {
+                        this.clawPos.y += 4.2 * dt; this.holdGrabbed();
+                        if (this.clawPos.y >= BOX.clawTopY) {
+                            this.clawPos.y = BOX.clawTopY;
+                            if (this.state.grabbedCapsule) {
+                                this.state.phase = 'MOVING_TO_CHUTE';
+                                showToast('[2P] 🎁 캡슐을 잡았습니다!', 'super', 2);
+                            } else {
+                                this.state.phase = 'IDLE'; this.state.introClawActive = true;
+                                SheetAPI.logResult(this.state.currentPlayer, null, '-', '스크린랜덤뽑기', 2);
+                                if (this.state.playsLeft > 0) this.resetTurnTimer();
+                                ServerSync.broadcastState(2);
+                            }
+                            this.updateHUD();
+                        }
+                    } else if (this.state.phase === 'MOVING_TO_CHUTE') {
+                        const destX = (this.state.willSlip && !this.state.slipTriggered) ? this.state.slipTargetX : BOX.chuteX;
+                        const destZ = (this.state.willSlip && !this.state.slipTriggered) ? this.state.slipTargetZ : BOX.chuteZ;
+                        const dx = destX - this.clawPos.x, dz = destZ - this.clawPos.z, dist = Math.hypot(dx, dz), step = 4.8 * dt;
+                        if (dist <= step + 0.05) {
+                            this.clawPos.x = destX; this.clawPos.z = destZ;
+                            if (this.state.willSlip && !this.state.slipTriggered) {
+                                this.state.slipTriggered = true; this.targetClawOpenAngle = 0.72;
+                                const cap = this.state.grabbedCapsule;
+                                if (cap) { cap.body.collisionResponse = true; cap.body.velocity.set(0, -2.5, 0); this.state.grabbedCapsule = null; }
+                                SoundFX.fail(); showToast('[2P] 앗! 배출구 앞에서 떨어졌어요! 💦', 'warn', 2);
+                                SheetAPI.logResult(this.state.currentPlayer, null, '-', '스크린랜덤뽑기', 2);
+                                this.state.phase = 'IDLE'; this.state.introClawActive = true;
+                                if (this.state.playsLeft > 0) this.resetTurnTimer();
+                                this.updateHUD(); ServerSync.broadcastState(2);
+                            } else {
+                                this.state.phase = 'RELEASING_CHUTE'; this.state.phaseTimer = 0.14; this.targetClawOpenAngle = 0.84;
+                                if (this.state.grabbedCapsule) {
+                                    this.state.grabbedIsSpecial = Boolean(this.state.grabbedCapsule.isSpecial);
+                                    this.rebuildTunnelBall(getActiveGameSettings().capsuleStyle || 'gacha', this.state.grabbedCapsule.skinKey, this.state.grabbedIsSpecial);
+                                    this.state.grabbedCapsule.body.collisionResponse = false;
+                                    this.chuteDropState = { vx: 0, vy: -0.5, vz: 0, rx: 3.5, rz: 2.0, passedRing: false };
+                                }
+                                SoundFX.drop();
+                            }
+                        } else {
+                            this.clawPos.x += (dx/dist)*step; this.clawPos.z += (dz/dist)*step;
+                        }
+                        this.holdGrabbed();
+                    } else if (this.state.phase === 'RELEASING_CHUTE') {
+                        if (this.state.phaseTimer > 0) this.state.phaseTimer -= dt;
+                        const cap = this.state.grabbedCapsule;
+                        if (cap && this.state.phaseTimer <= 0) {
+                            this.chuteDropState.vy -= 26.0 * dt;
+                            cap.body.position.y += this.chuteDropState.vy * dt;
+                            if (cap.body.position.y <= 0.65) {
+                                const idx = this.capsules.indexOf(cap); if (idx !== -1) this.capsules.splice(idx, 1);
+                                this.scene.remove(cap.mesh); this.world.removeBody(cap.body);
+                                this.state.grabbedCapsule = null;
+                                this.state.remainingCapsules = Math.max(0, this.state.remainingCapsules - 1);
+                                this.updateHUD();
+                                SoundFX.chuteRoll();
+                                this.state.phase = 'CHUTE_ROLL';
+                                this.state.chuteRollProgress = 0;
+                                this.lastTubeBounceStage = 0;
+                                document.getElementById('chute-cam-banner-p2')?.classList.remove('hidden');
+                                ServerSync.broadcastState(2);
+                            }
+                        }
+                    }
+
+                    const maxX = BOX.width / 2 - 0.52, maxZ = BOX.depth / 2 - 0.52, minY = this.currentBedHeight + 0.42;
+                    for (const cap of this.capsules) {
+                        if (cap !== this.state.grabbedCapsule) {
+                            if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; if (cap.body.velocity.x < 0) cap.body.velocity.x *= -0.2; }
+                            else if (cap.body.position.x > maxX) { cap.body.position.x = maxX; if (cap.body.velocity.x > 0) cap.body.velocity.x *= -0.2; }
+                            if (cap.body.position.z < -maxZ) { cap.body.position.z = -maxZ; if (cap.body.velocity.z < 0) cap.body.velocity.z *= -0.2; }
+                            else if (cap.body.position.z > maxZ) { cap.body.position.z = maxZ; if (cap.body.velocity.z > 0) cap.body.velocity.z *= -0.2; }
+                            if (cap.body.position.y < minY) { cap.body.position.y = minY; if (cap.body.velocity.y < 0) cap.body.velocity.y = 0; }
+                            if (cap.body.position.x < BOX.chuteX + 1.52 && cap.body.position.z > BOX.chuteZ - 1.58) {
+                                cap.body.position.x = BOX.chuteX + 1.54;
+                                if (cap.body.velocity.x < 0) cap.body.velocity.x = 0;
+                            }
+                            if (!this.state.waitingCapsulesSettle && cap.body.velocity.lengthSquared() < 0.04 && cap.body.angularVelocity.lengthSquared() < 0.25) {
+                                cap.body.velocity.set(0, 0, 0); cap.body.angularVelocity.set(0, 0, 0);
+                            }
+                        }
+                        cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
+                    }
+                } else {
+                    this.state.chuteRollProgress += dt * 0.34;
+                    if (this.state.chuteRollProgress >= 1.0) {
+                        document.getElementById('chute-cam-banner-p2')?.classList.add('hidden');
+                        document.getElementById('chute-flash-p2').style.opacity = '0';
+                        updateFixedCamera(w, h, this.camera);
+                        triggerWinFlow(pickPrizeForCapsuleType(this.state.grabbedIsSpecial), '스크린랜덤뽑기', 2);
+                    } else {
+                        this.updateChuteRoll(dt);
+                    }
+                }
+
                 this.renderer.setScissorTest(false);
                 this.renderer.setViewport(0, 0, w, h);
                 this.renderer.render(this.scene, this.camera);
@@ -4312,6 +4310,7 @@
                     const cRect = c.getBoundingClientRect(), pRect = cctvBox.getBoundingClientRect();
                     const vx2 = Math.max(0, pRect.left - cRect.left), vy2 = Math.max(0, cRect.bottom - pRect.bottom);
                     const vw2 = Math.max(10, pRect.width), vh2 = Math.max(10, pRect.height);
+                    const hp2 = this.getHeadPos();
                     const zoom = Math.max(0.6, Math.min(2.5, Number(getActiveGameSettings().cctvZoom) || 1.0));
                     if (this.cctvWide) {
                         this.cctvCamera.fov = Math.max(18, Math.min(76, 56 / zoom));
@@ -4320,10 +4319,11 @@
                     } else {
                         this.cctvCamera.fov = Math.max(12, Math.min(62, 34 / zoom));
                         const camY = Math.min(BOX.height - 1.0, this.currentBedHeight + 4.9);
-                        this.cctvCamera.position.set(hx, camY, hz + 0.01);
-                        this.cctvCamera.lookAt(hx, this.currentBedHeight + 0.3, hz);
+                        this.cctvCamera.position.set(hp2.x, camY, hp2.z + 0.01);
+                        this.cctvCamera.lookAt(hp2.x, this.currentBedHeight + 0.3, hp2.z);
                     }
                     this.cctvCamera.updateProjectionMatrix();
+                    const prevAim = this.aimBeamMesh.visible;
                     this.clawGroup.visible = false; this.aimBeamMesh.visible = false;
                     this.renderer.setScissorTest(true);
                     this.renderer.setViewport(vx2, vy2, vw2, vh2);
@@ -4331,7 +4331,7 @@
                     this.renderer.clearDepth();
                     this.renderer.render(this.scene, this.cctvCamera);
                     this.renderer.setScissorTest(false);
-                    this.clawGroup.visible = true; this.aimBeamMesh.visible = showAim;
+                    this.clawGroup.visible = true; this.aimBeamMesh.visible = prevAim;
                 } else if (cctvBox) {
                     cctvBox.classList.add('hidden');
                 }
@@ -5160,7 +5160,6 @@
             if (APP.activeGame !== 'claw' || !renderer) return;
             const c = document.getElementById('canvas-container');
             const w = c.clientWidth || 1, h = c.clientHeight || 1;
-            // ★ 1번 해결: 모니터 이동이나 레이아웃 변경으로 컨테이너 크기가 달라지면 즉시 렌더러 & 카메라 동기화!
             const drawingSize = renderer.getSize(new THREE.Vector2());
             if (w > 10 && h > 10 && (Math.abs(drawingSize.x - w) > 1 || Math.abs(drawingSize.y - h) > 1)) {
                 renderer.setSize(w, h);
@@ -5175,7 +5174,6 @@
                 const maxX = BOX.width / 2 - 0.52, maxZ = BOX.depth / 2 - 0.52, minY = currentBedHeight + 0.42;
                 for (const cap of capsules) {
                     if (cap !== STATE.grabbedCapsule) {
-                        // ★ 6번 해결: 벽면에 닿았을 때 강제 반발 속도(0.5)를 주입하지 않고 감쇠시켜 무한 회전 차단!
                         if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; if (cap.body.velocity.x < 0) cap.body.velocity.x *= -0.2; }
                         else if (cap.body.position.x > maxX) { cap.body.position.x = maxX; if (cap.body.velocity.x > 0) cap.body.velocity.x *= -0.2; }
                         if (cap.body.position.z < -maxZ) { cap.body.position.z = -maxZ; if (cap.body.velocity.z < 0) cap.body.velocity.z *= -0.2; }
@@ -5193,7 +5191,6 @@
                                 if (cap.body.velocity.z > 0) cap.body.velocity.z = 0;
                             }
                         }
-                        // 미세하게 떨리거나 헛도는 캡슐 완전 정지 처리
                         if (!STATE.waitingCapsulesSettle && STATE.bedWaveTimer <= 0 && cap.body.velocity.lengthSquared() < 0.04 && cap.body.angularVelocity.lengthSquared() < 0.25) {
                             cap.body.velocity.set(0, 0, 0);
                             cap.body.angularVelocity.set(0, 0, 0);
@@ -5204,12 +5201,10 @@
             }
             updateClawGame(dt);
 
-            // 1) 1P 메인 정면 3D 화면 렌더링
             renderer.setScissorTest(false);
             renderer.setViewport(0, 0, w, h);
             renderer.render(scene, camera);
 
-            // 2) 1P 우측 상단 CLAW CAM PiP 렌더링
             const cctvBox = document.getElementById('claw-cctv-frame');
             const cctvEnabled = (getActiveGameSettings().cctvMode || 'zoom') !== 'off';
             if (cctvEnabled && cctvCamera && cctvBox && STATE.phase !== 'CHUTE_ROLL' && STATE.phase !== 'REVEALING') {
@@ -5259,7 +5254,6 @@
                 cctvBox.classList.add('hidden');
             }
 
-            // 3) 2인용 듀얼 모드일 때 우측 2P 엔진 동시 스텝 & 렌더링
             if (APP.playerCount === 2 && DualSlot2P.ready) {
                 DualSlot2P.stepAndRender(dt);
             }
