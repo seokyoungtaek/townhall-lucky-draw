@@ -37,25 +37,26 @@
         @media (min-width: 1180px) { .floating-side-logo { display: flex; } }
         .floating-side-logo img { width: var(--wing-logo-size, 170px); max-width: min(var(--wing-logo-size, 170px), 15vw); max-height: calc(var(--wing-logo-size, 170px) * 0.85); height: auto; object-fit: contain; filter: drop-shadow(0 10px 26px rgba(0,0,0,0.55)); }
 
-        /* ★ 2인용(Dual Mode) 전용 레이아웃: 좌측 1P 머신 | 정중앙 세로 로고 컬럼 | 우측 2P 머신 */
+        /* ★ 2인용(Dual Mode) 전용 레이아웃: 1인용과 동일한 68dvh 사이즈 및 패딩 비율 유지! */
+        .stage-wrap.dual-mode { padding: 8px 12px; gap: 12px; }
         .stage-wrap.dual-mode .floating-side-logo { display: none !important; }
         .stage-wrap.dual-mode .kiosk-shell {
-            width: min(42.5vw, 57dvh) !important;
-            height: 96dvh !important;
-            padding: clamp(10px, 1.4dvh, 16px) clamp(16px, 2.2dvh, 26px) clamp(10px, 1.4dvh, 16px) !important;
+            width: min(43.5vw, 68dvh) !important;
+            height: 97dvh !important;
+            padding: clamp(14px, 1.8dvh, 22px) clamp(24px, 3.4dvh, 42px) clamp(12px, 1.6dvh, 20px) !important;
         }
         .center-brand-pillar {
             display: none; flex-direction: column; align-items: center; justify-content: center;
-            gap: 20px; height: 92dvh; width: clamp(130px, 11vw, 190px); flex-shrink: 0;
-            padding: 20px 10px; border-radius: 30px;
-            background: linear-gradient(180deg, rgba(15,23,42,0.72), rgba(15,23,42,0.38));
-            border: 1.5px solid rgba(255,255,255,0.18); backdrop-filter: blur(18px);
+            gap: 14px; height: 95dvh; width: clamp(150px, 11vw, 210px); flex-shrink: 0;
+            padding: 18px 12px; border-radius: 30px;
+            background: linear-gradient(180deg, rgba(15,23,42,0.82), rgba(15,23,42,0.48));
+            border: 1.5px solid rgba(255,255,255,0.2); backdrop-filter: blur(18px);
             box-shadow: 0 24px 60px rgba(0,0,0,0.55);
         }
         .stage-wrap.dual-mode .center-brand-pillar { display: flex; }
-        .center-brand-pillar img { width: 88%; max-width: 155px; max-height: 76px; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)); }
+        .center-brand-pillar img { width: 88%; max-width: 155px; max-height: 70px; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)); }
 
-        /* 세로형 직사각형 + 상·좌·우 두꺼운 동일 테두리 + 선명한 투톤 패턴 프레임 */
+        /* 세로형 직사각형 + width 트랜지션 제거로 모니터 변경 시 WebGL 캔버스 깨짐 원천 차단 */
         .kiosk-shell {
             --fc1: #38bdf8; --fc2: #0284c7;
             position: relative; width: min(94vw, 68dvh); height: 97dvh; flex-shrink: 0;
@@ -65,7 +66,7 @@
             background: linear-gradient(160deg, var(--fc1) 0%, var(--fc2) 100%);
             border: 5px solid rgba(255,255,255,0.78);
             box-shadow: 0 40px 100px rgba(0,0,0,0.82), inset 0 2px 14px rgba(255,255,255,0.5), inset 0 -6px 18px rgba(0,0,0,0.28);
-            transition: background 0.35s ease, border-color 0.35s ease, width 0.25s ease;
+            transition: background 0.35s ease, border-color 0.35s ease;
         }
         .kiosk-shell.pat-smooth   { background: radial-gradient(circle at 20% 0%, rgba(255,255,255,0.32), transparent 50%), linear-gradient(160deg, var(--fc1) 0%, var(--fc2) 100%); }
         .kiosk-shell.pat-sunburst { background: repeating-conic-gradient(from 12deg at 50% 48%, var(--fc1) 0deg 18deg, var(--fc2) 18deg 36deg); }
@@ -331,7 +332,7 @@
                 </div>
                 <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1">
                     <button id="btn-take-host" class="hidden px-2.5 h-8 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] shadow">👑 호스트</button>
-                    <button id="btn-connect-mobile" class="glass-menu-btn px-2.5 h-8 rounded-full text-[11px] font-black !bg-slate-900/55">📱 1P QR</button>
+                    <button id="btn-connect-mobile" class="hidden glass-menu-btn px-2.5 h-8 rounded-full text-[11px] font-black !bg-slate-900/55">📱 QR</button>
                     <button id="btn-free-settings" class="hidden glass-menu-btn px-2.5 h-8 rounded-full text-[11px] font-black !bg-emerald-600/80">⚙️ 설정</button>
                 </div>
             </header>
@@ -465,7 +466,7 @@
             </footer>
         </div>
 
-        <!-- ★ 2인용(Dual Mode) 정중앙 세로(Column) 정렬 회사 로고 & 좌/우 QR 타워 -->
+        <!-- ★ 2인용(Dual Mode) 정중앙 세로(Column) 정렬 회사 로고 + QR 버튼 + <1P, 2P> 실시간 대기열 명단 -->
         <div id="center-brand-pillar" class="center-brand-pillar">
             <div class="text-[10px] font-black tracking-[0.25em] text-cyan-300 uppercase">DUAL ARENA</div>
             <img id="center-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" onerror="this.style.display='none';document.getElementById('center-cj-fb').classList.remove('hidden');">
@@ -476,25 +477,44 @@
             <img id="center-logo-dxe" src="./logo_dxe.png" alt="DXE" onerror="this.style.display='none';document.getElementById('center-dxe-fb').classList.remove('hidden');">
             <div id="center-dxe-fb" class="hidden text-center"><div class="brand-en font-black text-2xl tracking-[0.18em] text-cyan-300">DXE</div></div>
 
-            <div class="w-full pt-3 border-t border-white/15 flex flex-col gap-2">
-                <button id="btn-pillar-qr-p1" type="button" class="w-full py-2.5 px-2 rounded-2xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-300/60 text-cyan-200 font-black text-xs shadow">
+            <!-- 1P / 2P QR 호출 버튼 -->
+            <div class="w-full pt-2 border-t border-white/15 flex flex-col gap-2">
+                <button id="btn-pillar-qr-p1" type="button" class="w-full py-2 px-2 rounded-2xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-300/60 text-cyan-200 font-black text-xs shadow">
                     📱 1P(좌측) QR<br><span id="pillar-q-p1" class="text-[10px] text-white font-bold">대기열 0명</span>
                 </button>
-                <button id="btn-pillar-qr-p2" type="button" class="w-full py-2.5 px-2 rounded-2xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/60 text-rose-200 font-black text-xs shadow">
+                <button id="btn-pillar-qr-p2" type="button" class="w-full py-2 px-2 rounded-2xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/60 text-rose-200 font-black text-xs shadow">
                     📱 2P(우측) QR<br><span id="pillar-q-p2" class="text-[10px] text-white font-bold">대기열 0명</span>
                 </button>
             </div>
+
+            <!-- ★ <1P, 2P> 실시간 대기열 등록자 명단 보드 -->
+            <div class="w-full pt-2 border-t border-white/15 flex flex-col gap-2 text-left">
+                <div class="text-[10px] font-black text-amber-300 text-center tracking-wider">⏳ 실시간 대기열 명단</div>
+                <div class="bg-slate-950/75 border border-cyan-400/40 rounded-xl p-2">
+                    <div class="text-[10px] font-black text-cyan-300 mb-1 flex items-center justify-between">
+                        <span>&lt;1P 대기열&gt;</span><span id="pillar-q-cnt-1" class="text-white">0명</span>
+                    </div>
+                    <div id="pillar-q-names-p1" class="space-y-1 max-h-24 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
+                        <div class="text-slate-500 text-[10px]">대기자 없음</div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/75 border border-rose-400/40 rounded-xl p-2">
+                    <div class="text-[10px] font-black text-rose-300 mb-1 flex items-center justify-between">
+                        <span>&lt;2P 대기열&gt;</span><span id="pillar-q-cnt-2" class="text-white">0명</span>
+                    </div>
+                    <div id="pillar-q-names-p2" class="space-y-1 max-h-24 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
+                        <div class="text-slate-500 text-[10px]">대기자 없음</div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- ★ 2인용(Dual Mode) 우측 머신: 2P RIGHT -->
+        <!-- ★ 2인용(Dual Mode) 우측 머신: 2P RIGHT (상단 우측 중복 QR 버튼 제거 완료!) -->
         <div class="kiosk-shell hidden" id="kiosk-shell-p2">
             <header class="relative px-1 pb-2 flex items-center justify-center shrink-0 z-10 min-h-[44px]">
                 <div class="flex items-center gap-2 px-9">
                     <span class="px-2.5 py-0.5 rounded-full bg-rose-400 text-slate-950 font-black text-xs shadow">2P RIGHT</span>
                     <h1 id="kiosk-main-title-p2" class="title-font text-3xl text-white tracking-wider text-center leading-tight drop-shadow">스크린 랜덤 뽑기</h1>
-                </div>
-                <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                    <button id="btn-connect-mobile-p2" class="glass-menu-btn px-2.5 h-8 rounded-full text-[11px] font-black !bg-slate-900/55">📱 2P QR</button>
                 </div>
             </header>
 
@@ -1003,7 +1023,9 @@
                                 <div id="jp-monitor-badge" class="px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[11px] font-black mb-1.5">LIVE SYNC</div>
                                 <div id="joypad-feedback-title" class="title-font text-2xl text-white leading-snug">360° 스틱으로 조준!</div>
                                 <div id="joypad-feedback-sub" class="text-xs text-slate-300 mt-1 leading-relaxed">오른쪽 조이콘 초록 버튼으로 뽑기!</div>
-                                <button id="btn-jp-air-shake" type="button" class="hidden">💨 판 띄우기 (1회 찬스)</button>
+                                <button id="btn-jp-air-shake" type="button" class="mt-2.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-slate-950 font-black text-xs shadow-lg border border-yellow-200">
+                                    💨 판 띄우기 (1회 찬스)
+                                </button>
                             </div>
                             <div class="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-bold shrink-0"><span>CJ MEZZOMEDIA × DXE</span><span class="text-emerald-400">● 1:1 CONNECTED</span></div>
                         </div>
@@ -1605,6 +1627,13 @@
             function updateMobilePadForState(st) {
                 if (st.player) document.getElementById('jp-hud-player').textContent = `${st.player.name}님 (${st.player.dept})`;
                 document.getElementById('jp-hud-plays').textContent = st.playsLeft ?? 0;
+                const shakeBtn = document.getElementById('btn-jp-air-shake');
+                if (shakeBtn) {
+                    shakeBtn.classList.toggle('hidden', !(st.activeGame === 'claw' && st.phase === 'IDLE'));
+                    shakeBtn.disabled = Boolean(st.airShakeUsed);
+                    shakeBtn.textContent = st.airShakeUsed ? '💨 판 띄우기 사용 완료' : '💨 판 띄우기 (1회 찬스)';
+                    shakeBtn.style.opacity = st.airShakeUsed ? '0.45' : '1';
+                }
                 const oled = document.getElementById('switch-oled-screen'), badge = document.getElementById('jp-monitor-badge'), title = document.getElementById('joypad-feedback-title'), sub = document.getElementById('joypad-feedback-sub'), grabBtn = document.getElementById('joypad-grab'), gLabel = document.getElementById('joypad-grab-label'), gSub = document.getElementById('joypad-grab-sub');
                 grabBtn.classList.remove('stop-urgent'); oled.classList.remove('win-glow');
                 const isIdle = (st.activeGame === 'claw' && st.phase === 'IDLE');
@@ -2252,6 +2281,19 @@
             },
 
             updateRemoteHUD(slot = 1) {
+                const renderQueueListBox = (qArr, boxId, cntId) => {
+                    const box = document.getElementById(boxId), cnt = document.getElementById(cntId);
+                    if (cnt) cnt.textContent = `${qArr.length}명`;
+                    if (!box) return;
+                    if (qArr.length === 0) {
+                        box.innerHTML = `<div class="text-slate-500 text-[10px]">대기자 없음</div>`;
+                    } else {
+                        box.innerHTML = qArr.map((q, idx) =>
+                            `<div class="flex items-center justify-between text-[11px] bg-white/5 px-1.5 py-0.5 rounded"><span class="text-white truncate">${idx + 1}. ${q.employee?.name || '참가자'}</span><span class="text-amber-300 text-[10px] shrink-0">${q.playCount}회</span></div>`
+                        ).join('');
+                    }
+                };
+
                 if (slot === 2) {
                     const w = document.getElementById('hud-remote-wrap-p2'), t = document.getElementById('hud-remote-text-p2');
                     if (APP.isHost && APP.activeClientP2) {
@@ -2267,8 +2309,26 @@
                     } else qp.classList.add('hidden');
                     const pil2 = document.getElementById('pillar-q-p2');
                     if (pil2) pil2.textContent = `대기열 ${APP.queueP2.length}명`;
+                    renderQueueListBox(APP.queueP2, 'pillar-q-names-p2', 'pillar-q-cnt-2');
                     return;
                 }
+
+                const w = document.getElementById('hud-remote-wrap'), t = document.getElementById('hud-remote-text');
+                if (APP.isHost && APP.activeClient) {
+                    w.classList.remove('hidden');
+                    t.textContent = APP.activeClient.player ? `📱 ${APP.activeClient.player.name}님` : '📱 1:1 연결됨';
+                } else w.classList.add('hidden');
+
+                const qp = document.getElementById('hud-queue-pill');
+                if (APP.queueP1.length > 0) {
+                    qp.classList.remove('hidden');
+                    document.getElementById('hud-queue-count').textContent = APP.queueP1.length;
+                    document.getElementById('hud-queue-next').textContent = APP.queueP1[0].employee?.name || '대기자';
+                } else qp.classList.add('hidden');
+                const pil1 = document.getElementById('pillar-q-p1');
+                if (pil1) pil1.textContent = `대기열 ${APP.queueP1.length}명`;
+                renderQueueListBox(APP.queueP1, 'pillar-q-names-p1', 'pillar-q-cnt-1');
+            },
 
                 const w = document.getElementById('hud-remote-wrap'), t = document.getElementById('hud-remote-text');
                 if (APP.isHost && APP.activeClient) {
@@ -2466,7 +2526,8 @@
             document.getElementById('lobby-screen').classList.add('hidden'); document.getElementById('lobby-3d-canvas').classList.add('hidden');
             stageWrap.classList.remove('hidden');
             document.getElementById('btn-free-settings').classList.toggle('hidden', APP.selectedMode !== 'free');
-            document.getElementById('btn-connect-mobile').textContent = isDual ? '📱 1P QR' : '📱 QR';
+            // 2인용일 때는 중앙 타워에 1P/2P QR이 있으므로 상단 QR 버튼은 숨김 처리!
+            document.getElementById('btn-connect-mobile').classList.toggle('hidden', isDual || APP.selectedMode !== 'free');
             document.getElementById('hud-spectator-badge').classList.toggle('hidden', APP.isHost);
             document.getElementById('btn-take-host').classList.toggle('hidden', APP.isHost);
 
@@ -2530,8 +2591,12 @@
 
         function consumePrizeStock(prize) {
             if (!prize) return;
-            if (typeof prize.stock === 'number' && prize.stock > 0) {
-                prize.stock = Math.max(0, prize.stock - 1);
+            const currentPool = getActivePrizes('claw');
+            const target = currentPool.find(p => p.id === prize.id || p.name === prize.name) || prize;
+            const curStock = Number(target.stock);
+            if (!Number.isNaN(curStock) && curStock > 0) {
+                target.stock = Math.max(0, curStock - 1);
+                prize.stock = target.stock;
                 if (APP.selectedMode === 'event') {
                     localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
                 }
@@ -2610,6 +2675,7 @@
             const rp = new THREE.PointLight(0xfde047, 0.72, 24); rp.position.set(5, 5, 5); scene.add(rp); interiorRefs.rimLight = rp;
 
             world = new CANNON.World(); world.gravity.set(0, -22, 0); world.broadphase = new CANNON.NaiveBroadphase(); world.solver.iterations = 12;
+            world.allowSleep = true;
             capPhysMat = new CANNON.Material('capsule'); wallPhysMat = new CANNON.Material('wall');
             world.addContactMaterial(new CANNON.ContactMaterial(capPhysMat, wallPhysMat, { friction: 0.36, restitution: 0.14 }));
             world.addContactMaterial(new CANNON.ContactMaterial(capPhysMat, capPhysMat, { friction: 0.32, restitution: 0.14 }));
@@ -3146,7 +3212,7 @@
                 } while (isInChute(sx, sz));
                 const sy = currentBedHeight + 2.5 + Math.floor(i / 11) * 0.64 + Math.random() * 0.35;
                 group.position.set(sx, sy, sz); scene.add(group);
-                const body = new CANNON.Body({ mass: 1.1, material: capPhysMat, shape: new CANNON.Sphere(radius), linearDamping: 0.52, angularDamping: 0.56 });
+                const body = new CANNON.Body({ mass: 1.1, material: capPhysMat, shape: new CANNON.Sphere(radius), linearDamping: 0.65, angularDamping: 0.85, allowSleep: true, sleepSpeedLimit: 0.25, sleepTimeLimit: 0.6 });
                 body.position.set(sx, sy, sz);
                 body.velocity.set((Math.random()-0.5)*0.4, -5.0 - Math.random()*2.5, (Math.random()-0.5)*0.4);
                 world.addBody(body);
@@ -3586,6 +3652,7 @@
             capsules: [], bedLowerMesh: null, bedUpperMesh: null, bedAccentMesh: null, bedCapsData: [], bedFloorBody: null, currentBedHeight: 0,
             interiorRefs: {}, gantryBeamMesh: null, clawCarriageMesh: null, clawGroup: null, aimBeamMesh: null, targetRingMesh: null,
             cableSegments: [], clawProngs: [], clawStyleRefs: {}, chuteRimMesh: null, chuteLidBody: null,
+            tunnelGroup: null, tunnelBallMesh: null, tunnelFlapPivot: null, lastTubeBounceStage: 0,
             clawPos: { x: 0.6, y: BOX.clawTopY, z: 0.0 }, clawPrevX: 0.6, clawPrevZ: 0.0, clawVelX: 0, clawVelZ: 0,
             swayX: 0, swayVelX: 0, swayZ: 0, swayVelZ: 0, clawOpenAngle: 0.52, targetClawOpenAngle: 0.52,
             chuteDropState: { vx: 0, vy: 0, vz: 0, rx: 0, rz: 0, passedRing: false },
@@ -3595,7 +3662,7 @@
                 waitingCapsulesSettle: false, introSettleElapsed: 0, introClawActive: false,
                 moveX: 0, moveZ: 0, gaugePos: 50, gaugeDir: 1, gaugeBonus: 0,
                 grabbedCapsule: null, grabbedIsSpecial: false, willSlip: false, slipTriggered: false,
-                slipTargetX: -1.3, slipTargetZ: 1.1, lastPrize: null, lastTicketCode: ''
+                slipTargetX: -1.3, slipTargetZ: 1.1, chuteRollProgress: 0, lastPrize: null, lastTicketCode: ''
             },
 
             initOrReset() {
@@ -3621,8 +3688,10 @@
 
                     this.world = new CANNON.World(); this.world.gravity.set(0, -22, 0);
                     this.world.broadphase = new CANNON.NaiveBroadphase(); this.world.solver.iterations = 10;
+                    this.world.allowSleep = true;
 
                     this.buildInterior();
+                    this.buildExitTunnel();
                     this.buildClaw();
                     this.ready = true;
                 }
@@ -3667,6 +3736,58 @@
                 this.chuteLidBody.position.set(BOX.chuteX, BOX.chuteTopY, BOX.chuteZ);
                 this.world.addBody(this.chuteLidBody);
             },
+
+            // ▼▼▼ 바로 이 위치(buildInterior 끝과 buildClaw 사이)에 붙여넣으세요! ▼▼▼
+            buildExitTunnel() {
+                this.tunnelGroup = new THREE.Group(); this.tunnelGroup.position.set(0, -42, 0); this.scene.add(this.tunnelGroup);
+                [[0x38bdf8,-4,4,5,2.2],[0xffffff,0,3,7,2.0],[0xfef08a,6.5,-0.5,2.5,3.6]].forEach(([c,x,y,z,i]) => { const l = new THREE.PointLight(c,i,26); l.position.set(x,y,z); this.tunnelGroup.add(l); });
+                const wall = new THREE.Mesh(new THREE.PlaneGeometry(24,12), new THREE.MeshStandardMaterial({ color:0x0d1736, roughness:0.4, metalness:0.45 })); wall.position.set(0,0,-2.2); this.tunnelGroup.add(wall);
+                const gt = new THREE.MeshPhysicalMaterial({ color:0xe0f2fe, transparent:true, opacity:0.25, roughness:0.05, clearcoat:1, side:THREE.DoubleSide });
+                const ep = new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,4.2,24,1,true), gt); ep.position.set(-5.6,3.4,0); this.tunnelGroup.add(ep);
+                const trackLen = 12.2, tubePivot = new THREE.Group(); tubePivot.position.set(-0.2, 0.15, 0); tubePivot.rotation.z = -0.22; this.tunnelGroup.add(tubePivot);
+                const mgt = new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.22,trackLen,28,1,true), gt); mgt.rotation.z = Math.PI/2; tubePivot.add(mgt);
+                const cm = new THREE.MeshStandardMaterial({ color:0xf1f5f9, metalness:0.92, roughness:0.12 });
+                [-0.42,0.42].forEach(rz => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,trackLen+0.4,10), cm); r.rotation.z = Math.PI/2; r.position.set(0,-0.78,rz); tubePivot.add(r); });
+                const cc = new THREE.MeshStandardMaterial({ color:0x0ea5e9, emissive:0x0284c7, emissiveIntensity:0.6, metalness:0.7 }), cg = new THREE.MeshStandardMaterial({ color:0xfbbf24, emissive:0xb45309, emissiveIntensity:0.5, metalness:0.8 });
+                for (let rx=-5.4;rx<=5.4;rx+=1.8) { const rg = new THREE.Mesh(new THREE.TorusGeometry(1.26,0.075,10,28), Math.round(rx)%2===0?cg:cc); rg.rotation.y = Math.PI/2; rg.position.set(rx,0,0); tubePivot.add(rg); }
+                this.tunnelFlapPivot = new THREE.Group(); this.tunnelFlapPivot.position.set(trackLen/2, 1.15, 0);
+                const fm = new THREE.Mesh(new THREE.BoxGeometry(0.12,2.25,2.1), new THREE.MeshPhysicalMaterial({ color:0x7dd3fc, transparent:true, opacity:0.42, clearcoat:1 })); fm.position.set(0,-1.12,0);
+                const fr = new THREE.Mesh(new THREE.BoxGeometry(0.16,0.12,2.15), new THREE.MeshBasicMaterial({ color:0xfbbf24 })); fr.position.set(0,-2.22,0);
+                this.tunnelFlapPivot.add(fm, fr); tubePivot.add(this.tunnelFlapPivot);
+                const pb = new THREE.Mesh(new THREE.BoxGeometry(2.6,3.0,2.8), new THREE.MeshBasicMaterial({ color:0xfef08a, transparent:true, opacity:0.85 })); pb.position.set(7.1,-1.35,0); this.tunnelGroup.add(pb);
+                this.tunnelBallMesh = new THREE.Group();
+                this.tunnelGroup.add(this.tunnelBallMesh);
+                this.rebuildTunnelBall('gacha', 'specialGold', true);
+            },
+
+            rebuildTunnelBall(style, skinKey, isSpecial) {
+                if (!this.tunnelBallMesh) return;
+                while (this.tunnelBallMesh.children.length > 0) this.tunnelBallMesh.remove(this.tunnelBallMesh.children[0]);
+                this.tunnelBallMesh.add(createCapsuleMeshGroup(style || 'gacha', skinKey || 'specialGold', 0.66, Boolean(isSpecial)));
+            },
+
+            updateChuteRoll(dt) {
+                if (!this.tunnelBallMesh || !this.camera) return;
+                const p = Math.min(1, this.state.chuteRollProgress), slope = -0.22; let bx = -5.6, by = 3.5;
+                if (p < 0.22) {
+                    const t = p/0.22, railY = 0.15 + (-5.6 + 0.2)*Math.tan(slope) - 0.1;
+                    if (t < 0.52) { const u = t/0.52; by = 4.4 - (4.4 - railY)*(u*u); bx = -5.6; }
+                    else if (t < 0.78) { if(this.lastTubeBounceStage<1){this.lastTubeBounceStage=1;SoundFX.mono('D5','32n');} const u=(t-0.52)/0.26; bx=-5.6+u*0.7; by=railY+Math.sin(u*Math.PI)*0.62-u*0.14; }
+                    else { if(this.lastTubeBounceStage<2){this.lastTubeBounceStage=2;SoundFX.mono('E5','32n');} const u=(t-0.78)/0.22; bx=-4.9+u*0.5; by=(railY-0.14)+Math.sin(u*Math.PI)*0.24-u*0.11; }
+                    this.tunnelBallMesh.rotation.z -= dt*4.5; if (this.tunnelFlapPivot) this.tunnelFlapPivot.rotation.z = 0;
+                } else {
+                    const u = (p-0.22)/0.78, eased = u*u*0.35 + u*0.65;
+                    bx = -4.4 + eased*11.4; by = 0.15 + (bx+0.2)*Math.tan(slope) - 0.1 + Math.abs(Math.sin(bx*2.2))*0.04;
+                    this.tunnelBallMesh.rotation.z -= dt*(9.5 + u*7.5); this.tunnelBallMesh.rotation.x += dt*1.4;
+                    if (this.tunnelFlapPivot) this.tunnelFlapPivot.rotation.z = Math.max(0, Math.min(1, (bx-4.7)/1.3))*1.28;
+                }
+                this.tunnelBallMesh.position.set(bx, by, 0);
+                this.camera.position.set(Math.max(-3.6, Math.min(4.2, bx*0.68)), -42 + by*0.45 + 1.05, 8.6);
+                this.camera.lookAt(bx*0.85, -42 + by*0.88, 0);
+                const fl = document.getElementById('chute-flash-p2');
+                if (fl) fl.style.opacity = p > 0.86 ? String(Math.min(1, (p-0.86)/0.14)) : '0';
+            },
+            // ▲▲▲ 여기까지 붙여넣으세요! ▲▲▲
 
             buildClaw() {
                 const hm = new THREE.MeshStandardMaterial({ color:0xf43f5e, roughness:0.2, metalness:0.35 });
@@ -3958,7 +4079,11 @@
             closeReveal() {
                 const ov = document.getElementById('prize-overlay-p2');
                 if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
-                this.state.phase = 'IDLE';
+                document.getElementById('chute-flash-p2').style.opacity = '0';
+                document.getElementById('chute-cam-banner-p2')?.classList.add('hidden');
+                this.state.phase = 'IDLE'; this.state.chuteRollProgress = 0;
+                const c = document.getElementById('canvas-container-p2');
+                if (c) updateFixedCamera(c.clientWidth, c.clientHeight, this.camera);
                 if (this.capsules.length <= 4) this.spawnCapsules(getActiveGameSettings().capsuleCount);
                 else {
                     this.clawPos.x = BOX.chuteX; this.clawPos.y = BOX.height + 1.1; this.clawPos.z = BOX.chuteZ;
@@ -4100,10 +4225,11 @@
                             this.state.phase = 'IDLE'; this.state.introClawActive = true;
                             if (this.state.playsLeft > 0) this.resetTurnTimer();
                             this.updateHUD(); ServerSync.broadcastState(2);
-                        } else {
+                       } else {
                             this.state.phase = 'RELEASING_CHUTE'; this.state.phaseTimer = 0.14; this.targetClawOpenAngle = 0.84;
                             if (this.state.grabbedCapsule) {
                                 this.state.grabbedIsSpecial = Boolean(this.state.grabbedCapsule.isSpecial);
+                                this.rebuildTunnelBall(getActiveGameSettings().capsuleStyle || 'gacha', this.state.grabbedCapsule.skinKey, this.state.grabbedIsSpecial);
                                 this.state.grabbedCapsule.body.collisionResponse = false;
                                 this.chuteDropState = { vx: 0, vy: -0.5, vz: 0, rx: 3.5, rz: 2.0, passedRing: false };
                             }
@@ -4125,37 +4251,63 @@
                             this.state.grabbedCapsule = null;
                             this.state.remainingCapsules = Math.max(0, this.state.remainingCapsules - 1);
                             this.updateHUD();
-                            triggerWinFlow(pickPrizeForCapsuleType(this.state.grabbedIsSpecial), '스크린랜덤뽑기', 2);
+                            // ★ 2번 해결: 2P도 즉시 당첨창을 띄우지 않고 1P와 동일하게 배출 파이프(CHUTE_ROLL) 이벤트 진행!
+                            SoundFX.chuteRoll();
+                            this.state.phase = 'CHUTE_ROLL';
+                            this.state.chuteRollProgress = 0;
+                            this.lastTubeBounceStage = 0;
+                            document.getElementById('chute-cam-banner-p2')?.classList.remove('hidden');
+                            ServerSync.broadcastState(2);
                         }
+                    }
+                } else if (this.state.phase === 'CHUTE_ROLL') {
+                    this.state.chuteRollProgress += dt * 0.34;
+                    if (this.state.chuteRollProgress >= 1.0) {
+                        document.getElementById('chute-cam-banner-p2')?.classList.add('hidden');
+                        document.getElementById('chute-flash-p2').style.opacity = '0';
+                        const c2 = document.getElementById('canvas-container-p2');
+                        if (c2) updateFixedCamera(c2.clientWidth, c2.clientHeight, this.camera);
+                        triggerWinFlow(pickPrizeForCapsuleType(this.state.grabbedIsSpecial), '스크린랜덤뽑기', 2);
+                    } else {
+                        this.updateChuteRoll(dt);
                     }
                 }
 
-                // 2P 캡슐 바운더리 하드 클램핑
+                // 2P 캡슐 바운더리 클램핑 & 무한 회전 방지
                 const maxX = BOX.width / 2 - 0.52, maxZ = BOX.depth / 2 - 0.52, minY = this.currentBedHeight + 0.42;
                 for (const cap of this.capsules) {
                     if (cap !== this.state.grabbedCapsule) {
-                        if (cap.body.position.x < -maxX) cap.body.position.x = -maxX;
-                        else if (cap.body.position.x > maxX) cap.body.position.x = maxX;
-                        if (cap.body.position.z < -maxZ) cap.body.position.z = -maxZ;
-                        else if (cap.body.position.z > maxZ) cap.body.position.z = maxZ;
+                        if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; if (cap.body.velocity.x < 0) cap.body.velocity.x *= -0.2; }
+                        else if (cap.body.position.x > maxX) { cap.body.position.x = maxX; if (cap.body.velocity.x > 0) cap.body.velocity.x *= -0.2; }
+                        if (cap.body.position.z < -maxZ) { cap.body.position.z = -maxZ; if (cap.body.velocity.z < 0) cap.body.velocity.z *= -0.2; }
+                        else if (cap.body.position.z > maxZ) { cap.body.position.z = maxZ; if (cap.body.velocity.z > 0) cap.body.velocity.z *= -0.2; }
                         if (cap.body.position.y < minY) { cap.body.position.y = minY; if (cap.body.velocity.y < 0) cap.body.velocity.y = 0; }
                         if (cap.body.position.x < BOX.chuteX + 1.52 && cap.body.position.z > BOX.chuteZ - 1.58) {
                             cap.body.position.x = BOX.chuteX + 1.54;
+                            if (cap.body.velocity.x < 0) cap.body.velocity.x = 0;
+                        }
+                        if (!this.state.waitingCapsulesSettle && cap.body.velocity.lengthSquared() < 0.04 && cap.body.angularVelocity.lengthSquared() < 0.25) {
+                            cap.body.velocity.set(0, 0, 0); cap.body.angularVelocity.set(0, 0, 0);
                         }
                     }
                     cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
                 }
 
-                // 2P 메인 화면 & CCTV 렌더링
+                // 2P 메인 화면 & CCTV 렌더링 (모니터 변경 시 캔버스 크기 자동 동기화 포함)
                 const c = document.getElementById('canvas-container-p2');
                 const w = c.clientWidth || 1, h = c.clientHeight || 1;
+                const dSize2 = this.renderer.getSize(new THREE.Vector2());
+                if (w > 10 && h > 10 && (Math.abs(dSize2.x - w) > 1 || Math.abs(dSize2.y - h) > 1)) {
+                    this.renderer.setSize(w, h);
+                    if (this.state.phase !== 'CHUTE_ROLL') updateFixedCamera(w, h, this.camera);
+                }
                 this.renderer.setScissorTest(false);
                 this.renderer.setViewport(0, 0, w, h);
                 this.renderer.render(this.scene, this.camera);
 
                 const cctvBox = document.getElementById('claw-cctv-frame-p2');
                 const cctvEnabled = (getActiveGameSettings().cctvMode || 'zoom') !== 'off';
-                if (cctvEnabled && this.cctvCamera && cctvBox && this.state.phase !== 'REVEALING') {
+                if (cctvEnabled && this.cctvCamera && cctvBox && this.state.phase !== 'CHUTE_ROLL' && this.state.phase !== 'REVEALING') {
                     cctvBox.classList.remove('hidden');
                     const cRect = c.getBoundingClientRect(), pRect = cctvBox.getBoundingClientRect();
                     const vx2 = Math.max(0, pRect.left - cRect.left), vy2 = Math.max(0, cRect.bottom - pRect.bottom);
@@ -4688,7 +4840,10 @@
                 if (APP.playerCount === 2 && DualSlot2P.ready) { DualSlot2P.state.playsLeft += 5; DualSlot2P.resetTurnTimer(); DualSlot2P.updateHUD(); }
                 showToast('🎮 자율 플레이 +5회 충전!', 'info');
             });
-            document.getElementById('btn-free-add-prize').addEventListener('click', () => { draftFreePrizes.push({ id:'fp_'+Date.now(), tier:'추가상', emoji:'🎁', image:'', name:'새 자율 경품', desc:'당첨 축하합니다!', weight:10, stock:10 }); renderPrizeEditor('free-prize-list', draftFreePrizes); });
+            document.getElementById('btn-free-add-prize').addEventListener('click', () => {
+                draftFreePrizes.push({ id:'fp_'+Date.now(), tier:`${draftFreePrizes.length + 1}등`, emoji:'🎁', image:'', name:'새 경품', desc:'당첨을 축하드립니다!', stock:10, weight:10 });
+                renderPrizeEditor('free-prize-list', draftFreePrizes);
+            });
 
             function applyFreeConfigFromDOM() {
                 const prevStyle = APP.freeSettings.capsuleStyle || 'gacha';
@@ -5003,6 +5158,15 @@
         function animate() {
             requestAnimationFrame(animate);
             if (APP.activeGame !== 'claw' || !renderer) return;
+            const c = document.getElementById('canvas-container');
+            const w = c.clientWidth || 1, h = c.clientHeight || 1;
+            // ★ 1번 해결: 모니터 이동이나 레이아웃 변경으로 컨테이너 크기가 달라지면 즉시 렌더러 & 카메라 동기화!
+            const drawingSize = renderer.getSize(new THREE.Vector2());
+            if (w > 10 && h > 10 && (Math.abs(drawingSize.x - w) > 1 || Math.abs(drawingSize.y - h) > 1)) {
+                renderer.setSize(w, h);
+                if (STATE.phase !== 'CHUTE_ROLL') updateFixedCamera(w, h);
+            }
+
             const dt = Math.min(clock.getDelta(), 0.05);
             if (STATE.phase !== 'CHUTE_ROLL') {
                 if (chuteLidBody) chuteLidBody.collisionResponse = (STATE.phase !== 'RELEASING_CHUTE');
@@ -5011,10 +5175,11 @@
                 const maxX = BOX.width / 2 - 0.52, maxZ = BOX.depth / 2 - 0.52, minY = currentBedHeight + 0.42;
                 for (const cap of capsules) {
                     if (cap !== STATE.grabbedCapsule) {
-                        if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; cap.body.velocity.x = Math.max(0.5, -cap.body.velocity.x * 0.4); }
-                        else if (cap.body.position.x > maxX) { cap.body.position.x = maxX; cap.body.velocity.x = Math.min(-0.5, -cap.body.velocity.x * 0.4); }
-                        if (cap.body.position.z < -maxZ) { cap.body.position.z = -maxZ; cap.body.velocity.z = Math.max(0.5, -cap.body.velocity.z * 0.4); }
-                        else if (cap.body.position.z > maxZ) { cap.body.position.z = maxZ; cap.body.velocity.z = Math.min(-0.5, -cap.body.velocity.z * 0.4); }
+                        // ★ 6번 해결: 벽면에 닿았을 때 강제 반발 속도(0.5)를 주입하지 않고 감쇠시켜 무한 회전 차단!
+                        if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; if (cap.body.velocity.x < 0) cap.body.velocity.x *= -0.2; }
+                        else if (cap.body.position.x > maxX) { cap.body.position.x = maxX; if (cap.body.velocity.x > 0) cap.body.velocity.x *= -0.2; }
+                        if (cap.body.position.z < -maxZ) { cap.body.position.z = -maxZ; if (cap.body.velocity.z < 0) cap.body.velocity.z *= -0.2; }
+                        else if (cap.body.position.z > maxZ) { cap.body.position.z = maxZ; if (cap.body.velocity.z > 0) cap.body.velocity.z *= -0.2; }
                         if (cap.body.position.y < minY) { cap.body.position.y = minY; if (cap.body.velocity.y < 0) cap.body.velocity.y = 0; }
 
                         if (cap.body.position.x < BOX.chuteX + 1.52 && cap.body.position.z > BOX.chuteZ - 1.58) {
@@ -5022,11 +5187,16 @@
                             const dz = cap.body.position.z - (BOX.chuteZ - 1.60);
                             if (dx < dz) {
                                 cap.body.position.x = BOX.chuteX + 1.54;
-                                cap.body.velocity.x = Math.max(1.5, cap.body.velocity.x);
+                                if (cap.body.velocity.x < 0) cap.body.velocity.x = 0;
                             } else {
                                 cap.body.position.z = BOX.chuteZ - 1.60;
-                                cap.body.velocity.z = Math.min(-1.5, cap.body.velocity.z);
+                                if (cap.body.velocity.z > 0) cap.body.velocity.z = 0;
                             }
+                        }
+                        // 미세하게 떨리거나 헛도는 캡슐 완전 정지 처리
+                        if (!STATE.waitingCapsulesSettle && STATE.bedWaveTimer <= 0 && cap.body.velocity.lengthSquared() < 0.04 && cap.body.angularVelocity.lengthSquared() < 0.25) {
+                            cap.body.velocity.set(0, 0, 0);
+                            cap.body.angularVelocity.set(0, 0, 0);
                         }
                     }
                     cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
@@ -5035,8 +5205,6 @@
             updateClawGame(dt);
 
             // 1) 1P 메인 정면 3D 화면 렌더링
-            const c = document.getElementById('canvas-container');
-            const w = c.clientWidth || 1, h = c.clientHeight || 1;
             renderer.setScissorTest(false);
             renderer.setViewport(0, 0, w, h);
             renderer.render(scene, camera);
