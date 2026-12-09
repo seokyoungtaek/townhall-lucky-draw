@@ -327,7 +327,6 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
                 </button>
                 <div class="flex items-center gap-2 px-9">
-                    <span id="p1-stage-badge" class="hidden px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 font-black text-xs shadow">1P LEFT</span>
                     <h1 id="kiosk-main-title" class="title-font text-3xl text-white tracking-wider text-center leading-tight drop-shadow">스크린 랜덤 뽑기</h1>
                 </div>
                 <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -460,7 +459,7 @@
                 <button id="btn-green-grab" class="dome-btn dome-btn-green w-[108px] h-[108px] shrink-0" title="뽑기 (SPACE)">
                     <div class="flex flex-col items-center leading-none mt-1">
                         <span class="title-font text-white text-3xl sm:text-4xl drop-shadow">뽑기</span>
-                        <span class="brand-en text-[11px] font-black text-emerald-100 tracking-widest mt-1.5">GRAB</span>
+                        <span class="brand-en text-[11px] font-black text-emerald-100 tracking-widest mt-1.5">1P GRAB</span>
                     </div>
                 </button>
             </footer>
@@ -513,7 +512,6 @@
         <div class="kiosk-shell hidden" id="kiosk-shell-p2">
             <header class="relative px-1 pb-2 flex items-center justify-center shrink-0 z-10 min-h-[44px]">
                 <div class="flex items-center gap-2 px-9">
-                    <span class="px-2.5 py-0.5 rounded-full bg-rose-400 text-slate-950 font-black text-xs shadow">2P RIGHT</span>
                     <h1 id="kiosk-main-title-p2" class="title-font text-3xl text-white tracking-wider text-center leading-tight drop-shadow">스크린 랜덤 뽑기</h1>
                 </div>
             </header>
@@ -739,6 +737,7 @@
                                         <label class="block text-[10px] font-bold text-slate-500 mb-1">캡슐 & 집게 디자인</label>
                                         <select id="admin-capsule-style" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
                                             <option value="gacha">🫧 기본 투톤 가챠 캡슐</option>
+                                            <option value="orb">🔮 3D 글래스 구슬 (메인 홈 스타일)</option>
                                             <option value="macaron">🧁 달콤 마카롱 캡슐</option>
                                             <option value="pokeball">🔴 포켓몬 몬스터볼 캡슐</option>
                                             <option value="giftbox">🎁 리본 선물상자 캡슐</option>
@@ -871,6 +870,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                         <select id="free-capsule-style" class="px-2 py-1.5 rounded-lg border border-sky-300 bg-sky-50 text-xs font-bold">
                             <option value="gacha">🫧 가챠 캡슐</option>
+                            <option value="orb">🔮 3D 글래스 구슬</option>
                             <option value="macaron">🧁 마카롱</option>
                             <option value="pokeball">🔴 몬스터볼</option>
                             <option value="giftbox">🎁 선물상자</option>
@@ -2505,7 +2505,6 @@
             const isDual = APP.playerCount === 2 && APP.activeGame === 'claw';
             stageWrap.classList.toggle('dual-mode', isDual);
             document.getElementById('kiosk-shell-p2').classList.toggle('hidden', !isDual);
-            document.getElementById('p1-stage-badge').classList.toggle('hidden', !isDual);
 
             document.getElementById('lobby-screen').classList.add('hidden'); document.getElementById('lobby-3d-canvas').classList.add('hidden');
             stageWrap.classList.remove('hidden');
@@ -2873,6 +2872,7 @@
 
         const CLAW_STYLE_PRESETS = {
             gacha:    { hub: 0x38bdf8, accent: 0x0284c7, arm: 0xf8fafc, cable: 0x38bdf8, ring: 0xfde047, roughness: 0.2,  metalness: 0.35 },
+            orb:      { hub: 0x8b5cf6, accent: 0x38bdf8, arm: 0xe0f2fe, cable: 0xa855f7, ring: 0xfde047, roughness: 0.12, metalness: 0.55 },
             macaron:  { hub: 0xf472b6, accent: 0xfff1f2, arm: 0xfef3c7, cable: 0xf9a8d4, ring: 0xa7f3d0, roughness: 0.32, metalness: 0.15 },
             pokeball: { hub: 0xef4444, accent: 0x111827, arm: 0xffffff, cable: 0x334155, ring: 0xfacc15, roughness: 0.18, metalness: 0.45 },
             giftbox:  { hub: 0xe11d48, accent: 0xfacc15, arm: 0xfde047, cable: 0xfbbf24, ring: 0xffffff, roughness: 0.22, metalness: 0.65 }
@@ -2914,6 +2914,15 @@
                 });
                 const knot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), refs.ringMat);
                 knot.position.set(0, 0.58, 0); tg.add(knot);
+            } else if (styleKey === 'orb') {
+                // 메인 홈 3D 구슬 컨셉: 영롱한 글래스 크리스탈 오브 토퍼
+                const glassOrb = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 18, 16),
+                    new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.08, metalness: 0.4, clearcoat: 1, transparent: true, opacity: 0.85 })
+                );
+                glassOrb.position.y = 0.64; tg.add(glassOrb);
+                const halo = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 10, 22), refs.ringMat);
+                halo.rotation.x = Math.PI / 2; halo.position.y = 0.64; tg.add(halo);
             }
         }
 
@@ -2966,6 +2975,13 @@
 
         function getCapsulePalette(style, skinKey) {
             const base = CAPSULE_SKINS[skinKey] || CAPSULE_SKINS.normalCyan;
+            if (style === 'orb') {
+                // 메인 홈 3D 구슬 컬러 팔레트 (시안 · 민트에메랄드 · 골드 · 퍼플)
+                if (skinKey === 'normalCyan')   return { hex: 0x38bdf8, emissive: 0x0284c7, accent: 0xe0f2fe };
+                if (skinKey === 'normalCoral')  return { hex: 0x34d399, emissive: 0x059669, accent: 0xd1fae5 };
+                if (skinKey === 'specialGold')  return { hex: 0xfbbf24, emissive: 0xd97706, accent: 0xfef08a };
+                return { hex: 0xa855f7, emissive: 0x7e22ce, accent: 0xf3e8ff };
+            }
             if (style === 'pokeball') {
                 if (skinKey === 'normalCoral')  return { hex: 0xef4444, emissive: 0x991b1b, accent: 0x111827 };
                 if (skinKey === 'normalCyan')   return { hex: 0x2563eb, emissive: 0x1e40af, accent: 0x111827 };
@@ -2991,6 +3007,22 @@
             const whiteMat = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 160, specular: 0xffffff });
             const starBadgeMat = new THREE.MeshPhongMaterial({ color: 0xfde047, emissive: 0xca8a04, emissiveIntensity: 0.35, shininess: 150, specular: 0xffffff });
 
+            if (style === 'orb') {
+                // ★ 메인 홈 3D 구슬 스타일: 반투명 고광택 클리어코트 글래스 구체 + 은은한 내부 빛 코어!
+                const outerMat = new THREE.MeshPhysicalMaterial({
+                    color: pal.hex, emissive: pal.emissive, emissiveIntensity: isSpecial ? 0.32 : 0.16,
+                    roughness: 0.1, metalness: 0.38, clearcoat: 1.0, clearcoatRoughness: 0.05,
+                    transparent: true, opacity: 0.84
+                });
+                const outerBall = new THREE.Mesh(new THREE.SphereGeometry(radius, 26, 20), outerMat);
+                outerBall.castShadow = true; outerBall.receiveShadow = true;
+                group.add(outerBall);
+
+                const coreMat = new THREE.MeshBasicMaterial({ color: pal.accent, transparent: true, opacity: isSpecial ? 0.85 : 0.55 });
+                const innerCore = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.44, 14, 12), coreMat);
+                group.add(innerCore);
+                return group;
+            }
             if (style === 'macaron') {
                 const shellMat = new THREE.MeshPhongMaterial({ color: pal.hex, emissive: pal.emissive, emissiveIntensity: isSpecial ? 0.2 : 0.08, shininess: 65, specular: 0xfff7ed });
                 const creamMat = new THREE.MeshPhongMaterial({ color: pal.accent, shininess: 85, specular: 0xffffff });
@@ -3076,7 +3108,12 @@
             let upMat = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 150, specular: 0xffffff });
             let accMat = null;
 
-            if (style === 'macaron') {
+            if (style === 'orb') {
+                // 바닥 더미 구슬도 매끈한 3D 글래스 구체로 통일!
+                lowGeo = new THREE.SphereGeometry(radius, 16, 12);
+                upGeo  = new THREE.SphereGeometry(radius * 0.35, 8, 8);
+                upMat  = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38 });
+            } else if (style === 'macaron') {
                 lowGeo = new THREE.SphereGeometry(radius, 14, 10);
                 lowGeo.scale(1.12, 0.72, 1.12);
                 upGeo = new THREE.CylinderGeometry(radius * 1.07, radius * 1.07, 0.2, 14);
@@ -3612,10 +3649,11 @@
                 if (bestCap && bestOv > 0.12) showToast(`조준 빗나감! (겹침 ${Math.round(bestOv*100)}% / 기준 ${gs.overlapThreshold}%)`, 'warn');
                 for (const cap of capsules) {
                     const dx = cap.body.position.x - hp.x, dz = cap.body.position.z - hp.z;
-                    if (Math.hypot(dx, dz) < 1.25 && Math.abs(cap.body.position.y - grabY) < 1.15)
+                    if (Math.hypot(dx, dz) < 1.25 && Math.abs(cap.body.position.y - grabY) < 1.15) {
+                        cap.body.wakeUp?.();
                         cap.body.applyImpulse(new CANNON.Vec3(dx*1.8, 0.7, dz*1.8), cap.body.position);
+                    }
                 }
-            }
         }
         function holdGrabbedCapsule() {
             const c = STATE.grabbedCapsule; if (!c) return;
@@ -3859,9 +3897,13 @@
                         const skinKey = isSpec ? (Math.random() < 0.65 ? 'specialGold' : 'specialBlack') : (Math.random() < 0.5 ? 'normalCyan' : 'normalCoral');
                         this.bedCapsData.push({ x, baseY, y: baseY, z, skinKey, rx: (Math.random()-0.5)*1.2, ry: Math.random()*6.28, rz: (Math.random()-0.5)*1.2 });
                     }
-                    const lowGeo = new THREE.SphereGeometry(radius, 12, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2);
-                    const upGeo  = new THREE.SphereGeometry(radius, 12, 10, 0, Math.PI*2, 0, Math.PI/2);
-                    lowGeo.scale(0.94, 1.18, 0.94); upGeo.scale(0.94, 1.18, 0.94);
+                    const lowGeo = style === 'orb'
+                        ? new THREE.SphereGeometry(radius, 14, 12)
+                        : new THREE.SphereGeometry(radius, 12, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2);
+                    const upGeo = style === 'orb'
+                        ? new THREE.SphereGeometry(radius * 0.35, 8, 8)
+                        : new THREE.SphereGeometry(radius, 12, 10, 0, Math.PI*2, 0, Math.PI/2);
+                    if (style !== 'orb') { lowGeo.scale(0.94, 1.18, 0.94); upGeo.scale(0.94, 1.18, 0.94); }
                     this.bedLowerMesh = new THREE.InstancedMesh(lowGeo, new THREE.MeshPhongMaterial({ shininess: 130, specular: 0xffffff }), bedCount);
                     this.bedUpperMesh = new THREE.InstancedMesh(upGeo, new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 150 }), bedCount);
                     const col = new THREE.Color();
@@ -4266,8 +4308,14 @@
                                 cap.body.position.x = BOX.chuteX + 1.54;
                                 if (cap.body.velocity.x < 0) cap.body.velocity.x = 0;
                             }
-                            if (!this.state.waitingCapsulesSettle && cap.body.velocity.lengthSquared() < 0.04 && cap.body.angularVelocity.lengthSquared() < 0.25) {
-                                cap.body.velocity.set(0, 0, 0); cap.body.angularVelocity.set(0, 0, 0);
+                            if (!this.state.waitingCapsulesSettle) {
+                                cap.body.angularVelocity.scale(0.78, cap.body.angularVelocity);
+                                cap.body.velocity.scale(0.92, cap.body.velocity);
+                                if (cap.body.velocity.lengthSquared() < 0.14 && cap.body.angularVelocity.lengthSquared() < 1.2) {
+                                    cap.body.velocity.set(0, 0, 0);
+                                    cap.body.angularVelocity.set(0, 0, 0);
+                                    cap.body.sleep();
+                                }
                             }
                         }
                         cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
@@ -5176,9 +5224,15 @@
                                 if (cap.body.velocity.z > 0) cap.body.velocity.z = 0;
                             }
                         }
-                        if (!STATE.waitingCapsulesSettle && STATE.bedWaveTimer <= 0 && cap.body.velocity.lengthSquared() < 0.04 && cap.body.angularVelocity.lengthSquared() < 0.25) {
-                            cap.body.velocity.set(0, 0, 0);
-                            cap.body.angularVelocity.set(0, 0, 0);
+                        if (!STATE.waitingCapsulesSettle && STATE.bedWaveTimer <= 0) {
+                            // 매 프레임 회전 브레이크 적용 -> 굴림 마찰 0으로 인한 헛돌기 원천 차단!
+                            cap.body.angularVelocity.scale(0.78, cap.body.angularVelocity);
+                            cap.body.velocity.scale(0.92, cap.body.velocity);
+                            if (cap.body.velocity.lengthSquared() < 0.14 && cap.body.angularVelocity.lengthSquared() < 1.2) {
+                                cap.body.velocity.set(0, 0, 0);
+                                cap.body.angularVelocity.set(0, 0, 0);
+                                cap.body.sleep();
+                            }
                         }
                     }
                     cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
