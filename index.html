@@ -1387,7 +1387,7 @@
     </div>
 
     <script>
-        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwfIr07bpVgVEw9-fTmyS0UeiwvO3IGt2DjdixWtd0dN9UZDT--H-AlUGCoIh26Rt-mFw/exec';
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzD4vO3mpwB9kuABmPC4qQaitpQREKtRmkN6G68tps8YzL0nrF-0g4lqKmG6nlRvlhk_g/exec';
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_MOBILE_CONTROLLER = URL_PARAMS.get('mode') === 'controller';
 
@@ -1603,12 +1603,24 @@
                     throw new Error('앱스크립트 배포 권한("모든 사용자") 또는 URL을 확인하세요.');
                 }
             },
+            async fetchGetJsonWithRetry(url, retries = 1) {
+                let lastErr;
+                for (let attempt = 0; attempt <= retries; attempt++) {
+                    try {
+                        const res = await fetch(url, {
+                            method: 'GET', redirect: 'follow', credentials: 'omit', cache: 'no-store'
+                        });
+                        return await this.parseJsonSafe(res);
+                    } catch (e) {
+                        lastErr = e;
+                        if (attempt < retries) await new Promise(r => setTimeout(r, 400));
+                    }
+                }
+                throw lastErr;
+            },
             async listEmployees() {
                 if (!this.isLive()) return this.employees;
-                const res = await fetch(`${this.gasUrl}?action=listEmployees&_nc=${Date.now()}`, {
-                    method: 'GET', redirect: 'follow', credentials: 'omit', cache: 'no-store'
-                });
-                const data = await this.parseJsonSafe(res);
+                const data = await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=listEmployees&_nc=${Date.now()}`);
                 if (data.ok && Array.isArray(data.employees)) this.employees = data.employees;
                 return this.employees;
             },
@@ -1619,16 +1631,9 @@
                     const f = this.employees.find(e => String(e.empId).trim().toUpperCase() === id);
                     return f ? { ok: true, employee: { ...f } } : { ok: false, error: '등록되지 않은 지꾸 아이디입니다.' };
                 }
-                const res = await fetch(`${this.gasUrl}?action=verifyEmployee&empId=${encodeURIComponent(id)}&_nc=${Date.now()}`, {
-                    method: 'GET', redirect: 'follow', credentials: 'omit', cache: 'no-store'
-                });
-                const data = await this.parseJsonSafe(res);
-                if (data && data.ok && data.employee) return data;
-
-                const list = await this.listEmployees();
-                const found = list.find(e => String(e.empId).trim().toUpperCase() === id);
-                if (found) return { ok: true, employee: { ...found } };
-                return { ok: false, error: data?.error || '등록되지 않은 지꾸 아이디입니다.' };
+                const data = await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=verifyEmployee&empId=${encodeURIComponent(id)}&_nc=${Date.now()}`);
+                if (data && typeof data.ok === 'boolean') return data;
+                return { ok: false, error: '등록되지 않은 지꾸 아이디입니다.' };
             },
             async deductTickets(empId, count) {
                 const id = String(empId || '').trim().toUpperCase(), qty = Math.max(1, Number(count) || 1);
@@ -2295,7 +2300,7 @@
                     const usedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
                     localStorage.setItem(cdKey, JSON.stringify({ ts: Date.now(), empId: updatedEmp.empId }));
                     Net.pub(tCmd, { type: 'DART_STAFF_CONFIRMED', clientId: myClientId, employee: updatedEmp, usedAt });
-                    await SheetAPI.logResult(updatedEmp, { name: '행운권 1장 사용 확인' }, `DART-${zoneCode}`, isMale ? '다트챌린지(남자)' : '다트챌린지(여자)', 1);
+                    SheetAPI.logResult(updatedEmp, { name: '행운권 1장 사용 확인' }, `DART-${zoneCode}`, isMale ? '다트챌린지(남자)' : '다트챌린지(여자)', 1);
                     navigator.vibrate?.([40, 25, 60]);
                     showView('mc-done-view');
                 } catch (e) {
