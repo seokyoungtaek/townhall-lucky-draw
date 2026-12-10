@@ -1153,7 +1153,7 @@
                             </div>
                         </div>
                         <div class="bg-white/5 rounded-xl p-3 text-center">
-                            <div class="text-[11px] text-slate-300 font-bold mb-2">플레이 횟수 선택 (내 차례 시작 시 차감)</div>
+                            <div class="text-[11px] text-slate-300 font-bold mb-2">플레이 횟수 선택 (최대 5회 · 시작 시 차감)</div>
                             <div class="flex items-center justify-center gap-4">
                                 <button id="btn-jp-minus" type="button" class="w-11 h-11 rounded-full bg-white/15 font-black text-xl">−</button>
                                 <div class="text-3xl font-black text-white w-20"><span id="jp-play-count">1</span>회</div>
@@ -1734,7 +1734,7 @@
                     if (!res.ok) { document.getElementById('jp-emp-info').classList.add('hidden'); msgEl.textContent = res.error || '조회 실패'; return; }
                     foundEmp = res.employee;
                     const tCnt = Math.max(0, Number(foundEmp.tickets) || 0);
-                    selectedPlays = tCnt > 0 ? Math.min(Math.max(1, selectedPlays), tCnt) : 0;
+                    selectedPlays = tCnt > 0 ? Math.min(Math.max(1, selectedPlays), Math.min(5, tCnt)) : 0;
                     document.getElementById('jp-emp-name').textContent = foundEmp.name;
                     document.getElementById('jp-emp-dept').textContent = `${foundEmp.dept} · 사번 ${foundEmp.empId}`;
                     document.getElementById('jp-emp-tickets').textContent = tCnt;
@@ -1966,31 +1966,17 @@
             document.getElementById('btn-jp-lookup').addEventListener('click', () => lookupEmployeeLive(false));
             document.getElementById('btn-jp-refresh-tickets').addEventListener('click', () => lookupEmployeeLive(false));
             document.getElementById('btn-jp-minus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.max(1, selectedPlays - 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
-            document.getElementById('btn-jp-plus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.min(foundEmp.tickets, selectedPlays + 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
-            document.getElementById('btn-jp-start').addEventListener('click', async () => {
-                if (!foundEmp || selectedPlays < 1 || !connectedToHost) return;
-                const btn = document.getElementById('btn-jp-start'), msgEl = document.getElementById('jp-auth-msg');
-                btn.disabled = true;
-                if (isQueueMode) {
-                    // ★ 앞사람 플레이 중 -> 행운권은 내 차례가 될 때 차감하도록 스마트 대기열에 사전 등록!
-                    btn.textContent = '⏳ 스마트 대기열에 등록하는 중...';
-                    sendCmd('ENQUEUE_SESSION', { employee: foundEmp, playCount: selectedPlays });
-                    btn.disabled = false;
-                    return;
-                }
-                btn.textContent = '⚡ 행운권 차감 및 조이패드 준비 중...';
-                try {
-                    const res = await SheetAPI.deductTickets(foundEmp.empId, selectedPlays);
-                    if (!res.ok) { msgEl.textContent = res.error || '차감 실패'; btn.disabled = false; btn.textContent = '행운권 차감 & 스위치 패드 시작! 🎮'; return; }
-                    foundEmp = res.employee || { ...foundEmp, tickets: Math.max(0, foundEmp.tickets - selectedPlays) };
-                    document.getElementById('jp-emp-tickets').textContent = foundEmp.tickets;
-                    isActiveTurn = true; sessionStarted = true;
-                    document.getElementById('jp-hud-player').textContent = `${foundEmp.name}님 (${foundEmp.dept})`;
-                    document.getElementById('jp-hud-plays').textContent = selectedPlays;
-                    sendCmd('START_SESSION', { employee: foundEmp, playCount: selectedPlays });
-                    showView('mc-joypad-view'); msgEl.textContent = ''; btn.disabled = false; btn.textContent = '행운권 차감 & 스위치 패드 시작! 🎮';
-                } catch (e) { msgEl.textContent = '차감 통신 오류!'; btn.disabled = false; btn.textContent = '행운권 차감 & 스위치 패드 시작! 🎮'; }
-            });
+            document.getElementById('btn-jp-plus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.min(5, foundEmp.tickets, selectedPlays + 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
+            if (msg.cooldownBlocked) {
+                        const sBtn = document.getElementById('btn-jp-start');
+                        if (sBtn) { sBtn.disabled = false; sBtn.textContent = '행운권 차감 & 스위치 패드 시작! 🎮'; }
+                        setStatus('🔒', '연속 참여 제한 안내', msg.reason || '다음 대기자 플레이 후 다시 참여해주세요.');
+                        return;
+                    }
+                    if (msg.precheckStartOk) {
+                        proceedDeductAndStart();
+                        return;
+                    }
 
             let freeSelectedPlays = 3;
             document.querySelectorAll('[data-free-plays]').forEach(btn => {
@@ -2378,7 +2364,7 @@
 
         // 3. SERVER SYNC (1P & 2P Dual Channels + Smart Pre-Auth Queue + Cooldown Guard)
         const ServerSync = {
-            lastCmdId: '', lastCmdIdP2: '', lastFastSent: 0, lastCfgVer: 0,
+            lastCmdId: '', lastCmdIdP2: '', lastFastSent: 0, lastCfgVer: Number(CONFIG.cfgVer) || 0,
             topics(ch) { const b = `${MQTT_PREFIX}/${ch}`; return { lock:`${b}/lock`, req:`${b}/req`, cmd:`${b}/cmd`, state:`${b}/state`, fast:`${b}/fast`, cfg:`${b}/config`, admin:`${b}/admin`, ackPrefix:`${b}/ack/` }; },
 
             initLobbyListener() {
@@ -2430,8 +2416,8 @@
                         }
                         return;
                     }
-                    if (cm && msg.ver && msg.ver > this.lastCfgVer && msg.sender !== LOCAL_DEVICE_ID) {
-                        const sid = cm[1]; this.lastCfgVer = msg.ver;
+                    if (cm && msg.ver && msg.ver > Math.max(this.lastCfgVer, Number(CONFIG.cfgVer) || 0) && msg.sender !== LOCAL_DEVICE_ID) {
+                        const sid = cm[1]; this.lastCfgVer = msg.ver; CONFIG.cfgVer = msg.ver;
                         const prevSrv = CONFIG.serverSettings[sid] || makeDefaultServerSetting();
                         if (msg.global) {
                             CONFIG.eventTitle = msg.global.eventTitle || CONFIG.eventTitle;
@@ -2458,7 +2444,7 @@
                         if (msg.srvCfg) CONFIG.serverSettings[sid] = ensurePrizesByGame({ ...makeDefaultServerSetting(), ...prevSrv, ...msg.srvCfg });
                         localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
                         hydrateSavedGlobalConfig(); applyBrandLogos(); renderLobbyFloatingPrizes();
-                        if (APP.activeGame && APP.selectedMode === 'event' && APP.selectedServer === sid) {
+                        if (!msg.stockOnly && APP.activeGame && APP.selectedMode === 'event' && APP.selectedServer === sid) {
                             const gs = getActiveGameSettings();
                             applyThemeSettings(); updateStageTitles(); applyCameraSettingsFromConfig();
                             if (APP.activeGame === 'claw' && renderer && STATE.phase === 'IDLE') {
@@ -2619,6 +2605,16 @@
                         this.lastCmdIdP2 = msg.cmdId;
                     }
 
+                    if (msg.type === 'PRECHECK_START' && msg.value) {
+                        const cdCheck = checkCooldownBlocked(msg.value.employee?.empId, msg.clientId, slot);
+                        if (cdCheck.blocked) {
+                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: cdCheck.reason });
+                            this.releaseSlotClient(slot, '', false);
+                            return;
+                        }
+                        Net.pub(T.ackPrefix + msg.clientId, { ok: true, precheckStartOk: true });
+                        return;
+                    }
                     if (msg.type === 'START_SESSION' && msg.value) {
                         const cdCheck = checkCooldownBlocked(msg.value.employee?.empId, msg.clientId, slot);
                         if (cdCheck.blocked) {
@@ -2734,12 +2730,13 @@
                 }, false);
             },
 
-            pushLiveServerConfigs(changedServers = {}) {
-                const ver = Date.now(); this.lastCfgVer = ver;
+            pushLiveServerConfigs(changedServers = {}, stockOnly = false) {
+                const ver = Date.now(); this.lastCfgVer = ver; CONFIG.cfgVer = ver;
+                localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
                 ['S1','S2','S3','S4'].forEach(sid => Net.pub(`${MQTT_PREFIX}/event_${sid}/config`, {
-                    ver, sender: LOCAL_DEVICE_ID,
-                    capsuleChanged: Boolean(changedServers[sid]?.capsule),
-                    global: {
+                    ver, sender: LOCAL_DEVICE_ID, stockOnly,
+                    capsuleChanged: !stockOnly && Boolean(changedServers[sid]?.capsule),
+                    global: stockOnly ? null : {
                         eventTitle: CONFIG.eventTitle, footerBrand: CONFIG.footerBrand, gameTitles: CONFIG.gameTitles,
                         servers: CONFIG.servers,
                         logoLeft: CONFIG.logoLeft, logoLeftSize: CONFIG.logoLeftSize,
@@ -2874,8 +2871,9 @@
             },
 
             broadcastFastClaw() {
-                if (!APP.isHost || APP.activeGame !== 'claw') return;
-                const now = performance.now(); if (now - this.lastFastSent < 30) return; this.lastFastSent = now;
+                // ★ 1P MQTT 브로커 폭주 방지 (CHUTE_ROLL 및 REVEALING 중엔 전송 중단, 평소 100ms 간격으로 완화)
+                if (!APP.isHost || APP.activeGame !== 'claw' || STATE.phase === 'CHUTE_ROLL' || STATE.phase === 'REVEALING') return;
+                const now = performance.now(); if (now - this.lastFastSent < 100) return; this.lastFastSent = now;
                 Net.pub(this.topics(APP.channelKey).fast, {
                     x: Math.round(clawPos.x*100)/100, y: Math.round(clawPos.y*100)/100, z: Math.round(clawPos.z*100)/100,
                     vx: Math.round(clawVelX*10)/10, vz: Math.round(clawVelZ*10)/10,
@@ -2895,14 +2893,23 @@
                     });
                     return;
                 }
+                // ★ 1P도 스크린 랜덤 뽑기일 땐 2P와 완전히 동일한 초경량 패킷만 전송 (지연 0ms!)
+                if (APP.activeGame === 'claw') {
+                    Net.pub(this.topics(APP.channelKey).state, {
+                        activeGame: 'claw', phase: STATE.phase, playsLeft: STATE.playsLeft, remainingCapsules: STATE.remainingCapsules,
+                        turnTimeLeft: STATE.turnTimeLeft, airShakeUsed: STATE.airShakeUsed,
+                        player: STATE.currentPlayer, wonPrizeName: wonPrizeName || (STATE.lastPrize ? STATE.lastPrize.name : ''),
+                        wonPrizeObj: STATE.phase === 'REVEALING' ? STATE.lastPrize : null, revealCode: STATE.lastTicketCode || '',
+                        clawX: Math.round(clawPos.x*100)/100, clawY: Math.round(clawPos.y*100)/100, clawZ: Math.round(clawPos.z*100)/100
+                    });
+                    return;
+                }
                 Net.pub(this.topics(APP.channelKey).state, {
-                    activeGame: APP.activeGame, phase: STATE.phase, playsLeft: STATE.playsLeft, remainingCapsules: STATE.remainingCapsules, turnTimeLeft: STATE.turnTimeLeft, airShakeUsed: STATE.airShakeUsed,
-                    player: STATE.currentPlayer, wonPrizeName: wonPrizeName || (STATE.lastPrize ? STATE.lastPrize.name : ''),
-                    wonPrizeObj: STATE.phase === 'REVEALING' ? STATE.lastPrize : null, revealCode: STATE.lastTicketCode || '',
-                    clawX: Math.round(clawPos.x*100)/100, clawY: Math.round(clawPos.y*100)/100, clawZ: Math.round(clawPos.z*100)/100,
+                    activeGame: APP.activeGame, phase: STATE.phase, playsLeft: STATE.playsLeft, remainingCapsules: STATE.remainingCapsules,
+                    player: STATE.currentPlayer, wonPrizeName: wonPrizeName || '',
                     finalePrizeIdx: STATE.finalePrizeIdx, finaleSelectedNum: STATE.finaleSelectedNum, finaleTotal: STATE.finaleBoard.length,
                     finalePeelOpen: STATE.finalePeelOpen, finaleCurrentWinner: STATE.finaleCurrentWinner,
-                    finaleOpenedNums: APP.activeGame === 'kuji' ? STATE.finaleBoard.filter(b=>b.opened).map(b=>({num:b.num,name:b.name})) : null,
+                    finaleOpenedNums: STATE.finaleBoard.filter(b=>b.opened).map(b=>({num:b.num,name:b.name})),
                     finaleWinners: STATE.finaleWinners.slice(0,15)
                 });
             },
@@ -3132,9 +3139,11 @@
                 target.stock = Math.max(0, curStock - 1);
                 prize.stock = target.stock;
                 if (APP.selectedMode === 'event') {
+                    CONFIG.cfgVer = Date.now();
                     localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
-                    // ★ 다른 PC / 다른 브라우저 탭의 통합 관리자에도 차감된 재고를 실시간 동기화!
+                    // ★ 브로커의 Retained 설정과 모든 기기의 재고를 최신 차감 수량으로 즉시 덮어쓰기 (롤백 영구 차단!)
                     ServerSync.broadcastStockSync(APP.selectedServer, gameKey, target);
+                    ServerSync.pushLiveServerConfigs({}, true);
                 }
             }
         }
@@ -4552,8 +4561,12 @@
             },
 
             updateTimerUI() {
-                const v = document.getElementById('hud-timer-val-p2');
-                if (v) v.textContent = Math.max(0, this.state.turnTimeLeft).toFixed(1);
+                const p = document.getElementById('hud-timer-pill-p2'), v = document.getElementById('hud-timer-val-p2');
+                if (!p || !v) return;
+                v.textContent = Math.max(0, this.state.turnTimeLeft).toFixed(1);
+                p.className = (this.state.turnTimeLeft <= 5 && this.state.turnTimerActive)
+                    ? 'px-4 py-1 rounded-full bg-rose-600/95 border-2 border-yellow-300 text-white font-mono font-black text-base shadow-lg animate-pulse'
+                    : 'px-4 py-1 rounded-full bg-slate-950/85 border-2 border-rose-400 text-rose-300 font-mono font-black text-base shadow-lg';
             },
 
             updateHUD() {
@@ -4693,8 +4706,15 @@
                         this.state.slipTargetX = dropRightSide ? (BOX.chuteX + 1.7 + Math.random() * 0.5) : (BOX.chuteX + 0.4 + Math.random() * 1.25);
                         this.state.slipTargetZ = dropRightSide ? (BOX.chuteZ - 0.55 + Math.random() * 0.75) : (BOX.chuteZ - 1.7 - Math.random() * 0.4);
                     }
-                } else if (bestCap && bestOv > 0.12) {
-                    showToast(`[2P] 조준 빗나감! (겹침 ${Math.round(bestOv*100)}%)`, 'warn', 2);
+                } else {
+                    if (bestCap && bestOv > 0.12) showToast(`[2P] 조준 빗나감! (겹침 ${Math.round(bestOv*100)}%)`, 'warn', 2);
+                    for (const cap of this.capsules) {
+                        const dx = cap.body.position.x - hp.x, dz = cap.body.position.z - hp.z;
+                        if (Math.hypot(dx, dz) < 1.25 && Math.abs(cap.body.position.y - grabY) < 1.15) {
+                            cap.body.wakeUp?.();
+                            cap.body.applyImpulse(new CANNON.Vec3(dx*1.8, 0.7, dz*1.8), cap.body.position);
+                        }
+                    }
                 }
             },
 
