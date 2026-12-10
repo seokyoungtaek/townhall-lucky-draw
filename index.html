@@ -364,7 +364,7 @@
                     <div class="text-xs font-bold text-amber-300">STEP 1. 운영 모드 선택</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <button id="entry-mode-event" type="button" class="text-left p-3.5 rounded-2xl border-2 border-yellow-400 bg-yellow-400/15"><div class="font-black text-sm text-white">📺 행사 동기화 모드</div><p class="text-xs text-sky-100 mt-1">구글 시트 행운권 차감 · 스마트 대기열 · 서버 동기화</p></button>
-                        <button id="entry-mode-free" type="button" class="text-left p-3.5 rounded-2xl border-2 border-white/15 bg-white/5"><div class="font-black text-sm text-white">🎮 자율 모드 (개인/부스)</div><p class="text-xs text-slate-300 mt-1">기기별 독립 실행 · 사번 없이 자유 체험 · 설정 커스텀</p></button>
+                        <button id="entry-mode-free" type="button" class="text-left p-3.5 rounded-2xl border-2 border-white/15 bg-white/5"><div class="font-black text-sm text-white">🎮 자율 모드 (개인/부스)</div><p class="text-xs text-slate-300 mt-1">기기별 독립 실행 · 지꾸 아이디 없이 자유 체험 · 설정 커스텀</p></button>
                     </div>
                 </div>
 
@@ -738,7 +738,7 @@
                         <div class="p-3.5 bg-white rounded-2xl shadow-xl border-4 border-cyan-300">
                             <div id="dart-qr-M" class="w-[200px] h-[200px] flex items-center justify-center"></div>
                         </div>
-                        <div class="text-base font-black text-cyan-200">📱 남자용 QR 스캔 → 사번 입력 → 행운권 1장 차감!</div>
+                        <div class="text-base font-black text-cyan-200">📱 남자용 QR 스캔 → 지꾸 아이디 입력 → 행운권 1장 차감!</div>
                         <div class="text-xs text-slate-400">참가자가 차감을 완료하면 이 화면에 즉시 확인 알림이 표시됩니다.</div>
                     </div>
 
@@ -747,7 +747,7 @@
                         <div class="text-center space-y-1">
                             <span class="inline-block px-4 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow">✅ 행운권 1장 차감 완료!</span>
                             <div id="dart-name-M" class="title-font text-4xl text-white pt-2">홍길동님</div>
-                            <div id="dart-meta-M" class="text-sm font-bold text-cyan-200">인사팀 · 사번 E100768</div>
+                            <div id="dart-meta-M" class="text-sm font-bold text-cyan-200">인사팀 · 지꾸 아이디 E000768</div>
                         </div>
                         <div class="grid grid-cols-2 gap-3 text-center">
                             <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
@@ -783,7 +783,7 @@
                         <div class="p-3.5 bg-white rounded-2xl shadow-xl border-4 border-rose-300">
                             <div id="dart-qr-F" class="w-[200px] h-[200px] flex items-center justify-center"></div>
                         </div>
-                        <div class="text-base font-black text-rose-200">📱 여자용 QR 스캔 → 사번 입력 → 행운권 1장 차감!</div>
+                        <div class="text-base font-black text-rose-200">📱 여자용 QR 스캔 → 지꾸 아이디 입력 → 행운권 1장 차감!</div>
                         <div class="text-xs text-slate-400">참가자가 차감을 완료하면 이 화면에 즉시 확인 알림이 표시됩니다.</div>
                     </div>
 
@@ -792,7 +792,7 @@
                         <div class="text-center space-y-1">
                             <span class="inline-block px-4 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow">✅ 행운권 1장 차감 완료!</span>
                             <div id="dart-name-F" class="title-font text-4xl text-white pt-2">이서연님</div>
-                            <div id="dart-meta-F" class="text-sm font-bold text-rose-200">프로덕트팀 · 사번 2024002</div>
+                            <div id="dart-meta-F" class="text-sm font-bold text-rose-200">프로덕트팀 · 지꾸 아이디 2024002</div>
                         </div>
                         <div class="grid grid-cols-2 gap-3 text-center">
                             <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
@@ -1037,8 +1037,8 @@
                         <div class="flex flex-col sm:flex-row gap-2"><input id="admin-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-0 px-3 py-2 rounded-xl border text-xs font-mono"><button id="btn-save-gas-url" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black shrink-0">URL 저장 & 동기화</button></div>
                     </section>
                     <section class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-sm text-slate-800">👥 임직원 행운권 현황 (<span id="emp-total-count">0</span>명)</h3><div class="flex items-center gap-2"><input id="emp-search-input" type="text" placeholder="사번/이름/부서 검색" class="px-3 py-1.5 rounded-xl border text-xs font-bold w-40"><button id="btn-refresh-employees" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-black">🔄 새로고침</button></div></div>
-                        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-72 overflow-y-auto custom-scroll"><table class="w-full text-xs text-left"><thead class="bg-slate-100 text-slate-600 font-black sticky top-0"><tr><th class="px-3 py-2">사번</th><th class="px-3 py-2">이름</th><th class="px-3 py-2">부서</th><th class="px-3 py-2 text-center">행운권(D)</th><th class="px-3 py-2 text-center">사용(E)</th><th class="px-3 py-2 text-right">조정</th></tr></thead><tbody id="admin-employee-tbody" class="divide-y divide-slate-100 bg-white"></tbody></table></div>
+                        <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-sm text-slate-800">👥 임직원 행운권 현황 (<span id="emp-total-count">0</span>명)</h3><div class="flex items-center gap-2"><input id="emp-search-input" type="text" placeholder="지꾸 아이디/이름/부서 검색" class="px-3 py-1.5 rounded-xl border text-xs font-bold w-44"><button id="btn-refresh-employees" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-black">🔄 새로고침</button></div></div>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-72 overflow-y-auto custom-scroll"><table class="w-full text-xs text-left"><thead class="bg-slate-100 text-slate-600 font-black sticky top-0"><tr><th class="px-3 py-2">지꾸 아이디</th><th class="px-3 py-2">이름</th><th class="px-3 py-2">부서</th><th class="px-3 py-2 text-center">행운권(D)</th><th class="px-3 py-2 text-center">사용(E)</th><th class="px-3 py-2 text-right">조정</th></tr></thead><tbody id="admin-employee-tbody" class="divide-y divide-slate-100 bg-white"></tbody></table></div>
                     </section>
                 </div>
 
@@ -1131,43 +1131,7 @@
                 </div>
                 <div class="text-center"><div id="mc-event-title" class="title-font text-xl text-yellow-300 leading-snug">2026 CJ메조미디어 럭키드로우</div></div>
 
-                <!-- 현재 플레이 중 안내 배너 (대기열 사전 접수 모드일 때 표시) -->
-                <div id="mc-queue-mode-banner" class="hidden bg-amber-500/20 border border-amber-300/60 rounded-2xl p-3 text-center space-y-0.5">
-                    <div class="text-xs font-black text-amber-300">⏳ 현재 앞사람이 플레이 중입니다!</div>
-                    <div class="text-[11px] text-amber-100">지금 미리 사번을 인증해 두면 <b>내 차례에 딜레이 없이 즉시 시작</b>됩니다!</div>
-                </div>
-
-                <!-- ① 행사 동기화 모드용: 사번 조회 & 대기열 등록/즉시 시작 -->
-                <div id="mc-event-auth-box" class="space-y-3.5">
-                    <p class="text-xs text-sky-200 text-center font-bold">사번을 입력해 보유 행운권을 확인하세요 (영문 자동 대문자)</p>
-                    <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 w-full">
-                        <input id="jp-emp-id" type="text" autocapitalize="characters" style="text-transform:uppercase" placeholder="사번 입력 (예: 2024001)" class="min-w-0 w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border-2 border-white/25 text-white font-black text-sm focus:outline-none focus:border-cyan-400">
-                        <button id="btn-jp-lookup" type="button" class="shrink-0 whitespace-nowrap px-4 py-3 rounded-xl bg-cyan-500 text-slate-950 font-black text-sm">조회</button>
-                    </div>
-                    <div id="jp-emp-info" class="hidden bg-slate-950/75 border border-sky-400/40 rounded-2xl p-4 space-y-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="min-w-0"><div id="jp-emp-name" class="font-black text-lg text-white truncate">홍길동</div><div id="jp-emp-dept" class="text-xs text-slate-300 truncate">기획팀</div></div>
-                            <div class="text-right shrink-0">
-                                <div class="flex items-center justify-end gap-1"><span class="text-[10px] text-sky-300 font-bold">보유 행운권</span><button id="btn-jp-refresh-tickets" type="button" class="text-[10px] text-amber-300 underline">🔄</button></div>
-                                <div class="text-2xl font-black text-yellow-300"><span id="jp-emp-tickets">0</span>장</div>
-                            </div>
-                        </div>
-                        <div class="bg-white/5 rounded-xl p-3 text-center">
-                            <div class="text-[11px] text-slate-300 font-bold mb-2">플레이 횟수 선택 (최대 5회 · 시작 시 차감)</div>
-                            <div class="flex items-center justify-center gap-4">
-                                <button id="btn-jp-minus" type="button" class="w-11 h-11 rounded-full bg-white/15 font-black text-xl">−</button>
-                                <div class="text-3xl font-black text-white w-20"><span id="jp-play-count">1</span>회</div>
-                                <button id="btn-jp-plus" type="button" class="w-11 h-11 rounded-full bg-white/15 font-black text-xl">+</button>
-                            </div>
-                        </div>
-                        <button id="btn-jp-start" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 text-white font-black text-base shadow-lg">행운권 차감 & 스위치 패드 시작! 🎮</button>
-                    </div>
-                    <div id="jp-auth-msg" class="text-xs font-bold text-center text-amber-300 min-h-[16px]"></div>
-                </div>
-
-                <!-- ② 자율 모드 전용: 사번 없이 [1회 / 3회 / 5회] 선택 후 즉시 시작 또는 대기열 등록 -->
-                <div id="mc-free-start-box" class="hidden space-y-4">
-                    <p class="text-xs text-emerald-200 text-center font-bold">🎮 자율 모드 · 사번 없이 플레이 횟수를 선택하세요!</p>
+                                    <p class="text-xs text-emerald-200 text-center font-bold">🎮 자율 모드 · 지꾸 아이디 없이 플레이 횟수를 선택하세요!</p>
                     <div class="grid grid-cols-3 gap-2.5">
                         <button data-free-plays="1" type="button" class="py-4 rounded-2xl border-2 border-white/25 bg-slate-900/70 font-black text-xl text-white transition">1회</button>
                         <button data-free-plays="3" type="button" class="py-4 rounded-2xl border-2 border-emerald-400 bg-emerald-500/30 font-black text-xl text-yellow-300 shadow-lg transition">3회</button>
@@ -1193,7 +1157,7 @@
                     <div class="text-[11px] text-sky-200 font-bold">현재 내 순서</div>
                     <div id="mc-q-pos-wrap" class="title-font text-4xl sm:text-5xl text-yellow-300 my-0.5 drop-shadow"><span id="mc-q-pos">바로 시작!</span></div>
                     <div id="mc-q-player-summary" class="text-base font-black text-white mt-1">서경택님 (인사팀)</div>
-                    <div id="mc-q-empid" class="text-[11px] font-bold text-slate-300">사번 E100767</div>
+                    <div id="mc-q-empid" class="text-[11px] font-bold text-slate-300">지꾸 아이디 E100767</div>
                 </div>
 
                 <!-- 시간대 / 사용 예정 / 차감 후 예상 잔여 행운권 -->
@@ -1304,10 +1268,10 @@
                 </div>
                 <div class="text-center">
                     <h2 class="title-font text-2xl text-white">🎯 다트 챌린지 참여</h2>
-                    <p class="text-xs text-sky-200 mt-1">사번 조회 후 행운권 1장을 차감해 참여하세요</p>
+                    <p class="text-xs text-sky-200 mt-1">지꾸 아이디 조회 후 행운권 1장을 차감해 참여하세요</p>
                 </div>
                 <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 w-full">
-                    <input id="mc-dart-emp-id" type="text" autocapitalize="characters" style="text-transform:uppercase" placeholder="사번 입력 (예: E100767)" class="min-w-0 w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border-2 border-white/25 text-white font-black text-sm focus:outline-none focus:border-cyan-400">
+                    <input id="mc-dart-emp-id" type="text" autocapitalize="characters" style="text-transform:uppercase" placeholder="지꾸 아이디 입력 (예: E000767)" class="min-w-0 w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border-2 border-white/25 text-white font-black text-sm focus:outline-none focus:border-cyan-400">
                     <button id="btn-mc-dart-lookup" type="button" class="shrink-0 whitespace-nowrap px-4 py-3 rounded-xl bg-cyan-500 text-slate-950 font-black text-sm">조회</button>
                 </div>
                 <div id="mc-dart-emp-info" class="hidden bg-slate-950/80 border border-white/20 rounded-2xl p-4 space-y-3.5">
@@ -1519,7 +1483,7 @@
             phase: 'IDLE', phaseTimer: 0, turnTimeLeft: 30.0, turnTimerActive: false,
             airShakeUsed: false, bedWaveTimer: 0, airParticlesActive: false,
             introClawActive: false, waitingCapsulesSettle: false, introSettleElapsed: 0,
-            moveX: 0, moveZ: 0,
+            moveX: 0, moveZ: 0, smoothMoveX: 0, smoothMoveZ: 0, lastRemoteMoveAt: 0,
             gaugePos: 50, gaugeDir: 1, gaugeBonus: 0,
             grabbedCapsule: null, grabbedIsSpecial: false, willSlip: false, slipY: 0, slipTriggered: false,
             slipTargetX: -1.3, slipTargetZ: 1.1,
@@ -1595,10 +1559,10 @@
             },
             async verifyEmployee(empId) {
                 const id = String(empId || '').trim().toUpperCase();
-                if (!id) return { ok: false, error: '사번을 입력해주세요.' };
+                if (!id) return { ok: false, error: '지꾸 아이디를 입력해주세요.' };
                 if (!this.isLive()) {
                     const f = this.employees.find(e => String(e.empId).trim().toUpperCase() === id);
-                    return f ? { ok: true, employee: { ...f } } : { ok: false, error: '등록되지 않은 사번입니다.' };
+                    return f ? { ok: true, employee: { ...f } } : { ok: false, error: '등록되지 않은 지꾸 아이디입니다.' };
                 }
                 // 1차: verifyEmployee 직접 조회
                 const res = await fetch(`${this.gasUrl}?action=verifyEmployee&empId=${encodeURIComponent(id)}&_nc=${Date.now()}`, { method: 'GET', redirect: 'follow' });
@@ -1609,13 +1573,13 @@
                 const list = await this.listEmployees();
                 const found = list.find(e => String(e.empId).trim().toUpperCase() === id);
                 if (found) return { ok: true, employee: { ...found } };
-                return { ok: false, error: data?.error || '등록되지 않은 사번입니다.' };
+                return { ok: false, error: data?.error || '등록되지 않은 지꾸 아이디입니다.' };
             },
             async deductTickets(empId, count) {
                 const id = String(empId || '').trim().toUpperCase(), qty = Math.max(1, Number(count) || 1);
                 if (!this.isLive()) {
                     const f = this.employees.find(e => String(e.empId).trim().toUpperCase() === id);
-                    if (!f) return { ok: false, error: '사번을 찾을 수 없습니다.' };
+                    if (!f) return { ok: false, error: '지꾸 아이디를 찾을 수 없습니다.' };
                     if (f.tickets < qty) return { ok: false, error: `보유 행운권(${f.tickets}장)이 부족합니다.` };
                     f.tickets -= qty; f.used = (f.used || 0) + qty; return { ok: true, employee: { ...f } };
                 }
@@ -1757,7 +1721,7 @@
                 const estRemain = isFree ? '-' : `${Math.max(0, curTickets - playCnt)}장`;
 
                 document.getElementById('mc-q-player-summary').textContent = isFree ? '🎮 자율 체험 참가자' : `${empObj.name}님 (${empObj.dept})`;
-                document.getElementById('mc-q-empid').textContent = isFree ? '자율 모드' : `사번 ${empObj.empId}`;
+                document.getElementById('mc-q-empid').textContent = isFree ? '자율 모드' : `지꾸 아이디 ${empObj.empId}`;
                 document.getElementById('mc-q-use').textContent = `${playCnt}장 (${playCnt}회)`;
                 document.getElementById('mc-q-remain').textContent = estRemain;
                 document.getElementById('mc-q-err-msg').textContent = '';
@@ -1804,7 +1768,7 @@
                     const tCnt = Math.max(0, Number(foundEmp.tickets) || 0);
                     selectedPlays = tCnt > 0 ? Math.min(Math.max(1, selectedPlays), Math.min(5, tCnt)) : 0;
                     document.getElementById('jp-emp-name').textContent = foundEmp.name;
-                    document.getElementById('jp-emp-dept').textContent = `${foundEmp.dept} · 사번 ${foundEmp.empId}`;
+                    document.getElementById('jp-emp-dept').textContent = `${foundEmp.dept} · 지꾸 아이디 ${foundEmp.empId}`;
                     document.getElementById('jp-emp-tickets').textContent = tCnt;
                     document.getElementById('jp-play-count').textContent = selectedPlays;
                     document.getElementById('jp-emp-info').classList.remove('hidden');
@@ -1863,6 +1827,10 @@
                     clearTimeout(claimTimeout);
                     if (msg.cooldownBlocked) {
                         setStatus('🔒', '연속 참여 제한 안내', msg.reason || '다음 대기자 플레이 후 다시 참여해주세요.');
+                        return;
+                    }
+                    if (msg.precheckStartOk) {
+                        renderStaffConfirmScreen(foundEmp, selectedPlays, 0, true);
                         return;
                     }
                     if (msg.ok) {
@@ -2003,13 +1971,13 @@
             document.getElementById('btn-jp-minus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.max(1, selectedPlays - 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
             document.getElementById('btn-jp-plus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.min(5, foundEmp.tickets, selectedPlays + 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
 
-            // 1) 참가자: [다음] 클릭 -> 아직 차감하지 않고 [진행 요원 확인 / 대기열] 화면으로 이동!
+            // 1) 참가자: [다음] 클릭 -> 지꾸 아이디 쿨다운 체크 후 [진행 요원 확인 / 대기열] 화면으로 이동!
             document.getElementById('btn-jp-start').addEventListener('click', () => {
                 if (!foundEmp || selectedPlays < 1 || !connectedToHost) return;
                 if (isQueueMode) {
                     sendCmd('ENQUEUE_SESSION', { employee: foundEmp, playCount: selectedPlays });
                 } else {
-                    renderStaffConfirmScreen(foundEmp, selectedPlays, 0, true);
+                    sendCmd('PRECHECK_START', { employee: foundEmp, playCount: selectedPlays });
                 }
             });
 
@@ -2096,10 +2064,18 @@
                     const dist = Math.hypot(lx, ly);
                     if (dist > maxR) { lx = (lx / dist) * maxR; ly = (ly / dist) * maxR; }
                     jpKnob.style.transform = `translate(${lx}px, ${ly}px)`;
-                    curVx = Math.abs(lx) < 7 ? 0 : +(lx / maxR).toFixed(2);
-                    curVz = Math.abs(ly) < 7 ? 0 : +(ly / maxR).toFixed(2);
+
+                    // ★ 원형 방사형 데드존: X/Z축에 스냅되지 않고 360° 모든 각도로 부드럽게 이동!
+                    const deadR = 5;
+                    if (dist <= deadR) {
+                        curVx = 0; curVz = 0;
+                    } else {
+                        const norm = Math.min(1, (dist - deadR) / (maxR - deadR));
+                        curVx = +((lx / dist) * norm).toFixed(3);
+                        curVz = +((ly / dist) * norm).toFixed(3);
+                    }
                     const now = performance.now();
-                    if (force || now - lastSent > 40) { lastSent = now; sendCmd('MOVE_XY', { x: curVx, z: curVz }); }
+                    if (force || now - lastSent > 30) { lastSent = now; sendCmd('MOVE_XY', { x: curVx, z: curVz }); }
                 };
                 const resetStick = () => {
                     if (!dragging && curVx === 0 && curVz === 0) return;
@@ -2108,7 +2084,7 @@
                     jpKnob.classList.remove('active'); jpKnob.style.transform = 'translate(0px, 0px)';
                     sendCmd('MOVE_XY', { x: 0, z: 0 });
                     clearTimeout(stopConfirmTimer);
-                    stopConfirmTimer = setTimeout(() => { if (!dragging) sendCmd('MOVE_XY', { x: 0, z: 0 }); }, 80);
+                    stopConfirmTimer = setTimeout(() => { if (!dragging) sendCmd('MOVE_XY', { x: 0, z: 0 }); }, 65);
                 };
                 jpBase.addEventListener('pointerdown', e => {
                     e.preventDefault(); clearTimeout(stopConfirmTimer);
@@ -2116,7 +2092,8 @@
                     jpKnob.classList.add('active'); jpBase.setPointerCapture?.(e.pointerId);
                     navigator.vibrate?.(14); updateStick(e.clientX, e.clientY, true);
                     if (keepTimer) clearInterval(keepTimer);
-                    keepTimer = setInterval(() => { if (dragging) sendCmd('MOVE_XY', { x: curVx, z: curVz }); }, 110);
+                    // ★ 75ms마다 연속 유지 신호를 보내 손을 대고 있는 동안 절대 끊기지 않음!
+                    keepTimer = setInterval(() => { if (dragging) sendCmd('MOVE_XY', { x: curVx, z: curVz }); }, 75);
                 });
                 jpBase.addEventListener('pointermove', e => { if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return; e.preventDefault(); updateStick(e.clientX, e.clientY); });
                 jpBase.addEventListener('pointerup', resetStick);
@@ -2207,7 +2184,7 @@
                     foundEmp = res.employee;
                     const tCnt = Math.max(0, Number(foundEmp.tickets) || 0);
                     document.getElementById('mc-dart-emp-name').textContent = foundEmp.name;
-                    document.getElementById('mc-dart-emp-dept').textContent = `${foundEmp.dept} · 사번 ${foundEmp.empId}`;
+                    document.getElementById('mc-dart-emp-dept').textContent = `${foundEmp.dept} · 지꾸 아이디 ${foundEmp.empId}`;
                     document.getElementById('mc-dart-emp-tickets').textContent = tCnt;
                     document.getElementById('mc-dart-emp-info').classList.remove('hidden');
                     const useBtn = document.getElementById('btn-mc-dart-use');
@@ -3205,7 +3182,7 @@
 
         function triggerAirShake() {
             if (!APP.isHost || APP.activeGame !== 'claw' || STATE.phase !== 'IDLE') return;
-            if (STATE.playsLeft <= 0) { showToast('먼저 QR 사번 인증으로 플레이를 시작하세요! 📱', 'warn'); return; }
+            if (STATE.playsLeft <= 0) { showToast('먼저 QR 지꾸 아이디 인증으로 플레이를 시작하세요! 📱', 'warn'); return; }
             if (STATE.airShakeUsed) { showToast('💨 판 띄우기 찬스는 한 게임당 1회만 가능합니다!', 'warn'); return; }
             STATE.airShakeUsed = true; STATE.bedWaveTimer = 2.1; STATE.airParticlesActive = true; SoundFX.airShake();
             const shell = document.getElementById('kiosk-shell'); shell.classList.remove('shake-anim'); void shell.offsetWidth; shell.classList.add('shake-anim');
@@ -3998,7 +3975,7 @@
             }
             if (STATE.phase !== 'IDLE') return;
             if (STATE.waitingCapsulesSettle || STATE.introClawActive) { showToast('캡슐과 집게가 준비 중입니다. 잠시만 기다려주세요! ⏳', 'info'); return; }
-            if (STATE.playsLeft <= 0) { showToast('현장 QR 스캔 후 사번 인증을 진행해주세요! 📱', 'warn'); return; }
+            if (STATE.playsLeft <= 0) { showToast('현장 QR 스캔 후 지꾸 아이디 인증을 진행해주세요! 📱', 'warn'); return; }
             if (clawPos.x < BOX.chuteX + 1.35 && clawPos.z > BOX.chuteZ - 1.45) {
                 showToast('먼저 조이스틱으로 캡슐 쪽으로 이동해 주세요! 🕹️', 'warn'); return;
             }
@@ -4089,12 +4066,19 @@
                         activeMotion = true;
                     }
                 }
-                if (STATE.lastRemoteMoveAt && performance.now() - STATE.lastRemoteMoveAt > 280) { STATE.moveX = 0; STATE.moveZ = 0; STATE.lastRemoteMoveAt = 0; }
-                if (!STATE.waitingCapsulesSettle && !STATE.introClawActive && (STATE.moveX !== 0 || STATE.moveZ !== 0)) {
+                if (STATE.lastRemoteMoveAt && performance.now() - STATE.lastRemoteMoveAt > 650) { STATE.moveX = 0; STATE.moveZ = 0; STATE.lastRemoteMoveAt = 0; }
+                const hasStick1 = (STATE.moveX !== 0 || STATE.moveZ !== 0);
+                const sRate1 = 1 - Math.exp(-(hasStick1 ? 12 : 20) * dt);
+                STATE.smoothMoveX = (STATE.smoothMoveX || 0) + (STATE.moveX - (STATE.smoothMoveX || 0)) * sRate1;
+                STATE.smoothMoveZ = (STATE.smoothMoveZ || 0) + (STATE.moveZ - (STATE.smoothMoveZ || 0)) * sRate1;
+                if (!hasStick1 && Math.abs(STATE.smoothMoveX) < 0.01) STATE.smoothMoveX = 0;
+                if (!hasStick1 && Math.abs(STATE.smoothMoveZ) < 0.01) STATE.smoothMoveZ = 0;
+
+                if (!STATE.waitingCapsulesSettle && !STATE.introClawActive && (STATE.smoothMoveX !== 0 || STATE.smoothMoveZ !== 0)) {
                     const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4));
                     const spdZ = spdX * 0.86;
-                    const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, clawPos.x + STATE.moveX * spdX * dt));
-                    const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, clawPos.z + STATE.moveZ * spdZ * dt));
+                    const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, clawPos.x + STATE.smoothMoveX * spdX * dt));
+                    const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, clawPos.z + STATE.smoothMoveZ * spdZ * dt));
                     const isInChuteZone = (x, z) => (x < BOX.chuteX + 1.55 && z > BOX.chuteZ - 1.65);
                     const wasInChute = isInChuteZone(clawPos.x, clawPos.z);
                     if (!isInChuteZone(nx, nz)) {
@@ -4106,7 +4090,7 @@
                         if (!isInChuteZone(nx, clawPos.z)) clawPos.x = nx;
                         if (!isInChuteZone(clawPos.x, nz)) clawPos.z = nz;
                     }
-                    activeMotion = true; SoundFX.tick();
+                    activeMotion = true;
                 }
                 targetClawOpenAngle = 0.52;
             } else if (STATE.phase === 'POWER_GAUGE') {
@@ -4278,7 +4262,7 @@
                 playsLeft: 0, remainingCapsules: 220, currentPlayer: null, phase: 'IDLE', phaseTimer: 0,
                 turnTimeLeft: 30.0, turnTimerActive: false, airShakeUsed: false, bedWaveTimer: 0,
                 waitingCapsulesSettle: false, introSettleElapsed: 0, introClawActive: false,
-                moveX: 0, moveZ: 0, gaugePos: 50, gaugeDir: 1, gaugeBonus: 0,
+                moveX: 0, moveZ: 0, smoothMoveX: 0, smoothMoveZ: 0, lastRemoteMoveAt: 0, gaugePos: 50, gaugeDir: 1, gaugeBonus: 0,
                 grabbedCapsule: null, grabbedIsSpecial: false, willSlip: false, slipTriggered: false,
                 slipTargetX: -1.3, slipTargetZ: 1.1, chuteRollProgress: 0, lastPrize: null, lastTicketCode: ''
             },
@@ -4688,7 +4672,7 @@
                 }
                 if (this.state.phase !== 'IDLE') return;
                 if (this.state.waitingCapsulesSettle || this.state.introClawActive) { showToast('2P 캡슐 준비 중입니다! ⏳', 'info', 2); return; }
-                if (this.state.playsLeft <= 0) { showToast('2P QR 스캔 후 사번 인증을 진행해주세요! 📱', 'warn', 2); return; }
+                if (this.state.playsLeft <= 0) { showToast('2P QR 스캔 후 지꾸 아이디 인증을 진행해주세요! 📱', 'warn', 2); return; }
                 if (this.clawPos.x < BOX.chuteX + 1.35 && this.clawPos.z > BOX.chuteZ - 1.45) {
                     showToast('먼저 스틱으로 캡슐 쪽으로 이동해 주세요! 🕹️', 'warn', 2); return;
                 }
@@ -4875,11 +4859,18 @@
                             if (d <= step) { this.clawPos.x = BOX.chuteX; this.clawPos.y = BOX.clawTopY; this.clawPos.z = BOX.chuteZ; this.state.introClawActive = false; }
                             else { this.clawPos.x += (dx/d)*step; this.clawPos.y += (dy/d)*step; this.clawPos.z += (dz/d)*step; }
                         }
-                        if (this.state.lastRemoteMoveAt && performance.now() - this.state.lastRemoteMoveAt > 280) { this.state.moveX = 0; this.state.moveZ = 0; this.state.lastRemoteMoveAt = 0; }
-                        if (!this.state.waitingCapsulesSettle && !this.state.introClawActive && (this.state.moveX !== 0 || this.state.moveZ !== 0)) {
+                        if (this.state.lastRemoteMoveAt && performance.now() - this.state.lastRemoteMoveAt > 650) { this.state.moveX = 0; this.state.moveZ = 0; this.state.lastRemoteMoveAt = 0; }
+                        const hasStick2 = (this.state.moveX !== 0 || this.state.moveZ !== 0);
+                        const sRate2 = 1 - Math.exp(-(hasStick2 ? 12 : 20) * dt);
+                        this.state.smoothMoveX = (this.state.smoothMoveX || 0) + (this.state.moveX - (this.state.smoothMoveX || 0)) * sRate2;
+                        this.state.smoothMoveZ = (this.state.smoothMoveZ || 0) + (this.state.moveZ - (this.state.smoothMoveZ || 0)) * sRate2;
+                        if (!hasStick2 && Math.abs(this.state.smoothMoveX) < 0.01) this.state.smoothMoveX = 0;
+                        if (!hasStick2 && Math.abs(this.state.smoothMoveZ) < 0.01) this.state.smoothMoveZ = 0;
+
+                        if (!this.state.waitingCapsulesSettle && !this.state.introClawActive && (this.state.smoothMoveX !== 0 || this.state.smoothMoveZ !== 0)) {
                             const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4)), spdZ = spdX * 0.86;
-                            const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, this.clawPos.x + this.state.moveX * spdX * dt));
-                            const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, this.clawPos.z + this.state.moveZ * spdZ * dt));
+                            const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, this.clawPos.x + this.state.smoothMoveX * spdX * dt));
+                            const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, this.clawPos.z + this.state.smoothMoveZ * spdZ * dt));
                             const isInChuteZone = (x, z) => (x < BOX.chuteX + 1.55 && z > BOX.chuteZ - 1.65);
                             const wasInChute = isInChuteZone(this.clawPos.x, this.clawPos.z);
                             if (!isInChuteZone(nx, nz)) {
@@ -5127,7 +5118,7 @@
             document.getElementById('finale-peel-prize-banner').textContent = `${w.prizeEmoji||'🎁'} ${w.prizeName}`;
             document.getElementById('finale-slot-number').textContent = `#${String(w.num).padStart(3,'0')}`;
             document.getElementById('finale-winner-name').textContent = `${w.name}님 (${w.dept})`;
-            document.getElementById('finale-winner-meta').textContent = `사번 ${w.empId} · 쿠지 #${String(w.num).padStart(3,'0')}`;
+            document.getElementById('finale-winner-meta').textContent = `지꾸 아이디 ${w.empId} · 쿠지 #${String(w.num).padStart(3,'0')}`;
             document.getElementById('finale-winner-prize').textContent = `${w.prizeEmoji||'🎁'} ${w.tier||''} ${w.prizeName}`;
             const pImg = document.getElementById('finale-winner-prize-img'), src = resolveImgSrc(w.prizeImage);
             if (src) { pImg.src = src; pImg.classList.remove('hidden'); pImg.onerror = () => pImg.classList.add('hidden'); } else pImg.classList.add('hidden');
@@ -5664,7 +5655,7 @@
                 document.getElementById(`dart-active-${z}`).classList.toggle('hidden', !p);
                 if (!p) return;
                 document.getElementById(`dart-name-${z}`).textContent = `${p.employee.name}님`;
-                document.getElementById(`dart-meta-${z}`).textContent = `${p.employee.dept} · 사번 ${p.employee.empId}`;
+                document.getElementById(`dart-meta-${z}`).textContent = `${p.employee.dept} · 지꾸 아이디 ${p.employee.empId}`;
                 document.getElementById(`dart-time-${z}`).textContent = p.usedAt;
                 document.getElementById(`dart-remain-${z}`).textContent = `${p.employee.tickets}장`;
             },
@@ -5815,8 +5806,9 @@
                     const dist = Math.hypot(dx, dy);
                     if (dist > maxR) { dx = (dx/dist)*maxR; dy = (dy/dist)*maxR; }
                     kKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-                    const vx = Math.abs(dx) < 6 ? 0 : +(dx/maxR).toFixed(2);
-                    const vz = Math.abs(dy) < 6 ? 0 : +(dy/maxR).toFixed(2);
+                    const deadR1 = 5;
+                    const vx = dist <= deadR1 ? 0 : +((dx / dist) * Math.min(1, (dist - deadR1) / (maxR - deadR1))).toFixed(3);
+                    const vz = dist <= deadR1 ? 0 : +((dy / dist) * Math.min(1, (dist - deadR1) / (maxR - deadR1))).toFixed(3);
                     if (APP.activeGame === 'claw') {
                         handleMoveInput(vx, vz);
                     } else if (performance.now() - lastStepAt > 220 && (Math.abs(vx) > 0.45 || Math.abs(vz) > 0.45)) {
@@ -5845,7 +5837,10 @@
                     const dist = Math.hypot(dx, dy);
                     if (dist > maxR) { dx = (dx/dist)*maxR; dy = (dy/dist)*maxR; }
                     kKnob2.style.transform = `translate(${dx}px, ${dy}px)`;
-                    DualSlot2P.handleMove(Math.abs(dx) < 6 ? 0 : +(dx/maxR).toFixed(2), Math.abs(dy) < 6 ? 0 : +(dy/maxR).toFixed(2));
+                    const deadR2 = 5;
+                    const vx2 = dist <= deadR2 ? 0 : +((dx / dist) * Math.min(1, (dist - deadR2) / (maxR - deadR2))).toFixed(3);
+                    const vz2 = dist <= deadR2 ? 0 : +((dy / dist) * Math.min(1, (dist - deadR2) / (maxR - deadR2))).toFixed(3);
+                    DualSlot2P.handleMove(vx2, vz2);
                 };
                 const resetKStick2 = () => {
                     if (!kDrag2) return;
