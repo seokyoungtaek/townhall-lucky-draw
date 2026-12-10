@@ -1661,7 +1661,7 @@
                 return await this.parseJsonSafe(res);
             },
             async logResult(player, prize, ticketCode, gameLabel, slot = 1) {
-                if (!this.isLive()) return;
+                if (!this.isLive() || !prize) return;
                 const srvTag = getCurrentServerLabel(slot);
                 try {
                     await fetch(this.gasUrl, {
