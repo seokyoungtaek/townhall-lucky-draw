@@ -198,19 +198,19 @@
         }
         @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .celebration-card {
-            position: relative; z-index: 10; width: min(90%, 480px); border-radius: 34px; padding: 6px;
+            position: relative; z-index: 10; width: min(92%, 520px); border-radius: 34px; padding: 6px;
             background: linear-gradient(135deg, #fde047 0%, #fb7185 50%, #38bdf8 100%);
             box-shadow: 0 30px 70px rgba(0,0,0,0.65), 0 0 60px rgba(251,191,36,0.32);
             animation: jellyBounce 0.65s cubic-bezier(0.34,1.56,0.64,1) forwards;
         }
         .celebration-inner {
-            border-radius: 29px; padding: 26px 24px 24px; text-align: center;
+            border-radius: 29px; padding: 20px 22px 20px; text-align: center;
             background: radial-gradient(circle at 50% 25%, #ffffff 0%, #fff8fb 62%, #f1f5f9 100%);
             color: #0f172a;
         }
-        /* 테두리·박스 없는 순수 대형 경품 쇼케이스 */
+        /* ★ 초대형 경품 쇼케이스 (테두리 없음) */
         .prize-showcase-ring {
-            position: relative; width: 240px; height: 240px; margin: 6px auto 10px;
+            position: relative; width: min(86%, 320px); height: 290px; margin: 10px auto 10px;
             background: transparent; border: none; box-shadow: none;
             display: flex; align-items: center; justify-content: center; overflow: visible;
         }
@@ -1225,10 +1225,11 @@
                                     <button id="btn-jp-end-session" type="button" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-black text-slate-300">종료</button>
                                 </div>
                             </div>
-                            <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-1">
-                                <div id="jp-monitor-badge" class="px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[11px] font-black mb-1.5">LIVE SYNC</div>
-                                <div id="joypad-feedback-title" class="title-font text-2xl text-white leading-snug">360° 스틱으로 조준!</div>
-                                <div id="joypad-feedback-sub" class="text-xs text-slate-300 mt-1 leading-relaxed">오른쪽 조이콘 초록 버튼으로 뽑기!</div>
+                            <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-1 min-h-0">
+                                <div id="jp-monitor-badge" class="px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[11px] font-black mb-1">LIVE SYNC</div>
+                                <img id="jp-win-prize-img" class="hidden max-h-[86px] max-w-[140px] object-contain my-1 drop-shadow-[0_6px_14px_rgba(0,0,0,0.6)]" alt="">
+                                <div id="joypad-feedback-title" class="title-font text-xl sm:text-2xl text-white leading-snug">360° 스틱으로 조준!</div>
+                                <div id="joypad-feedback-sub" class="text-[11px] text-slate-300 mt-0.5 leading-snug">오른쪽 조이콘 초록 버튼으로 뽑기!</div>
                                 <button id="btn-jp-air-shake" type="button" class="mt-2.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-slate-950 font-black text-xs shadow-lg border border-yellow-200">
                                     💨 판 띄우기 (1회 찬스)
                                 </button>
@@ -1682,7 +1683,7 @@
 
             let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, currentHostGame = 'claw', hostPlayMode = 'event';
             let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '1', kujiMaxNum = 700, kujiPeelOpen = false;
-            let hbTimer = null, claimTimeout = null;
+            let hbTimer = null, claimTimeout = null, lastWinVibeCode = '';
 
             const showView = (id) => {
                 ['mc-status-view','mc-auth-view','mc-queue-view','mc-joypad-view','mc-kuji-view','mc-done-view'].forEach(v => document.getElementById(v)?.classList.toggle('hidden', v !== id));
@@ -1918,9 +1919,33 @@
                     showView('mc-done-view');
                     return;
                 }
+                const winImgEl = document.getElementById('jp-win-prize-img');
                 if (st.phase === 'REVEALING') {
-                    oled.classList.add('win-glow'); badge.textContent = '🎉 당첨 축하합니다!'; title.textContent = st.wonPrizeName || '상품 당첨!'; sub.textContent = '오른쪽 [확인] 버튼을 눌러 계속하세요'; gLabel.textContent = '확인'; gSub.textContent = 'NEXT'; return;
+                    const pObj = st.wonPrizeObj || {};
+                    const code = st.revealCode || st.wonPrizeName || 'WIN';
+                    // ★ PC 당첨 화면과 동시에 팡파레 축하 진동 울림 (중복 방지)!
+                    if (lastWinVibeCode !== code) {
+                        lastWinVibeCode = code;
+                        navigator.vibrate?.([80, 45, 80, 45, 220]);
+                    }
+                    const imgSrc = resolveImgSrc(pObj.image || '');
+                    if (winImgEl) {
+                        if (imgSrc) {
+                            winImgEl.src = imgSrc;
+                            winImgEl.classList.remove('hidden');
+                            winImgEl.onerror = () => winImgEl.classList.add('hidden');
+                        } else {
+                            winImgEl.classList.add('hidden');
+                        }
+                    }
+                    oled.classList.add('win-glow');
+                    badge.textContent = `✨ ${pObj.tier || '경품'} 당첨 축하합니다! ✨`;
+                    title.textContent = st.wonPrizeName || pObj.name || '상품 당첨!';
+                    sub.textContent = '오른쪽 [확인] 버튼을 눌러 계속하세요';
+                    gLabel.textContent = '확인'; gSub.textContent = 'NEXT';
+                    return;
                 }
+                if (winImgEl) winImgEl.classList.add('hidden');
                 if (st.activeGame === 'claw') {
                     if (st.phase === 'POWER_GAUGE') { badge.textContent = '⚡ 확률 UP 타이밍!'; title.textContent = '지금!! 중앙에 맞춰 스탑!'; sub.textContent = '확률 최대 +25% UP!!'; gLabel.textContent = '스탑!!'; gSub.textContent = 'STOP'; grabBtn.classList.add('stop-urgent'); }
                     else if (st.phase === 'IDLE') { badge.textContent = `🕹️ 스크린 랜덤 뽑기 · ⏱️${Math.ceil(st.turnTimeLeft??30)}초`; title.textContent = '360° 스틱으로 조준!'; sub.textContent = '오른쪽 초록 버튼으로 캡슐을 뽑으세요!'; gLabel.textContent = '뽑기!'; gSub.textContent = 'GRAB'; }
@@ -2951,7 +2976,12 @@
 
             STATE.currentPlayer = null; APP.activeClient = null; APP.activeClientP2 = null;
             APP.queueP1 = []; APP.queueP2 = [];
+            STATE.phase = 'IDLE'; STATE.chuteRollProgress = 0; STATE.grabbedCapsule = null;
             STATE.moveX = 0; STATE.moveZ = 0;
+            ['chute-cam-banner','chute-cam-banner-p2','power-gauge-overlay','power-gauge-overlay-p2'].forEach(id => {
+                const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+            });
+            ['chute-flash','chute-flash-p2'].forEach(id => { const el = document.getElementById(id); if (el) el.style.opacity = '0'; });
 
             if (APP.selectedMode === 'event') {
                 APP.channelKey = `event_${APP.selectedServer}_${APP.activeGame}`;
@@ -3709,6 +3739,10 @@
             STATE.airParticlesActive = false;
             clawPos.x = 0.6; clawPos.y = BOX.height + 0.9; clawPos.z = 0.0;
             clawPrevX = clawPos.x; clawPrevZ = clawPos.z;
+            STATE.phase = 'IDLE';
+            STATE.chuteRollProgress = 0;
+            document.getElementById('chute-cam-banner')?.classList.add('hidden');
+            const fl1 = document.getElementById('chute-flash'); if (fl1) fl1.style.opacity = '0';
             STATE.waitingCapsulesSettle = true;
             STATE.introSettleElapsed = 0;
             STATE.introClawActive = true;
@@ -5011,25 +5045,26 @@
                 DualSlot2P.state.lastPrize = prize;
                 DualSlot2P.state.lastTicketCode = code;
                 DualSlot2P.state.phase = 'REVEALING';
-                SheetAPI.logResult(DualSlot2P.state.currentPlayer, prize, code, gameLabel, 2);
-                showPrizeOverlayVisual(prize, code, true, 2);
+                // PC 팝업과 완전히 동일한 타이밍에 조이패드로 초경량 즉시 전송!
                 ServerSync.broadcastState(2, prize.name);
+                showPrizeOverlayVisual(prize, code, true, 2);
+                SheetAPI.logResult(DualSlot2P.state.currentPlayer, prize, code, gameLabel, 2);
                 return;
             }
             STATE.lastPrize = prize; STATE.lastTicketCode = code; STATE.phase = 'REVEALING';
-            SheetAPI.logResult(STATE.currentPlayer, prize, code, gameLabel, 1);
-            showPrizeOverlayVisual(prize, code, true, 1);
+            // PC 팝업과 완전히 동일한 타이밍에 조이패드로 초경량 즉시 전송!
             ServerSync.broadcastState(1, prize.name);
+            showPrizeOverlayVisual(prize, code, true, 1);
+            SheetAPI.logResult(STATE.currentPlayer, prize, code, gameLabel, 1);
         }
         function showPrizeOverlayVisual(prize, ticketCode, playConfetti = true, slot = 1) {
             const sfx = slot === 2 ? '-p2' : '';
-            const curP = slot === 2 ? DualSlot2P.state.currentPlayer : STATE.currentPlayer;
             document.getElementById(`reveal-tier-badge${sfx}`).textContent = `${prize.tier || 'LUCKY'} 당첨!`;
             document.getElementById(`reveal-prize-name${sfx}`).textContent = prize.name;
             document.getElementById(`reveal-prize-desc${sfx}`).textContent = prize.desc || '당첨을 진심으로 축하드립니다!';
+            // ★ 화면에 참가자 이름과 팀명은 표시하지 않음!
             const wEl = document.getElementById(`reveal-winner-info${sfx}`);
-            if (curP) { wEl.textContent = `🎉 ${curP.name}님 (${curP.dept})`; wEl.classList.remove('hidden'); }
-            else wEl.classList.add('hidden');
+            if (wEl) wEl.classList.add('hidden');
 
             const imgEl = document.getElementById(`reveal-prize-img${sfx}`), emEl = document.getElementById(`reveal-prize-emoji${sfx}`), src = resolveImgSrc(prize.image);
             if (src) {
