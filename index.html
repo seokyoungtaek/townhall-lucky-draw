@@ -218,55 +218,66 @@
     <div id="hero-bg" class="hero-bg" aria-hidden="true"></div>
     <canvas id="lobby-3d-canvas"></canvas>
 
-    <!-- VIEW 1: EDITORIAL 3D HERO LOBBY -->
+    <!-- VIEW 1: CLEAN CENTERED EDITORIAL LOBBY (로고 + 타이틀 + 3개 게임 메뉴) -->
     <div id="lobby-screen" class="lobby-screen custom-scroll">
-        <div class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div class="lg:col-span-5 flex flex-col items-center lg:items-start">
-                <div class="flex items-center gap-4 mb-6">
+        <div class="w-full max-w-4xl mx-auto flex flex-col items-center text-center space-y-8 py-4">
+            <!-- 상단 브랜드 로고 바 & 통합 관리자 버튼 -->
+            <div class="w-full flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
                     <img id="lobby-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" class="h-8 sm:h-9 object-contain" onerror="this.style.display='none';document.getElementById('lobby-logo-cj-fb').classList.remove('hidden');">
                     <span id="lobby-logo-cj-fb" class="hidden brand-en font-black text-lg tracking-widest text-white">CJ MEZZOMEDIA</span>
                     <span class="text-white/30 text-lg font-light">×</span>
                     <img id="lobby-logo-dxe" src="./logo_dxe.png" alt="DXE" class="h-8 sm:h-9 object-contain" onerror="this.style.display='none';document.getElementById('lobby-logo-dxe-fb').classList.remove('hidden');">
                     <span id="lobby-logo-dxe-fb" class="hidden brand-en font-black text-lg tracking-widest text-cyan-300">DXE</span>
                 </div>
-                <div id="lobby-floating-prizes" class="relative w-full max-w-[480px] h-[300px] sm:h-[370px]"></div>
-                <div class="mt-4 flex items-center gap-3 text-xs font-semibold text-slate-300/90">
-                    <span id="lobby-mqtt-badge" class="text-amber-300">● 실시간 서버 연결 중...</span><span class="opacity-30">•</span><span>Google Sheets 행운권 & 스마트 대기열 연동</span>
-                </div>
+                <button id="btn-lobby-admin" type="button" class="shrink-0 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-amber-200 font-bold text-xs sm:text-sm">⚙️ 통합 관리자</button>
             </div>
 
-            <div class="lg:col-span-7 space-y-7">
-                <div class="flex items-start justify-between gap-4">
-                    <div class="space-y-3">
-                        <div class="brand-en text-xs sm:text-sm font-bold tracking-[0.28em] text-cyan-300 uppercase">2026 YEAR-END TOWN HALL EVENT</div>
-                        <h1 id="lobby-event-title" class="title-font text-4xl sm:text-5xl xl:text-[56px] text-white leading-[1.18] tracking-tight">
-                            2026 CJ메조미디어<br>연말 타운홀 미팅 <span class="bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent">&lt;럭키드로우&gt;</span>
-                        </h1>
-                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">플레이할 게임을 선택하면 <span class="text-white font-bold">운영 모드</span>, <span class="text-white font-bold">1인용/2인용</span>, <span class="text-white font-bold">행사 서버(1~4서버)</span>를 선택해 바로 입장합니다.</p>
-                    </div>
-                    <button id="btn-lobby-admin" type="button" class="shrink-0 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-amber-200 font-bold text-xs sm:text-sm">⚙️ 통합 관리자</button>
-                </div>
+            <!-- 메인 타이틀 -->
+            <div class="space-y-3">
+                <div class="brand-en text-xs sm:text-sm font-bold tracking-[0.28em] text-cyan-300 uppercase">2026 YEAR-END TOWN HALL EVENT</div>
+                <h1 id="lobby-event-title" class="title-font text-4xl sm:text-5xl xl:text-[56px] text-white leading-[1.18] tracking-tight">
+                    2026 CJ메조미디어<br>연말 타운홀 미팅 <span class="bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent">&lt;럭키드로우&gt;</span>
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">진행할 이벤트 프로그램을 선택해 바로 입장하세요.</p>
+            </div>
 
-                <div class="space-y-4">
-                    <button data-select-game="claw" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5">
-                        <div class="flex items-center gap-5">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-blue-600/30 border border-cyan-300/40 flex items-center justify-center text-4xl shrink-0">🕹️</div>
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">스크린 랜덤 뽑기</span><span class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 text-xs font-bold">1인용 · 2인용 듀얼 · QR 스마트 대기열</span></div>
-                                <p class="text-sm text-slate-300 mt-1.5 leading-snug">360° 스틱 입체 조준과 QR 사전 대기열 접수로 딜레이 없이 즐기는 리얼 3D 랜덤 뽑기</p>
-                            </div>
-                        </div><span class="text-2xl font-light text-white/60 shrink-0">→</span>
-                    </button>                
-                    <button data-select-game="kuji" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5 !border-amber-300/35">
-                        <div class="flex items-center gap-5">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/30 to-orange-600/30 border border-amber-300/50 flex items-center justify-center text-4xl shrink-0">🏆</div>
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">피날레 이치방 쿠지</span><span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-xs font-bold">GRAND FINALE · 최대 700장</span></div>
-                                <p class="text-sm text-slate-300 mt-1.5 leading-snug">임직원 전체 쿠지 보드에서 경품과 번호를 선택해 쫙! 뜯어내는 대상자 추첨</p>
-                            </div>
-                        </div><span class="text-2xl font-light text-amber-200/80 shrink-0">→</span>
-                    </button>
-                </div>
+            <!-- 3개 게임 메뉴 카드 -->
+            <div class="w-full space-y-3.5 text-left">
+                <button data-select-game="claw" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5">
+                    <div class="flex items-center gap-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-blue-600/30 border border-cyan-300/40 flex items-center justify-center text-4xl shrink-0">🕹️</div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">스크린 랜덤 뽑기</span><span class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 text-xs font-bold">1인용 · 2인용 듀얼 · QR 스마트 대기열</span></div>
+                            <p class="text-sm text-slate-300 mt-1.5 leading-snug">360° 스틱 입체 조준과 QR 사전 대기열 접수로 딜레이 없이 즐기는 리얼 3D 랜덤 뽑기</p>
+                        </div>
+                    </div><span class="text-2xl font-light text-white/60 shrink-0">→</span>
+                </button>
+
+                <button data-select-game="dart" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5 !border-rose-300/35">
+                    <div class="flex items-center gap-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-400/25 to-pink-600/30 border border-rose-300/45 flex items-center justify-center text-4xl shrink-0">🎯</div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">다트 챌린지</span><span class="px-2.5 py-0.5 rounded-full bg-rose-400/20 border border-rose-300/45 text-rose-200 text-xs font-bold">남자용 QR · 여자용 QR · 행운권 1장 즉시 차감</span></div>
+                            <p class="text-sm text-slate-300 mt-1.5 leading-snug">남/여 전용 QR 인증으로 행운권 1장을 즉시 차감하고 진행 요원이 확인하는 오프라인 다트 부스</p>
+                        </div>
+                    </div><span class="text-2xl font-light text-rose-200/80 shrink-0">→</span>
+                </button>
+
+                <button data-select-game="kuji" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5 !border-amber-300/35">
+                    <div class="flex items-center gap-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/30 to-orange-600/30 border border-amber-300/50 flex items-center justify-center text-4xl shrink-0">🏆</div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">피날레 이치방 쿠지</span><span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-xs font-bold">GRAND FINALE · 최대 700장</span></div>
+                            <p class="text-sm text-slate-300 mt-1.5 leading-snug">임직원 전체 쿠지 보드에서 경품과 번호를 선택해 쫙! 뜯어내는 대상자 추첨</p>
+                        </div>
+                    </div><span class="text-2xl font-light text-amber-200/80 shrink-0">→</span>
+                </button>
+            </div>
+
+            <!-- 하단 서버 연결 상태 -->
+            <div class="flex items-center gap-3 text-xs font-semibold text-slate-300/90 pt-2">
+                <span id="lobby-mqtt-badge" class="text-amber-300">● 실시간 서버 연결 중...</span><span class="opacity-30">•</span><span>Google Sheets 행운권 실시간 중앙 통제 연동</span>
             </div>
         </div>
     </div>
@@ -616,6 +627,125 @@
         <div class="floating-side-logo">
             <img id="wing-logo-dxe" src="./logo_dxe.png" alt="DXE" onerror="this.style.display='none';document.getElementById('wing-dxe-fallback').classList.remove('hidden');">
             <div id="wing-dxe-fallback" class="hidden text-center"><div class="brand-en font-black text-3xl tracking-[0.18em] text-cyan-300">DXE</div><div class="text-xs font-bold tracking-widest text-slate-300 mt-1">디엑스이</div></div>
+        </div>
+    </div>
+
+    <!-- ★ VIEW 3: 다트 챌린지 (남자용 QR / 여자용 QR · 행운권 1장 차감 · 관리자 확인 콘솔) -->
+    <div id="dart-stage-wrap" class="fixed inset-0 z-30 hidden flex-col bg-slate-950/95 backdrop-blur-xl p-4 sm:p-6 overflow-y-auto custom-scroll">
+        <div class="w-full max-w-6xl mx-auto flex-1 flex flex-col gap-4">
+            <!-- 헤더 -->
+            <header class="flex flex-wrap items-center justify-between gap-3 bg-white/5 border border-white/15 rounded-3xl px-5 py-3.5">
+                <div class="flex items-center gap-3">
+                    <button id="btn-dart-back" type="button" class="px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black text-xs">← 로비</button>
+                    <div>
+                        <div class="brand-en text-[10px] font-bold tracking-[0.25em] text-rose-300 uppercase">DART CHALLENGE BOOTH</div>
+                        <h2 class="title-font text-2xl sm:text-3xl text-white leading-tight">🎯 다트 챌린지 · 행운권 인증 대시보드</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black">1회 참여 = 행운권 1장 차감 · 대기열 없음</span>
+                    <button id="btn-dart-clear-cd" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black">♻️ 재참여 쿨다운 해제</button>
+                </div>
+            </header>
+
+            <!-- 남자용 / 여자용 2컬럼 부스 카드 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1 min-h-0">
+                <!-- 👨 남자 다트존 -->
+                <section class="bg-gradient-to-b from-sky-950/80 to-slate-900/90 border-2 border-cyan-400/50 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-2xl">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-3 py-1 rounded-full bg-cyan-400 text-slate-950 font-black text-xs">MALE ZONE</span>
+                            <h3 class="title-font text-2xl text-white">👨 남자 다트 챌린지</h3>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button id="btn-dart-dl-M" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black text-cyan-200">🖨️ QR저장</button>
+                            <button id="btn-dart-cp-M" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black text-white">🔗 복사</button>
+                        </div>
+                    </div>
+
+                    <!-- 인증 대기 상태: QR 크게 표시 -->
+                    <div id="dart-idle-M" class="flex-1 flex flex-col items-center justify-center text-center gap-3 py-4">
+                        <div class="p-3.5 bg-white rounded-2xl shadow-xl border-4 border-cyan-300">
+                            <div id="dart-qr-M" class="w-[200px] h-[200px] flex items-center justify-center"></div>
+                        </div>
+                        <div class="text-base font-black text-cyan-200">📱 남자용 QR 스캔 → 사번 입력 → 행운권 1장 차감!</div>
+                        <div class="text-xs text-slate-400">참가자가 차감을 완료하면 이 화면에 즉시 확인 알림이 표시됩니다.</div>
+                    </div>
+
+                    <!-- 차감 완료 상태: 관리자 확인 카드 -->
+                    <div id="dart-active-M" class="hidden flex-1 flex flex-col justify-between bg-slate-950/80 border-2 border-emerald-400 rounded-2xl p-5 gap-4 animate-pulse-once">
+                        <div class="text-center space-y-1">
+                            <span class="inline-block px-4 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow">✅ 행운권 1장 차감 완료!</span>
+                            <div id="dart-name-M" class="title-font text-4xl text-white pt-2">홍길동님</div>
+                            <div id="dart-meta-M" class="text-sm font-bold text-cyan-200">인사팀 · 사번 E100768</div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-center">
+                            <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+                                <div class="text-[11px] font-bold text-slate-400">사용 행운권 시간대</div>
+                                <div id="dart-time-M" class="font-mono font-black text-xl text-amber-300 mt-1">18:30:12</div>
+                            </div>
+                            <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+                                <div class="text-[11px] font-bold text-slate-400">차감 후 잔여 행운권</div>
+                                <div id="dart-remain-M" class="font-black text-2xl text-emerald-300 mt-1">99장</div>
+                            </div>
+                        </div>
+                        <button id="btn-dart-confirm-M" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:brightness-110 active:scale-95 text-slate-950 font-black text-lg shadow-xl">
+                            ✅ 관리자 확인 완료 (다음 참가자 받기)
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 👩 여자 다트존 -->
+                <section class="bg-gradient-to-b from-rose-950/80 to-slate-900/90 border-2 border-rose-400/50 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-2xl">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-3 py-1 rounded-full bg-rose-400 text-slate-950 font-black text-xs">FEMALE ZONE</span>
+                            <h3 class="title-font text-2xl text-white">👩 여자 다트 챌린지</h3>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button id="btn-dart-dl-F" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black text-rose-200">🖨️ QR저장</button>
+                            <button id="btn-dart-cp-F" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black text-white">🔗 복사</button>
+                        </div>
+                    </div>
+
+                    <!-- 인증 대기 상태: QR 크게 표시 -->
+                    <div id="dart-idle-F" class="flex-1 flex flex-col items-center justify-center text-center gap-3 py-4">
+                        <div class="p-3.5 bg-white rounded-2xl shadow-xl border-4 border-rose-300">
+                            <div id="dart-qr-F" class="w-[200px] h-[200px] flex items-center justify-center"></div>
+                        </div>
+                        <div class="text-base font-black text-rose-200">📱 여자용 QR 스캔 → 사번 입력 → 행운권 1장 차감!</div>
+                        <div class="text-xs text-slate-400">참가자가 차감을 완료하면 이 화면에 즉시 확인 알림이 표시됩니다.</div>
+                    </div>
+
+                    <!-- 차감 완료 상태: 관리자 확인 카드 -->
+                    <div id="dart-active-F" class="hidden flex-1 flex flex-col justify-between bg-slate-950/80 border-2 border-emerald-400 rounded-2xl p-5 gap-4">
+                        <div class="text-center space-y-1">
+                            <span class="inline-block px-4 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow">✅ 행운권 1장 차감 완료!</span>
+                            <div id="dart-name-F" class="title-font text-4xl text-white pt-2">이서연님</div>
+                            <div id="dart-meta-F" class="text-sm font-bold text-rose-200">프로덕트팀 · 사번 2024002</div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-center">
+                            <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+                                <div class="text-[11px] font-bold text-slate-400">사용 행운권 시간대</div>
+                                <div id="dart-time-F" class="font-mono font-black text-xl text-amber-300 mt-1">18:30:12</div>
+                            </div>
+                            <div class="bg-white/5 border border-white/15 rounded-2xl p-3">
+                                <div class="text-[11px] font-bold text-slate-400">차감 후 잔여 행운권</div>
+                                <div id="dart-remain-F" class="font-black text-2xl text-emerald-300 mt-1">99장</div>
+                            </div>
+                        </div>
+                        <button id="btn-dart-confirm-F" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-rose-500 hover:brightness-110 active:scale-95 text-white font-black text-lg shadow-xl">
+                            ✅ 관리자 확인 완료 (다음 참가자 받기)
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 하단 실시간 참여 로그 -->
+            <div class="bg-slate-900/90 border border-white/15 rounded-2xl px-4 py-2.5 flex items-center gap-3 overflow-x-auto custom-scroll shrink-0">
+                <span class="text-xs font-black text-amber-300 shrink-0">📋 다트 챌린지 확인 로그:</span>
+                <div id="dart-log-strip" class="flex items-center gap-2 text-xs text-slate-300 whitespace-nowrap">아직 참여 내역이 없습니다.</div>
+            </div>
         </div>
     </div>
 
@@ -1069,6 +1199,64 @@
             </div>
         </div>
 
+        <!-- ★ VIEW C3: 다트 챌린지 모바일 전용 사번 인증 & 1장 차감 화면 -->
+        <div id="mc-dart-view" class="hidden w-full h-full flex flex-col items-center justify-center p-5 overflow-y-auto">
+            <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border-2 border-rose-400/50 rounded-3xl p-5 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between">
+                    <span id="mc-dart-zone-badge" class="px-3 py-1 rounded-full bg-cyan-400 text-slate-950 text-xs font-black">🎯 남자 다트 챌린지</span>
+                    <span class="text-[11px] font-bold text-amber-200">행운권 1장 사용</span>
+                </div>
+                <div class="text-center">
+                    <h2 class="title-font text-2xl text-white">🎯 다트 챌린지 참여</h2>
+                    <p class="text-xs text-sky-200 mt-1">사번 조회 후 행운권 1장을 차감해 참여하세요</p>
+                </div>
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 w-full">
+                    <input id="mc-dart-emp-id" type="text" autocapitalize="characters" style="text-transform:uppercase" placeholder="사번 입력 (예: E100767)" class="min-w-0 w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border-2 border-white/25 text-white font-black text-sm focus:outline-none focus:border-cyan-400">
+                    <button id="btn-mc-dart-lookup" type="button" class="shrink-0 whitespace-nowrap px-4 py-3 rounded-xl bg-cyan-500 text-slate-950 font-black text-sm">조회</button>
+                </div>
+                <div id="mc-dart-emp-info" class="hidden bg-slate-950/80 border border-white/20 rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0"><div id="mc-dart-emp-name" class="font-black text-lg text-white truncate">홍길동</div><div id="mc-dart-emp-dept" class="text-xs text-slate-300 truncate">인사팀</div></div>
+                        <div class="text-right shrink-0">
+                            <div class="text-[10px] text-sky-300 font-bold">보유 행운권</div>
+                            <div class="text-2xl font-black text-yellow-300"><span id="mc-dart-emp-tickets">0</span>장</div>
+                        </div>
+                    </div>
+                    <button id="btn-mc-dart-use" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-base shadow-lg">
+                        🎯 행운권 1장 사용 & 참여하기
+                    </button>
+                </div>
+                <div id="mc-dart-msg" class="text-xs font-bold text-center text-amber-300 min-h-[18px]"></div>
+            </div>
+        </div>
+
+        <!-- ★ VIEW C4: 다트 챌린지 1장 차감 완료 & 관리자 확인 대기 화면 -->
+        <!-- ★ VIEW C4: 다트 챌린지 1장 차감 완료 & 스마트폰 관리자 확인 버튼 화면 -->
+        <div id="mc-dart-wait-view" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center">
+            <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border-2 border-emerald-400 rounded-3xl p-6 space-y-4 shadow-2xl">
+                <div class="text-5xl">🎯</div>
+                <div class="inline-block px-4 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-black">✅ 행운권 1장 차감 완료!</div>
+                <h2 id="mc-dart-done-name" class="title-font text-3xl text-white">서경택님</h2>
+                <div id="mc-dart-done-zone" class="text-xs font-black text-cyan-300">👨 남자 다트 챌린지</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-3">
+                        <div class="text-[10px] text-slate-400 font-bold">사용 시간대</div>
+                        <div id="mc-dart-done-time" class="font-mono font-black text-lg text-amber-300 mt-0.5">18:30:12</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-3">
+                        <div class="text-[10px] text-slate-400 font-bold">차감 후 잔여 행운권</div>
+                        <div id="mc-dart-done-remain" class="font-black text-xl text-emerald-300 mt-0.5">99장</div>
+                    </div>
+                </div>
+                <div class="bg-amber-500/20 border border-amber-300/60 rounded-2xl p-3 text-xs text-amber-100 font-bold leading-relaxed">
+                    진행 요원에게 이 화면을 보여주세요!<br>
+                    <b>진행 요원(관리자)이 아래 버튼을 직접 누릅니다.</b>
+                </div>
+                <button id="btn-mc-dart-admin-confirm" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-95 text-slate-950 font-black text-base shadow-xl border-2 border-white/60">
+                    👮 관리자 확인 완료 (진행 요원 터치)
+                </button>
+            </div>
+        </div>
         <!-- ★ VIEW D: 플레이 종료 & 연속 대기열 재진입 방어 화면 -->
         <div id="mc-done-view" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center">
             <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border border-yellow-300/40 rounded-3xl p-7 space-y-4 shadow-2xl">
@@ -1402,13 +1590,17 @@
         }
 
         function bootMobileControllerApp() {
-            ['hero-bg','lobby-3d-canvas','lobby-screen','entry-modal','stage-wrap','pin-modal','connect-modal','admin-modal','free-config-modal'].forEach(id => document.getElementById(id)?.remove());
+            ['hero-bg','lobby-3d-canvas','lobby-screen','entry-modal','stage-wrap','dart-stage-wrap','pin-modal','connect-modal','admin-modal','free-config-modal'].forEach(id => document.getElementById(id)?.remove());
             document.getElementById('mobile-controller-root').classList.remove('hidden');
+            const channelKey = URL_PARAMS.get('ch') || ('event_' + (URL_PARAMS.get('server') || 'S1') + '_claw');
+            // ★ 다트 챌린지 전용 QR(남자/여자) 접속 시 전용 컨트롤러 실행!
+            if (channelKey === 'event_DART_M' || channelKey === 'event_DART_F') {
+                bootMobileDartController(channelKey);
+                return;
+            }
             syncSwitchViewport();
             window.addEventListener('resize', syncSwitchViewport);
             window.addEventListener('orientationchange', () => setTimeout(syncSwitchViewport, 120));
-
-            const channelKey = URL_PARAMS.get('ch') || ('event_' + (URL_PARAMS.get('server') || 'S1') + '_claw');
             const cidKey = 'cj_claw_cid_' + channelKey;
             const localCooldownKey = 'cj_claw_cd_' + channelKey;
             let myClientId = localStorage.getItem(cidKey);
@@ -1476,9 +1668,14 @@
                     document.getElementById('jp-emp-tickets').textContent = foundEmp.tickets;
                     document.getElementById('jp-play-count').textContent = selectedPlays;
                     document.getElementById('jp-emp-info').classList.remove('hidden');
-                    const startBtn = document.getElementById('btn-jp-start');
-                    startBtn.textContent = isQueueMode ? '⏳ 스마트 대기열 등록 (내 차례에 자동 시작!)' : '행운권 차감 & 스위치 패드 시작! 🎮';
-                    msgEl.textContent = foundEmp.tickets > 0 ? '' : '보유한 행운권이 모두 소진되었습니다.';
+                    cconst startBtn = document.getElementById('btn-jp-start');
+                    const hasTicket = Number(foundEmp.tickets) >= 1;
+                    startBtn.disabled = !hasTicket;
+                    startBtn.style.opacity = hasTicket ? '1' : '0.4';
+                    startBtn.textContent = !hasTicket
+                        ? '🚫 보유 행운권 0장 (참여 불가)'
+                        : (isQueueMode ? '⏳ 스마트 대기열 등록 (내 차례에 자동 시작!)' : '행운권 차감 & 스위치 패드 시작! 🎮');
+                    msgEl.textContent = hasTicket ? '' : '보유한 행운권이 0장이라 참여할 수 없습니다.';
                 } catch (e) { msgEl.textContent = '구글 시트 연결 오류!'; }
             };
 
@@ -1762,6 +1959,191 @@
             window.addEventListener('beforeunload', () => releaseAndLeave(false));
         }
 
+        // ★ 다트 챌린지 모바일 전용 컨트롤러 (참가자 1장 차감 -> 스마트폰 화면에서 관리자 확인 터치 -> 2차례/90초 재참여 방어)
+        function bootMobileDartController(channelKey) {
+            const isMale = channelKey === 'event_DART_M';
+            const zoneCode = isMale ? 'M' : 'F';
+            const zoneLabel = isMale ? '👨 남자 다트 챌린지' : '👩 여자 다트 챌린지';
+            const cidKey = 'cj_dart_cid_' + channelKey;
+            const cdKey = 'cj_dart_cd_' + channelKey;
+            const receiptKey = 'cj_dart_receipt_' + channelKey;
+
+            let myClientId = localStorage.getItem(cidKey);
+            if (!myClientId) { myClientId = 'DM_' + Math.random().toString(36).slice(2, 8).toUpperCase(); localStorage.setItem(cidKey, myClientId); }
+
+            const tReq = `${MQTT_PREFIX}/${channelKey}/req`, tAck = `${MQTT_PREFIX}/${channelKey}/ack/${myClientId}`, tCmd = `${MQTT_PREFIX}/${channelKey}/cmd`, tAdmin = `${MQTT_PREFIX}/${channelKey}/admin`;
+            let foundEmp = null, activeReceipt = null, pcHostOnline = false, pcPrecheckTimer = null;
+
+            const showView = (id) => { ['mc-status-view','mc-dart-view','mc-dart-wait-view','mc-done-view'].forEach(v => document.getElementById(v)?.classList.toggle('hidden', v !== id)); };
+            const setStatus = (icon, title, desc) => {
+                showView('mc-status-view');
+                document.getElementById('mc-status-icon').textContent = icon;
+                document.getElementById('mc-status-title').textContent = title;
+                document.getElementById('mc-status-desc').innerHTML = desc;
+                document.getElementById('mc-busy-box').classList.add('hidden');
+            };
+
+            const badge = document.getElementById('mc-dart-zone-badge');
+            badge.textContent = zoneLabel;
+            badge.className = isMale ? 'px-3 py-1 rounded-full bg-cyan-400 text-slate-950 text-xs font-black' : 'px-3 py-1 rounded-full bg-rose-400 text-slate-950 text-xs font-black';
+            document.getElementById('mc-dart-done-zone').textContent = zoneLabel;
+
+            const showReceiptScreen = (receipt) => {
+                activeReceipt = receipt;
+                document.getElementById('mc-dart-done-name').textContent = `${receipt.employee.name}님 (${receipt.employee.dept})`;
+                document.getElementById('mc-dart-done-time').textContent = receipt.usedAt;
+                document.getElementById('mc-dart-done-remain').textContent = `${receipt.employee.tickets}장`;
+                showView('mc-dart-wait-view');
+            };
+
+            const checkLocalCd = () => {
+                try {
+                    const raw = localStorage.getItem(cdKey); if (!raw) return null;
+                    const d = JSON.parse(raw), el = Date.now() - (d.ts || 0);
+                    if (el < COOLDOWN_TIME_MS) return Math.ceil((COOLDOWN_TIME_MS - el) / 1000);
+                    localStorage.removeItem(cdKey);
+                } catch (e) {}
+                return null;
+            };
+
+            const executeDeductOne = async () => {
+                if (!foundEmp || Number(foundEmp.tickets) < 1) return;
+                const btn = document.getElementById('btn-mc-dart-use'), msgEl = document.getElementById('mc-dart-msg');
+                btn.disabled = true; btn.textContent = '⚡ 행운권 1장 차감 중...';
+                try {
+                    const res = await SheetAPI.deductTickets(foundEmp.empId, 1);
+                    if (!res.ok) {
+                        msgEl.textContent = res.error || '행운권이 부족하여 참여할 수 없습니다.';
+                        btn.disabled = false; btn.textContent = '🎯 행운권 1장 사용 & 참여하기';
+                        return;
+                    }
+                    const updatedEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) };
+                    const nowStr = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+                    const receipt = { clientId: myClientId, employee: updatedEmp, usedAt: nowStr, ts: Date.now() };
+                    // 관리자 확인 전 실수로 새로고침해도 영수증이 날아가지 않도록 임시 보관
+                    localStorage.setItem(receiptKey, JSON.stringify(receipt));
+                    Net.pub(tCmd, { type: 'DART_DEDUCTED', ...receipt });
+                    navigator.vibrate?.([40, 30, 60]);
+                    showReceiptScreen(receipt);
+                } catch (e) {
+                    msgEl.textContent = '구글 시트 통신 오류가 발생했습니다.';
+                    btn.disabled = false; btn.textContent = '🎯 행운권 1장 사용 & 참여하기';
+                }
+            };
+
+            // 초기 진입 체크: 1) 미확인 영수증 복구 → 2) 로컬 쿨다운 방어 → 3) 사번 입력 화면 즉시 오픈!
+            const bootCheck = () => {
+                try {
+                    const savedR = localStorage.getItem(receiptKey);
+                    if (savedR) {
+                        const r = JSON.parse(savedR);
+                        if (Date.now() - (r.ts || 0) < 10 * 60 * 1000) { showReceiptScreen(r); return; }
+                        localStorage.removeItem(receiptKey);
+                    }
+                } catch (e) {}
+
+                const remainSec = checkLocalCd();
+                if (remainSec) {
+                    setStatus('🔒', '연속 참여 제한 안내', `방금 다트 챌린지에 참여하셨습니다!<br>다음 참가자 2명 진행 후(또는 약 <b>${remainSec}초 뒤</b>) 다시 참여하실 수 있습니다.`);
+                    // PC 호스트가 켜져 있다면 "이미 다른 2명이 진행해서 쿨다운이 풀렸는지" 실시간 확인!
+                    if (Net.connected) Net.pub(tReq, { type: 'DART_HELLO', clientId: myClientId, ts: Date.now() });
+                    return;
+                }
+                showView('mc-dart-view');
+                if (Net.connected) Net.pub(tReq, { type: 'DART_HELLO', clientId: myClientId, ts: Date.now() });
+            };
+
+            Net.onMessage((topic, msg) => {
+                if (topic === tAdmin && msg.type === 'CLEAR_COOLDOWN') {
+                    localStorage.removeItem(cdKey);
+                    localStorage.removeItem(receiptKey);
+                }
+                if (topic === tAck) {
+                    clearTimeout(pcPrecheckTimer);
+                    pcHostOnline = true;
+                    if (msg.gasUrl) SheetAPI.setUrl(msg.gasUrl);
+                    if (msg.cooldownCleared) {
+                        // PC에서 다른 2명이 이미 진행 완료하여 쿨다운 해제됨!
+                        localStorage.removeItem(cdKey);
+                        if (!activeReceipt) showView('mc-dart-view');
+                        return;
+                    }
+                    if (msg.cooldownBlocked) {
+                        setStatus('🔒', '연속 참여 제한 안내', msg.reason || '잠시 후 다시 참여해 주세요.');
+                        return;
+                    }
+                    if (msg.precheckOk) {
+                        executeDeductOne();
+                    }
+                }
+            });
+
+            const empInp = document.getElementById('mc-dart-emp-id');
+            empInp.addEventListener('input', () => { empInp.value = empInp.value.toUpperCase(); });
+            document.getElementById('btn-mc-dart-lookup').addEventListener('click', async () => {
+                const empId = empInp.value.trim().toUpperCase(), msgEl = document.getElementById('mc-dart-msg');
+                empInp.value = empId; if (!empId) return;
+                msgEl.textContent = '구글 시트에서 최신 행운권을 조회하는 중...';
+                try {
+                    const res = await SheetAPI.verifyEmployee(empId);
+                    if (!res.ok) { document.getElementById('mc-dart-emp-info').classList.add('hidden'); msgEl.textContent = res.error || '조회 실패'; return; }
+                    foundEmp = res.employee;
+                    const tCnt = Math.max(0, Number(foundEmp.tickets) || 0);
+                    document.getElementById('mc-dart-emp-name').textContent = foundEmp.name;
+                    document.getElementById('mc-dart-emp-dept').textContent = `${foundEmp.dept} · 사번 ${foundEmp.empId}`;
+                    document.getElementById('mc-dart-emp-tickets').textContent = tCnt;
+                    document.getElementById('mc-dart-emp-info').classList.remove('hidden');
+                    const useBtn = document.getElementById('btn-mc-dart-use');
+                    if (tCnt < 1) {
+                        useBtn.disabled = true; useBtn.style.opacity = '0.4';
+                        useBtn.textContent = '🚫 잔여 행운권 0장 (참여 불가)';
+                        msgEl.textContent = '잔여 행운권이 0장이라 참여할 수 없습니다.';
+                    } else {
+                        useBtn.disabled = false; useBtn.style.opacity = '1';
+                        useBtn.textContent = '🎯 행운권 1장 사용 & 참여하기';
+                        msgEl.textContent = '';
+                    }
+                } catch (e) { msgEl.textContent = '구글 시트 연결 오류!'; }
+            });
+
+            // 참가자: [행운권 1장 사용] 클릭
+            document.getElementById('btn-mc-dart-use').addEventListener('click', () => {
+                if (!foundEmp || Number(foundEmp.tickets) < 1) return;
+                const btn = document.getElementById('btn-mc-dart-use');
+                btn.disabled = true; btn.textContent = '⚡ 참여 가능 여부 확인 중...';
+                if (pcHostOnline && Net.connected) {
+                    // PC 대시보드가 열려있으면 사번 기준 2차례 쿨다운 사전 검증 후 차감 (응답 없으면 1.2초 후 바로 직통 차감)
+                    Net.pub(tReq, { type: 'DART_PRECHECK', clientId: myClientId, empId: foundEmp.empId, ts: Date.now() });
+                    pcPrecheckTimer = setTimeout(() => executeDeductOne(), 1200);
+                } else {
+                    executeDeductOne();
+                }
+            });
+
+            // ★ 진행 요원(관리자): 참가자 스마트폰 화면에서 직접 [👮 관리자 확인 완료] 터치!
+            document.getElementById('btn-mc-dart-admin-confirm').addEventListener('click', async () => {
+                if (!activeReceipt) return;
+                const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
+                cBtn.disabled = true; cBtn.textContent = '✅ 확인 처리 중...';
+                const r = activeReceipt;
+                // 1) 로컬 재참여 방어 쿨다운 락 저장 + 영수증 정리
+                localStorage.setItem(cdKey, JSON.stringify({ ts: Date.now(), empId: r.employee.empId }));
+                localStorage.removeItem(receiptKey);
+                activeReceipt = null;
+                // 2) PC 대시보드(열려있을 경우)에 확인 완료 및 턴 카운트 증가 전파
+                Net.pub(tCmd, { type: 'DART_STAFF_CONFIRMED', clientId: myClientId, employee: r.employee, usedAt: r.usedAt });
+                // 3) 구글 시트 당첨로그에 [다트챌린지(남자/여자)] 행운권 1장 사용 확인 기록
+                await SheetAPI.logResult(r.employee, { name: '행운권 1장 사용 확인' }, `DART-${zoneCode}`, isMale ? '다트챌린지(남자)' : '다트챌린지(여자)', 1);
+                navigator.vibrate?.([30, 20, 30]);
+                showView('mc-done-view');
+            });
+
+            document.getElementById('btn-mc-retry').addEventListener('click', bootCheck);
+            document.getElementById('btn-mc-close-window')?.addEventListener('click', () => { window.close(); setStatus('🎉', '참여 완료', '브라우저 탭을 닫아주세요.'); });
+            Net.connect(() => { Net.sub(tAck); Net.sub(tAdmin); setTimeout(bootCheck, 250); });
+            bootCheck();
+        }
+
         // =====================================================================
         // BRANCH B: DESKTOP HERO LOBBY + 1P / 2P DUAL 3D STAGE ENGINE
         // =====================================================================
@@ -1898,10 +2280,15 @@
                         Net.sub(`${MQTT_PREFIX}/event_${sid}_claw_P2/lock`);
                         Net.sub(`${MQTT_PREFIX}/event_${sid}_claw_P2/admin`);
                     });
+                    if (DartChallenge.isOpen) DartChallenge.subscribeTopics();
                     if (APP.activeGame) this.attachCurrentChannel();
                 });
 
                 Net.onMessage((topic, msg) => {
+                    if (DartChallenge.isOpen && topic.includes('/event_DART_')) {
+                        DartChallenge.handleMessage(topic, msg);
+                        return;
+                    }
                     const lm = topic.match(new RegExp(`^${MQTT_PREFIX}/event_(S[1-4])_(claw|claw_P2|kuji)/lock$`));
                     if (lm) { APP.lobbyStatus[`${lm[1]}_${lm[2]}`] = msg; renderEntryServers(); renderAdminServersTab(); }
 
@@ -4902,8 +5289,176 @@
         // -----------------------------
         // 10. EVENT BINDINGS & 144FPS MAIN LOOP
         // -----------------------------
+        // ★ 다트 챌린지 PC 관리자 콘솔 엔진 (남/여 독립 QR · 대기열 없음 · 2차례/90초 재참여 방어)
+        const DartChallenge = {
+            isOpen: false,
+            pending: { M: null, F: null },
+            turnCount: { M: 0, F: 0 },
+            cooldowns: {},
+            logs: [],
+
+            open() {
+                this.isOpen = true;
+                SoundFX.init();
+                document.getElementById('lobby-screen').classList.add('hidden');
+                document.getElementById('lobby-3d-canvas').classList.add('hidden');
+                const wrap = document.getElementById('dart-stage-wrap');
+                wrap.classList.remove('hidden'); wrap.classList.add('flex');
+                this.renderQRs();
+                this.subscribeTopics();
+                this.renderZone('M'); this.renderZone('F');
+            },
+
+            close() {
+                this.isOpen = false;
+                const wrap = document.getElementById('dart-stage-wrap');
+                wrap.classList.add('hidden'); wrap.classList.remove('flex');
+                document.getElementById('lobby-screen').classList.remove('hidden');
+                document.getElementById('lobby-3d-canvas').classList.remove('hidden');
+            },
+
+            subscribeTopics() {
+                ['M', 'F'].forEach(z => {
+                    Net.sub(`${MQTT_PREFIX}/event_DART_${z}/req`);
+                    Net.sub(`${MQTT_PREFIX}/event_DART_${z}/cmd`);
+                });
+            },
+
+            renderQRs() {
+                ['M', 'F'].forEach(z => {
+                    const box = document.getElementById(`dart-qr-${z}`); if (!box) return;
+                    box.innerHTML = '';
+                    const url = ServerSync.getQrUrlForChannel(`event_DART_${z}`);
+                    if (typeof QRCode !== 'undefined') new QRCode(box, { text: url, width: 192, height: 192, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+                });
+            },
+
+            checkCooldown(empId, clientId, z) {
+                const now = Date.now(), curTurn = this.turnCount[z];
+                const keys = [empId ? `E_${String(empId).toUpperCase()}` : null, clientId ? `C_${clientId}` : null].filter(Boolean);
+                for (const k of keys) {
+                    const cd = this.cooldowns[k]; if (!cd) continue;
+                    const turnsPassed = curTurn - cd.turn, timePassed = now - cd.ts;
+                    if (turnsPassed < COOLDOWN_TURNS_REQUIRED && timePassed < COOLDOWN_TIME_MS) {
+                        const rTurn = Math.max(1, COOLDOWN_TURNS_REQUIRED - turnsPassed);
+                        const rSec = Math.ceil((COOLDOWN_TIME_MS - timePassed) / 1000);
+                        return { blocked: true, reason: `방금 다트 챌린지에 참여하셨습니다! 다음 참가자 ${rTurn}명 확인 후(또는 ${rSec}초 뒤) 다시 참여 가능합니다.` };
+                    }
+                    delete this.cooldowns[k];
+                }
+                return { blocked: false };
+            },
+
+            handleMessage(topic, msg) {
+                const m = topic.match(/event_DART_(M|F)\/(req|cmd)$/);
+                if (!m) return;
+                const z = m[1], kind = m[2], ackTopic = `${MQTT_PREFIX}/event_DART_${z}/ack/${msg.clientId}`;
+
+                if (kind === 'req' && (msg.type === 'DART_HELLO' || msg.type === 'DART_PRECHECK')) {
+                    const cd = this.checkCooldown(msg.empId, msg.clientId, z);
+                    if (cd.blocked) {
+                        Net.pub(ackTopic, { ok: false, cooldownBlocked: true, reason: cd.reason });
+                        return;
+                    }
+                    if (msg.type === 'DART_PRECHECK') {
+                        Net.pub(ackTopic, { ok: true, precheckOk: true });
+                    } else {
+                        // 2차례가 지나 PC 기준 쿨다운이 풀렸으면 모바일에도 해제 신호 전송!
+                        Net.pub(ackTopic, { ok: true, cooldownCleared: true, gasUrl: SheetAPI.gasUrl });
+                    }
+                    return;
+                }
+
+                if (kind === 'cmd' && msg.type === 'DART_DEDUCTED' && msg.employee) {
+                    this.pending[z] = { clientId: msg.clientId, employee: msg.employee, usedAt: msg.usedAt || new Date().toLocaleTimeString('ko-KR', { hour12: false }) };
+                    SoundFX.win();
+                    this.renderZone(z);
+                    return;
+                }
+
+                // ★ 스마트폰 화면에서 진행 요원이 [관리자 확인 완료]를 눌렀을 때 PC 현황판도 자동 완료 & 턴 카운트 반영!
+                if (kind === 'cmd' && msg.type === 'DART_STAFF_CONFIRMED' && msg.employee) {
+                    this.turnCount[z]++;
+                    const now = Date.now(), turn = this.turnCount[z];
+                    if (msg.employee.empId) this.cooldowns[`E_${String(msg.employee.empId).toUpperCase()}`] = { turn, ts: now };
+                    if (msg.clientId) this.cooldowns[`C_${msg.clientId}`] = { turn, ts: now };
+
+                    this.logs.unshift({ z, name: msg.employee.name, dept: msg.employee.dept, usedAt: msg.usedAt || '', remain: msg.employee.tickets });
+                    const strip = document.getElementById('dart-log-strip');
+                    if (strip) {
+                        strip.innerHTML = this.logs.slice(0, 15).map(l =>
+                            `<span class="px-2.5 py-1 rounded-full ${l.z === 'M' ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200' : 'bg-rose-500/20 border-rose-400/40 text-rose-200'} border font-bold">[${l.usedAt}] ${l.z === 'M' ? '👨' : '👩'} ${l.name}님 (잔여 ${l.remain}장)</span>`
+                        ).join('');
+                    }
+                    if (this.pending[z]?.clientId === msg.clientId) {
+                        this.pending[z] = null;
+                        this.renderZone(z);
+                    }
+                    SoundFX.tick();
+                }
+            },
+
+            renderZone(z) {
+                const p = this.pending[z];
+                document.getElementById(`dart-idle-${z}`).classList.toggle('hidden', Boolean(p));
+                document.getElementById(`dart-active-${z}`).classList.toggle('hidden', !p);
+                if (!p) return;
+                document.getElementById(`dart-name-${z}`).textContent = `${p.employee.name}님`;
+                document.getElementById(`dart-meta-${z}`).textContent = `${p.employee.dept} · 사번 ${p.employee.empId}`;
+                document.getElementById(`dart-time-${z}`).textContent = p.usedAt;
+                document.getElementById(`dart-remain-${z}`).textContent = `${p.employee.tickets}장`;
+            },
+
+            confirmZone(z) {
+                const p = this.pending[z]; if (!p) return;
+                this.turnCount[z]++;
+                const now = Date.now(), turn = this.turnCount[z];
+                if (p.employee?.empId) this.cooldowns[`E_${String(p.employee.empId).toUpperCase()}`] = { turn, ts: now };
+                if (p.clientId) this.cooldowns[`C_${p.clientId}`] = { turn, ts: now };
+
+                const label = z === 'M' ? '다트챌린지(남자)' : '다트챌린지(여자)';
+                SheetAPI.logResult(p.employee, { name: '행운권 1장 사용 확인' }, `DART-${z}`, label, 1);
+                Net.pub(`${MQTT_PREFIX}/event_DART_${z}/ack/${p.clientId}`, { ok: true, dartConfirmed: true });
+
+                this.logs.unshift({ z, name: p.employee.name, dept: p.employee.dept, usedAt: p.usedAt, remain: p.employee.tickets });
+                const strip = document.getElementById('dart-log-strip');
+                if (strip) {
+                    strip.innerHTML = this.logs.slice(0, 15).map(l =>
+                        `<span class="px-2.5 py-1 rounded-full ${l.z === 'M' ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200' : 'bg-rose-500/20 border-rose-400/40 text-rose-200'} border font-bold">[${l.usedAt}] ${l.z === 'M' ? '👨' : '👩'} ${l.name}님 (잔여 ${l.remain}장)</span>`
+                    ).join('');
+                }
+                this.pending[z] = null;
+                SoundFX.tick();
+                this.renderZone(z);
+            },
+
+            clearCooldowns() {
+                this.cooldowns = {};
+                ['M', 'F'].forEach(z => Net.pub(`${MQTT_PREFIX}/event_DART_${z}/admin`, { type: 'CLEAR_COOLDOWN', ts: Date.now() }));
+                alert('♻️ 다트 챌린지 재참여 쿨다운 제한이 모두 해제되었습니다!');
+            }
+        };
+
         function bindDesktopEvents() {
-            document.querySelectorAll('[data-select-game]').forEach(b => b.addEventListener('click', () => openEntryModal(b.dataset.selectGame)));
+            document.querySelectorAll('[data-select-game]').forEach(b => b.addEventListener('click', () => {
+                if (b.dataset.selectGame === 'dart') DartChallenge.open();
+                else openEntryModal(b.dataset.selectGame);
+            }));
+            document.getElementById('btn-dart-back')?.addEventListener('click', () => DartChallenge.close());
+            document.getElementById('btn-dart-confirm-M')?.addEventListener('click', () => DartChallenge.confirmZone('M'));
+            document.getElementById('btn-dart-confirm-F')?.addEventListener('click', () => DartChallenge.confirmZone('F'));
+            document.getElementById('btn-dart-clear-cd')?.addEventListener('click', () => DartChallenge.clearCooldowns());
+            ['M', 'F'].forEach(z => {
+                document.getElementById(`btn-dart-cp-${z}`)?.addEventListener('click', () => {
+                    copyTextReliable(ServerSync.getQrUrlForChannel(`event_DART_${z}`));
+                    alert(`🔗 ${z === 'M' ? '남자' : '여자'} 다트 챌린지 링크가 복사되었습니다!`);
+                });
+                document.getElementById(`btn-dart-dl-${z}`)?.addEventListener('click', () => {
+                    const c = document.querySelector(`#dart-qr-${z} canvas`), img = document.querySelector(`#dart-qr-${z} img`), url = c ? c.toDataURL('image/png') : (img ? img.src : '');
+                    if (!url) return;
+                    const a = document.createElement('a'); a.href = url; a.download = `CJ메조미디어-다트챌린지-${z === 'M' ? '남자용' : '여자용'}-QR.png`; a.click();
+                });
+            });
             document.getElementById('btn-close-entry').addEventListener('click', () => { document.getElementById('entry-modal').classList.add('hidden'); document.getElementById('entry-modal').classList.remove('flex'); });
             document.getElementById('entry-mode-event').addEventListener('click', () => { APP.selectedMode = 'event'; updateEntryModeUI(); });
             document.getElementById('entry-mode-free').addEventListener('click', () => { APP.selectedMode = 'free'; updateEntryModeUI(); });
