@@ -37,24 +37,26 @@
         @media (min-width: 1180px) { .floating-side-logo { display: flex; } }
         .floating-side-logo img { width: var(--wing-logo-size, 170px); max-width: min(var(--wing-logo-size, 170px), 15vw); max-height: calc(var(--wing-logo-size, 170px) * 0.85); height: auto; object-fit: contain; filter: drop-shadow(0 10px 26px rgba(0,0,0,0.55)); }
 
-        /* ★ 2인용(Dual Mode) 전용 레이아웃: 1인용과 동일한 68dvh 사이즈 및 패딩 비율 유지! */
-        .stage-wrap.dual-mode { padding: 8px 12px; gap: 12px; }
+        /* ★ 2인용(Dual Mode): 좌/우 머신 양끝 고정 + 중앙 패널(로고 1줄 + 2열 대기열) 확장! */
+        .stage-wrap.dual-mode { justify-content: space-between; padding: 8px 16px; gap: 14px; }
         .stage-wrap.dual-mode .floating-side-logo { display: none !important; }
         .stage-wrap.dual-mode .kiosk-shell {
-            width: min(43.5vw, 68dvh) !important;
+            width: min(39vw, 68dvh) !important;
             height: 97dvh !important;
-            padding: clamp(14px, 1.8dvh, 22px) clamp(24px, 3.4dvh, 42px) clamp(12px, 1.6dvh, 20px) !important;
+            padding: clamp(10px, 1.4dvh, 18px) clamp(22px, 3.2dvh, 38px) clamp(12px, 1.6dvh, 20px) !important;
         }
+        /* 헤더 높이 고정: 게임명 폰트 크기를 키워도 3D 프레임 위치가 1px도 흔들리지 않음! */
+        .kiosk-shell header { height: 58px !important; min-height: 58px !important; max-height: 58px !important; padding-bottom: 0 !important; overflow: visible; }
         .center-brand-pillar {
             display: none; flex-direction: column; align-items: center; justify-content: center;
-            gap: 14px; height: 95dvh; width: clamp(150px, 11vw, 210px); flex-shrink: 0;
-            padding: 18px 12px; border-radius: 30px;
+            gap: 16px; height: 95dvh; flex: 1; min-width: 240px; max-width: 440px;
+            padding: 20px 16px; border-radius: 30px;
             background: linear-gradient(180deg, rgba(15,23,42,0.82), rgba(15,23,42,0.48));
             border: 1.5px solid rgba(255,255,255,0.2); backdrop-filter: blur(18px);
             box-shadow: 0 24px 60px rgba(0,0,0,0.55);
         }
         .stage-wrap.dual-mode .center-brand-pillar { display: flex; }
-        .center-brand-pillar img { width: 88%; max-width: 155px; max-height: 70px; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55)); }
+        .center-brand-pillar img { max-height: 46px; max-width: 44%; width: auto; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.55)); }
 
         /* 세로형 직사각형 + width 트랜지션 제거로 모니터 변경 시 WebGL 캔버스 깨짐 원천 차단 */
         .kiosk-shell {
@@ -179,11 +181,11 @@
             background: radial-gradient(circle at 50% 25%, #ffffff 0%, #fff8fb 62%, #f1f5f9 100%);
             color: #0f172a;
         }
+        /* 테두리·박스 없는 순수 대형 경품 쇼케이스 */
         .prize-showcase-ring {
-            position: relative; width: 190px; height: 190px; margin: 10px auto 12px; border-radius: 28px;
-            background: radial-gradient(circle, rgba(254,240,138,0.45) 0%, rgba(224,242,254,0.6) 65%, rgba(255,255,255,0.95) 100%);
-            border: 3px solid rgba(251,191,36,0.55); box-shadow: 0 16px 36px rgba(15,23,42,0.14), inset 0 4px 12px #fff;
-            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            position: relative; width: 240px; height: 240px; margin: 6px auto 10px;
+            background: transparent; border: none; box-shadow: none;
+            display: flex; align-items: center; justify-content: center; overflow: visible;
         }
         @keyframes jellyBounce { 0% { transform: scale(0.55) translateY(30px); opacity: 0; } 55% { transform: scale(1.06,0.95) translateY(-4px); opacity: 1; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
         @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(620px) rotate(360deg); opacity: 0.2; } }
@@ -424,13 +426,13 @@
                     <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
                     <div class="celebration-card">
                         <div class="celebration-inner">
-                            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white text-xs font-black tracking-wider shadow">
+                            <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white title-font text-2xl sm:text-3xl tracking-wide shadow-lg">
                                 <span>✨</span><span id="reveal-tier-badge">1등 당첨!</span><span>✨</span>
                             </div>
-                            <div id="reveal-winner-info" class="hidden mt-3 text-lg sm:text-xl font-black text-indigo-700">🎉 김민수님 (경영기획팀)</div>
+                            <div id="reveal-winner-info" class="hidden mt-2.5 text-lg sm:text-xl font-black text-indigo-700">🎉 김민수님 (경영기획팀)</div>
                             <div class="prize-showcase-ring">
-                                <img id="reveal-prize-img" class="hidden w-[86%] h-[86%] object-contain drop-shadow-xl" alt="">
-                                <span id="reveal-prize-emoji" class="text-8xl drop-shadow-xl">👑</span>
+                                <img id="reveal-prize-img" class="hidden w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)]" alt="">
+                                <span id="reveal-prize-emoji" class="text-[110px] leading-none drop-shadow-xl">👑</span>
                             </div>
                             <h2 id="reveal-prize-name" class="title-font text-3xl sm:text-4xl text-slate-900 leading-tight">상품명</h2>
                             <p id="reveal-prize-desc" class="text-sm font-bold text-rose-500 mt-1.5">당첨을 진심으로 축하드립니다!</p>
@@ -465,44 +467,48 @@
             </footer>
         </div>
 
-        <!-- ★ 2인용(Dual Mode) 정중앙 세로(Column) 정렬 회사 로고 + QR 버튼 + <1P, 2P> 실시간 대기열 명단 -->
+       <!-- ★ 2인용(Dual Mode) 중앙 타워: 회사 로고 가로 1줄 + QR 버튼 2열 + <1P, 2P> 대기열 명단 2열 -->
         <div id="center-brand-pillar" class="center-brand-pillar">
-            <div class="text-[10px] font-black tracking-[0.25em] text-cyan-300 uppercase">DUAL ARENA</div>
-            <img id="center-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" onerror="this.style.display='none';document.getElementById('center-cj-fb').classList.remove('hidden');">
-            <div id="center-cj-fb" class="hidden text-center"><div class="brand-en font-black text-2xl text-white">CJ</div><div class="brand-en font-bold text-[10px] tracking-[0.2em] text-sky-300">MEZZOMEDIA</div></div>
+            <div class="text-[11px] font-black tracking-[0.28em] text-cyan-300 uppercase">DUAL ARENA</div>
 
-            <div class="w-8 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white/40 to-transparent"></div>
+            <!-- 회사 로고 가로 1줄 정렬 -->
+            <div class="w-full flex items-center justify-center gap-3 px-1">
+                <img id="center-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" onerror="this.style.display='none';document.getElementById('center-cj-fb').classList.remove('hidden');">
+                <div id="center-cj-fb" class="hidden text-center"><div class="brand-en font-black text-lg text-white">CJ</div></div>
+                <span class="text-white/35 text-lg font-light shrink-0">×</span>
+                <img id="center-logo-dxe" src="./logo_dxe.png" alt="DXE" onerror="this.style.display='none';document.getElementById('center-dxe-fb').classList.remove('hidden');">
+                <div id="center-dxe-fb" class="hidden text-center"><div class="brand-en font-black text-lg tracking-wider text-cyan-300">DXE</div></div>
+            </div>
 
-            <img id="center-logo-dxe" src="./logo_dxe.png" alt="DXE" onerror="this.style.display='none';document.getElementById('center-dxe-fb').classList.remove('hidden');">
-            <div id="center-dxe-fb" class="hidden text-center"><div class="brand-en font-black text-2xl tracking-[0.18em] text-cyan-300">DXE</div></div>
-
-            <!-- 1P / 2P QR 호출 버튼 -->
-            <div class="w-full pt-2 border-t border-white/15 flex flex-col gap-2">
-                <button id="btn-pillar-qr-p1" type="button" class="w-full py-2 px-2 rounded-2xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-300/60 text-cyan-200 font-black text-xs shadow">
-                    📱 1P(좌측) QR<br><span id="pillar-q-p1" class="text-[10px] text-white font-bold">대기열 0명</span>
+            <!-- 1P / 2P QR 호출 버튼 2열 -->
+            <div class="w-full pt-3 border-t border-white/15 grid grid-cols-2 gap-2">
+                <button id="btn-pillar-qr-p1" type="button" class="w-full py-2.5 px-2 rounded-2xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-300/60 text-cyan-200 font-black text-xs shadow">
+                    📱 1P QR<br><span id="pillar-q-p1" class="text-[10px] text-white font-bold">대기열 0명</span>
                 </button>
-                <button id="btn-pillar-qr-p2" type="button" class="w-full py-2 px-2 rounded-2xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/60 text-rose-200 font-black text-xs shadow">
-                    📱 2P(우측) QR<br><span id="pillar-q-p2" class="text-[10px] text-white font-bold">대기열 0명</span>
+                <button id="btn-pillar-qr-p2" type="button" class="w-full py-2.5 px-2 rounded-2xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/60 text-rose-200 font-black text-xs shadow">
+                    📱 2P QR<br><span id="pillar-q-p2" class="text-[10px] text-white font-bold">대기열 0명</span>
                 </button>
             </div>
 
-            <!-- ★ <1P, 2P> 실시간 대기열 등록자 명단 보드 -->
-            <div class="w-full pt-2 border-t border-white/15 flex flex-col gap-2 text-left">
-                <div class="text-[10px] font-black text-amber-300 text-center tracking-wider">⏳ 실시간 대기열 명단</div>
-                <div class="bg-slate-950/75 border border-cyan-400/40 rounded-xl p-2">
-                    <div class="text-[10px] font-black text-cyan-300 mb-1 flex items-center justify-between">
-                        <span>&lt;1P 대기열&gt;</span><span id="pillar-q-cnt-1" class="text-white">0명</span>
+            <!-- ★ <1P, 2P> 실시간 대기열 등록자 명단 2열 보드 -->
+            <div class="w-full flex-1 min-h-0 pt-3 border-t border-white/15 flex flex-col gap-2 text-left">
+                <div class="text-[11px] font-black text-amber-300 text-center tracking-wider">⏳ 실시간 대기열 명단</div>
+                <div class="grid grid-cols-2 gap-2 flex-1 min-h-0">
+                    <div class="bg-slate-950/75 border border-cyan-400/40 rounded-2xl p-2.5 flex flex-col min-h-0">
+                        <div class="text-[11px] font-black text-cyan-300 mb-1.5 flex items-center justify-between shrink-0">
+                            <span>&lt;1P&gt;</span><span id="pillar-q-cnt-1" class="text-white">0명</span>
+                        </div>
+                        <div id="pillar-q-names-p1" class="space-y-1 flex-1 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
+                            <div class="text-slate-500 text-[10px]">대기자 없음</div>
+                        </div>
                     </div>
-                    <div id="pillar-q-names-p1" class="space-y-1 max-h-24 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
-                        <div class="text-slate-500 text-[10px]">대기자 없음</div>
-                    </div>
-                </div>
-                <div class="bg-slate-950/75 border border-rose-400/40 rounded-xl p-2">
-                    <div class="text-[10px] font-black text-rose-300 mb-1 flex items-center justify-between">
-                        <span>&lt;2P 대기열&gt;</span><span id="pillar-q-cnt-2" class="text-white">0명</span>
-                    </div>
-                    <div id="pillar-q-names-p2" class="space-y-1 max-h-24 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
-                        <div class="text-slate-500 text-[10px]">대기자 없음</div>
+                    <div class="bg-slate-950/75 border border-rose-400/40 rounded-2xl p-2.5 flex flex-col min-h-0">
+                        <div class="text-[11px] font-black text-rose-300 mb-1.5 flex items-center justify-between shrink-0">
+                            <span>&lt;2P&gt;</span><span id="pillar-q-cnt-2" class="text-white">0명</span>
+                        </div>
+                        <div id="pillar-q-names-p2" class="space-y-1 flex-1 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
+                            <div class="text-slate-500 text-[10px]">대기자 없음</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -565,13 +571,13 @@
                     <div id="confetti-layer-p2" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
                     <div class="celebration-card">
                         <div class="celebration-inner">
-                            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-rose-500 to-amber-400 text-white text-xs font-black tracking-wider shadow">
+                            <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 text-white title-font text-2xl sm:text-3xl tracking-wide shadow-lg">
                                 <span>✨</span><span id="reveal-tier-badge-p2">1등 당첨!</span><span>✨</span>
                             </div>
-                            <div id="reveal-winner-info-p2" class="hidden mt-3 text-lg sm:text-xl font-black text-indigo-700">🎉 이서연님 (프로덕트팀)</div>
+                            <div id="reveal-winner-info-p2" class="hidden mt-2.5 text-lg sm:text-xl font-black text-indigo-700">🎉 이서연님 (프로덕트팀)</div>
                             <div class="prize-showcase-ring">
-                                <img id="reveal-prize-img-p2" class="hidden w-[86%] h-[86%] object-contain drop-shadow-xl" alt="">
-                                <span id="reveal-prize-emoji-p2" class="text-8xl drop-shadow-xl">👑</span>
+                                <img id="reveal-prize-img-p2" class="hidden w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)]" alt="">
+                                <span id="reveal-prize-emoji-p2" class="text-[110px] leading-none drop-shadow-xl">👑</span>
                             </div>
                             <h2 id="reveal-prize-name-p2" class="title-font text-3xl sm:text-4xl text-slate-900 leading-tight">상품명</h2>
                             <p id="reveal-prize-desc-p2" class="text-sm font-bold text-rose-500 mt-1.5">당첨을 진심으로 축하드립니다!</p>
@@ -676,7 +682,7 @@
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 items-center">
                             <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>게임명 색</span><input id="admin-title-color" type="color" value="#ffffff" class="w-6 h-5 cursor-pointer"></label>
-                            <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>크기px</span><input id="admin-title-size" type="number" min="16" max="54" value="30" class="w-11 text-center font-black border-0"></label>
+                            <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>크기px</span><input id="admin-title-size" type="number" min="16" max="80" value="36" class="w-11 text-center font-black border-0"></label>
                             <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>회사명 색</span><input id="admin-brand-color" type="color" value="#ffffff" class="w-6 h-5 cursor-pointer"></label>
                             <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>크기px</span><input id="admin-brand-size" type="number" min="12" max="42" value="20" class="w-11 text-center font-black border-0"></label>
                             <label class="flex items-center gap-1.5 bg-white px-2 py-1.5 rounded-lg border text-[10px] font-black cursor-pointer"><input id="admin-bgm-on" type="checkbox" checked class="accent-indigo-600"><span>🎵 BGM 켜기</span></label>
@@ -2461,13 +2467,15 @@
             if (!APP.activeGame) return;
             const titleTxt = CONFIG.gameTitles[APP.activeGame] || '스크린 랜덤 뽑기';
             const brandTxt = CONFIG.footerBrand || 'CJ MEZZOMEDIA\n× DXE';
-            const tSize = APP.playerCount === 2 ? Math.min(26, Number(CONFIG.titleSize) || 26) : (Number(CONFIG.titleSize) || 30);
+            const tSize = Math.max(16, Math.min(80, Number(CONFIG.titleSize) || 36));
 
             ['kiosk-main-title', 'kiosk-main-title-p2'].forEach(id => {
                 const el = document.getElementById(id); if (!el) return;
                 el.textContent = titleTxt;
                 el.style.color = CONFIG.titleColor || '#ffffff';
                 el.style.fontSize = `${tSize}px`;
+                el.style.lineHeight = '1';
+                el.style.whiteSpace = 'nowrap';
             });
             ['kiosk-footer-brand', 'kiosk-footer-brand-p2'].forEach(id => {
                 const el = document.getElementById(id); if (!el) return;
@@ -3429,7 +3437,7 @@
             if (APP.activeGame !== 'claw') return;
             if (STATE.phase === 'CHUTE_ROLL') {
                 if (APP.isHost) {
-                    STATE.chuteRollProgress += dt * 0.34; ServerSync.broadcastFastClaw();
+                    STATE.chuteRollProgress += dt * 0.58; ServerSync.broadcastFastClaw();
                     if (STATE.chuteRollProgress >= 1.0) {
                         document.getElementById('chute-cam-banner').classList.add('hidden'); document.getElementById('chute-flash').style.opacity = '0';
                         if (chuteRimMesh) chuteRimMesh.material.color.setHex((INTERIOR_THEMES[getActiveGameSettings().interiorTheme] || INTERIOR_THEMES.underwater).led);
@@ -3859,10 +3867,68 @@
                 applyClawStyle(gs.capsuleStyle || 'gacha', this.clawStyleRefs);
             },
 
+            buildBedMeshes(style, radius) {
+                disposeInstancedMeshSafe(this.bedLowerMesh, this.scene); this.bedLowerMesh = null;
+                disposeInstancedMeshSafe(this.bedUpperMesh, this.scene); this.bedUpperMesh = null;
+                disposeInstancedMeshSafe(this.bedAccentMesh, this.scene); this.bedAccentMesh = null;
+                const bedCount = this.bedCapsData.length;
+                if (bedCount <= 0) return;
+
+                let lowGeo, upGeo, accGeo = null;
+                let upMat = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 150, specular: 0xffffff });
+                let accMat = null;
+
+                if (style === 'orb') {
+                    lowGeo = new THREE.SphereGeometry(radius, 14, 12);
+                    upGeo  = new THREE.SphereGeometry(radius * 0.35, 8, 8);
+                    upMat  = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38 });
+                } else if (style === 'macaron') {
+                    lowGeo = new THREE.SphereGeometry(radius, 14, 10);
+                    lowGeo.scale(1.12, 0.72, 1.12);
+                    upGeo = new THREE.CylinderGeometry(radius * 1.07, radius * 1.07, 0.2, 14);
+                    upMat = new THREE.MeshPhongMaterial({ color: 0xfff8dc, shininess: 95, specular: 0xffffff });
+                } else if (style === 'pokeball') {
+                    lowGeo = new THREE.SphereGeometry(radius, 14, 10, 0, Math.PI*2, 0, Math.PI/2);
+                    upGeo  = new THREE.SphereGeometry(radius, 14, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2);
+                    accGeo = new THREE.CylinderGeometry(radius * 1.022, radius * 1.022, 0.11, 14);
+                    accMat = new THREE.MeshPhongMaterial({ color: 0x111827, shininess: 85 });
+                } else if (style === 'giftbox') {
+                    lowGeo = new THREE.BoxGeometry(radius * 1.68, radius * 1.54, radius * 1.68);
+                    upGeo  = new THREE.BoxGeometry(radius * 1.75, radius * 1.6, radius * 0.3);
+                    upMat  = new THREE.MeshPhongMaterial({ color: 0xfde047, shininess: 135, specular: 0xffffff });
+                    accGeo = new THREE.BoxGeometry(radius * 0.3, radius * 1.6, radius * 1.75);
+                    accMat = new THREE.MeshPhongMaterial({ color: 0xfde047, shininess: 135, specular: 0xffffff });
+                } else {
+                    lowGeo = new THREE.SphereGeometry(radius, 14, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2);
+                    upGeo  = new THREE.SphereGeometry(radius, 14, 10, 0, Math.PI*2, 0, Math.PI/2);
+                    lowGeo.scale(0.94, 1.18, 0.94); upGeo.scale(0.94, 1.18, 0.94);
+                }
+
+                this.bedLowerMesh = new THREE.InstancedMesh(lowGeo, new THREE.MeshPhongMaterial({ shininess: 130, specular: 0xffffff }), bedCount);
+                this.bedUpperMesh = new THREE.InstancedMesh(upGeo, upMat, bedCount);
+                if (accGeo && accMat) this.bedAccentMesh = new THREE.InstancedMesh(accGeo, accMat, bedCount);
+
+                const col = new THREE.Color();
+                for (let i = 0; i < bedCount; i++) {
+                    const b = this.bedCapsData[i];
+                    _bedDummy.position.set(b.x, b.y, b.z); _bedDummy.rotation.set(b.rx, b.ry, b.rz); _bedDummy.updateMatrix();
+                    this.bedLowerMesh.setMatrixAt(i, _bedDummy.matrix);
+                    this.bedUpperMesh.setMatrixAt(i, _bedDummy.matrix);
+                    if (this.bedAccentMesh) this.bedAccentMesh.setMatrixAt(i, _bedDummy.matrix);
+                    col.setHex(getCapsulePalette(style, b.skinKey).hex);
+                    this.bedLowerMesh.setColorAt(i, col);
+                }
+                this.bedLowerMesh.instanceMatrix.needsUpdate = true; this.bedLowerMesh.instanceColor.needsUpdate = true;
+                this.bedUpperMesh.instanceMatrix.needsUpdate = true;
+                this.scene.add(this.bedLowerMesh); this.scene.add(this.bedUpperMesh);
+                if (this.bedAccentMesh) { this.bedAccentMesh.instanceMatrix.needsUpdate = true; this.scene.add(this.bedAccentMesh); }
+            },
+
             refreshStyles() {
                 if (!this.ready) return;
                 const style = getActiveGameSettings().capsuleStyle || 'gacha';
                 applyClawStyle(style, this.clawStyleRefs);
+                this.buildBedMeshes(style, 0.42);
                 this.capsules.forEach(cap => {
                     this.scene.remove(cap.mesh);
                     cap.mesh = createCapsuleMeshGroup(style, cap.skinKey, cap.radius, cap.isSpecial);
@@ -3877,6 +3943,7 @@
                 this.capsules.forEach(c => { this.scene.remove(c.mesh); this.world.removeBody(c.body); }); this.capsules = [];
                 disposeInstancedMeshSafe(this.bedLowerMesh, this.scene); this.bedLowerMesh = null;
                 disposeInstancedMeshSafe(this.bedUpperMesh, this.scene); this.bedUpperMesh = null;
+                disposeInstancedMeshSafe(this.bedAccentMesh, this.scene); this.bedAccentMesh = null;
                 this.bedCapsData = [];
                 if (this.bedFloorBody) { this.world.removeBody(this.bedFloorBody); this.bedFloorBody = null; }
 
@@ -3897,27 +3964,7 @@
                         const skinKey = isSpec ? (Math.random() < 0.65 ? 'specialGold' : 'specialBlack') : (Math.random() < 0.5 ? 'normalCyan' : 'normalCoral');
                         this.bedCapsData.push({ x, baseY, y: baseY, z, skinKey, rx: (Math.random()-0.5)*1.2, ry: Math.random()*6.28, rz: (Math.random()-0.5)*1.2 });
                     }
-                    const lowGeo = style === 'orb'
-                        ? new THREE.SphereGeometry(radius, 14, 12)
-                        : new THREE.SphereGeometry(radius, 12, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2);
-                    const upGeo = style === 'orb'
-                        ? new THREE.SphereGeometry(radius * 0.35, 8, 8)
-                        : new THREE.SphereGeometry(radius, 12, 10, 0, Math.PI*2, 0, Math.PI/2);
-                    if (style !== 'orb') { lowGeo.scale(0.94, 1.18, 0.94); upGeo.scale(0.94, 1.18, 0.94); }
-                    this.bedLowerMesh = new THREE.InstancedMesh(lowGeo, new THREE.MeshPhongMaterial({ shininess: 130, specular: 0xffffff }), bedCount);
-                    this.bedUpperMesh = new THREE.InstancedMesh(upGeo, new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 150 }), bedCount);
-                    const col = new THREE.Color();
-                    for (let i = 0; i < bedCount; i++) {
-                        const b = this.bedCapsData[i];
-                        _bedDummy.position.set(b.x, b.y, b.z); _bedDummy.rotation.set(b.rx, b.ry, b.rz); _bedDummy.updateMatrix();
-                        this.bedLowerMesh.setMatrixAt(i, _bedDummy.matrix);
-                        this.bedUpperMesh.setMatrixAt(i, _bedDummy.matrix);
-                        col.setHex(getCapsulePalette(style, b.skinKey).hex);
-                        this.bedLowerMesh.setColorAt(i, col);
-                    }
-                    this.bedLowerMesh.instanceMatrix.needsUpdate = true; this.bedLowerMesh.instanceColor.needsUpdate = true;
-                    this.bedUpperMesh.instanceMatrix.needsUpdate = true;
-                    this.scene.add(this.bedLowerMesh); this.scene.add(this.bedUpperMesh);
+                    this.buildBedMeshes(style, radius);
                     this.bedFloorBody = new CANNON.Body({ mass: 0, material: wallPhysMat, shape: new CANNON.Box(new CANNON.Vec3(BOX.width/2, this.currentBedHeight/2, BOX.depth/2)) });
                     this.bedFloorBody.position.set(0, this.currentBedHeight/2, 0); this.world.addBody(this.bedFloorBody);
                 }
@@ -4331,7 +4378,7 @@
                         cap.mesh.position.copy(cap.body.position); cap.mesh.quaternion.copy(cap.body.quaternion);
                     }
                 } else {
-                    this.state.chuteRollProgress += dt * 0.34;
+                    this.state.chuteRollProgress += dt * 0.58;
                     if (this.state.chuteRollProgress >= 1.0) {
                         document.getElementById('chute-cam-banner-p2')?.classList.add('hidden');
                         document.getElementById('chute-flash-p2').style.opacity = '0';
@@ -4709,9 +4756,8 @@
             header.className = 'hidden sm:grid grid-cols-12 gap-1.5 px-2 py-1.5 rounded-lg bg-slate-200/75 text-[10px] font-black text-slate-600 text-center';
             header.innerHTML = `
                 <div class="col-span-1">등급</div>
-                <div class="col-span-1">아이콘</div>
                 <div class="col-span-3 text-left pl-1">상품명</div>
-                <div class="col-span-2 text-left pl-1">이미지 파일/URL</div>
+                <div class="col-span-3 text-left pl-1">이미지 파일/URL</div>
                 <div class="col-span-2 text-left pl-1">당첨 문구</div>
                 <div class="col-span-1">재고</div>
                 <div class="col-span-1">가중치</div>
@@ -4722,9 +4768,8 @@
                 const row = document.createElement('div'); row.className = 'grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200';
                 row.innerHTML = `
                     <input data-f="tier" value="${p.tier||'1등'}" title="등급" class="col-span-2 sm:col-span-1 px-1 py-1 rounded-lg border text-xs font-black text-center bg-white">
-                    <input data-f="emoji" value="${p.emoji||'🎁'}" title="이모지" class="col-span-2 sm:col-span-1 px-1 py-1 rounded-lg border text-center bg-white">
-                    <input data-f="name" value="${p.name||''}" placeholder="상품명" class="col-span-8 sm:col-span-3 px-2 py-1 rounded-lg border text-xs font-bold bg-white">
-                    <input data-f="image" value="${p.image||''}" placeholder="이미지 파일/URL" class="col-span-12 sm:col-span-2 px-2 py-1 rounded-lg border border-sky-200 text-xs font-mono bg-white">
+                    <input data-f="name" value="${p.name||''}" placeholder="상품명" class="col-span-10 sm:col-span-3 px-2 py-1 rounded-lg border text-xs font-bold bg-white">
+                    <input data-f="image" value="${p.image||''}" placeholder="이미지 파일/URL (예: ipad.png)" class="col-span-12 sm:col-span-3 px-2 py-1 rounded-lg border border-sky-200 text-xs font-mono bg-white">
                     <input data-f="desc" value="${p.desc||''}" placeholder="당첨 문구" class="col-span-5 sm:col-span-2 px-2 py-1 rounded-lg border text-xs bg-white">
                     <input type="number" min="0" data-f="stock" value="${p.stock}" title="경품 수량(재고)" placeholder="수량" class="col-span-3 sm:col-span-1 px-1 py-1 rounded-lg border border-emerald-300 text-xs font-black text-center bg-white">
                     <input type="number" min="0" data-f="weight" value="${p.weight}" title="확률 가중치" placeholder="가중치" class="col-span-2 sm:col-span-1 px-1 py-1 rounded-lg border border-indigo-300 text-xs font-black text-center bg-white">
@@ -5133,7 +5178,7 @@
                 CONFIG.eventTitle = document.getElementById('admin-title').value.trim() || DEFAULT_CONFIG.eventTitle;
                 CONFIG.footerBrand = document.getElementById('admin-footer-brand').value.trim() || 'CJ MEZZOMEDIA\n× DXE';
                 CONFIG.titleColor = document.getElementById('admin-title-color').value || '#ffffff';
-                CONFIG.titleSize = Math.max(16, Math.min(54, Number(document.getElementById('admin-title-size').value) || 30));
+                CONFIG.titleSize = Math.max(16, Math.min(80, Number(document.getElementById('admin-title-size').value) || 36));
                 CONFIG.brandColor = document.getElementById('admin-brand-color').value || '#ffffff';
                 CONFIG.brandSize = Math.max(12, Math.min(42, Number(document.getElementById('admin-brand-size').value) || 20));
                 CONFIG.bgmOn = document.getElementById('admin-bgm-on').checked;
