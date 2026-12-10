@@ -1131,7 +1131,54 @@
                 </div>
                 <div class="text-center"><div id="mc-event-title" class="title-font text-xl text-yellow-300 leading-snug">2026 CJ메조미디어 럭키드로우</div></div>
 
-                                    <p class="text-xs text-emerald-200 text-center font-bold">🎮 자율 모드 · 지꾸 아이디 없이 플레이 횟수를 선택하세요!</p>
+                <!-- 대기열 사전 접수 안내 배너 -->
+                <div id="mc-queue-mode-banner" class="hidden bg-amber-500/20 border border-amber-300/60 rounded-2xl p-3 text-center text-xs text-amber-100 font-bold leading-relaxed">
+                    ⏳ 현재 앞 참가자가 플레이 중입니다!<br>
+                    <b>미리 대기열을 등록하면 내 차례에 바로 시작</b>할 수 있습니다.
+                </div>
+
+                <!-- 행사 동기화 모드: 지꾸 아이디(사번) 조회 & 횟수 선택 -->
+                <div id="mc-event-auth-box" class="space-y-3.5">
+                    <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 w-full">
+                        <input id="jp-emp-id" type="text" autocapitalize="characters" style="text-transform:uppercase" placeholder="지꾸 아이디 입력 (예: E000767)" class="min-w-0 w-full px-3.5 py-3 rounded-xl bg-slate-900/90 border-2 border-white/25 text-white font-black text-sm focus:outline-none focus:border-cyan-400">
+                        <button id="btn-jp-lookup" type="button" class="shrink-0 whitespace-nowrap px-4 py-3 rounded-xl bg-cyan-500 text-slate-950 font-black text-sm">조회</button>
+                    </div>
+
+                    <div id="jp-emp-info" class="hidden bg-slate-950/80 border border-white/20 rounded-2xl p-4 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div id="jp-emp-name" class="font-black text-lg text-white truncate">홍길동</div>
+                                <div id="jp-emp-dept" class="text-xs text-slate-300 truncate">인사팀</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="flex items-center justify-end gap-1">
+                                    <span class="text-[10px] text-sky-300 font-bold">보유 행운권</span>
+                                    <button id="btn-jp-refresh-tickets" type="button" title="행운권 새로고침" class="text-[11px] px-1.5 py-0.5 rounded bg-white/10 text-cyan-200 font-black">🔄</button>
+                                </div>
+                                <div class="text-2xl font-black text-yellow-300"><span id="jp-emp-tickets">0</span>장</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                            <span class="text-xs font-bold text-slate-200">사용할 행운권 (최대 5회)</span>
+                            <div class="flex items-center gap-3">
+                                <button id="btn-jp-minus" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black text-lg leading-none">−</button>
+                                <span id="jp-play-count" class="font-black text-xl text-cyan-300 w-6 text-center">1</span>
+                                <button id="btn-jp-plus" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black text-lg leading-none">+</button>
+                            </div>
+                        </div>
+
+                        <button id="btn-jp-start" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-black text-base shadow-lg">
+                            다음 (진행 요원 확인 화면으로) →
+                        </button>
+                    </div>
+
+                    <div id="jp-auth-msg" class="text-xs font-bold text-center text-amber-300 min-h-[18px]"></div>
+                </div>
+
+                <!-- 자율 모드: 지꾸 아이디 없이 횟수 선택 -->
+                <div id="mc-free-start-box" class="hidden space-y-3">
+                    <p class="text-xs text-emerald-200 text-center font-bold">🎮 자율 모드 · 지꾸 아이디 없이 플레이 횟수를 선택하세요!</p>
                     <div class="grid grid-cols-3 gap-2.5">
                         <button data-free-plays="1" type="button" class="py-4 rounded-2xl border-2 border-white/25 bg-slate-900/70 font-black text-xl text-white transition">1회</button>
                         <button data-free-plays="3" type="button" class="py-4 rounded-2xl border-2 border-emerald-400 bg-emerald-500/30 font-black text-xl text-yellow-300 shadow-lg transition">3회</button>
@@ -1340,7 +1387,7 @@
     </div>
 
     <script>
-        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbym2o7VzjZa5xqKtOaPuh9IUMU6fGvs1SucO3-m5E6gILwFDXGlljTqtbB8m68Pv-euxw/exec';
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwfIr07bpVgVEw9-fTmyS0UeiwvO3IGt2DjdixWtd0dN9UZDT--H-AlUGCoIh26Rt-mFw/exec';
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_MOBILE_CONTROLLER = URL_PARAMS.get('mode') === 'controller';
 
@@ -1532,8 +1579,6 @@
             if (clientId) APP.cooldownMap[`CID_${clientId}`] = { finishedTurn: curTurn, finishedAt: now, slot };
         }
 
-        // 1. GOOGLE SHEETS API
-        // 1. GOOGLE SHEETS API (모바일 리다이렉트 호환 + 대소문자 무시 폴백 검색 탑재)
         const SheetAPI = {
             gasUrl: DEFAULT_GAS_URL,
             employees: JSON.parse(JSON.stringify(DEMO_EMPLOYEES)),
@@ -1550,10 +1595,20 @@
                 }
             },
             isLive() { return Boolean(this.gasUrl && this.gasUrl.startsWith('http')); },
+            async parseJsonSafe(res) {
+                const text = await res.text();
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    throw new Error('앱스크립트 배포 권한("모든 사용자") 또는 URL을 확인하세요.');
+                }
+            },
             async listEmployees() {
                 if (!this.isLive()) return this.employees;
-                const res = await fetch(`${this.gasUrl}?action=listEmployees&_nc=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-                const data = await res.json();
+                const res = await fetch(`${this.gasUrl}?action=listEmployees&_nc=${Date.now()}`, {
+                    method: 'GET', redirect: 'follow', credentials: 'omit', cache: 'no-store'
+                });
+                const data = await this.parseJsonSafe(res);
                 if (data.ok && Array.isArray(data.employees)) this.employees = data.employees;
                 return this.employees;
             },
@@ -1564,12 +1619,12 @@
                     const f = this.employees.find(e => String(e.empId).trim().toUpperCase() === id);
                     return f ? { ok: true, employee: { ...f } } : { ok: false, error: '등록되지 않은 지꾸 아이디입니다.' };
                 }
-                // 1차: verifyEmployee 직접 조회
-                const res = await fetch(`${this.gasUrl}?action=verifyEmployee&empId=${encodeURIComponent(id)}&_nc=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-                const data = await res.json();
+                const res = await fetch(`${this.gasUrl}?action=verifyEmployee&empId=${encodeURIComponent(id)}&_nc=${Date.now()}`, {
+                    method: 'GET', redirect: 'follow', credentials: 'omit', cache: 'no-store'
+                });
+                const data = await this.parseJsonSafe(res);
                 if (data && data.ok && data.employee) return data;
 
-                // 2차 폴백: 시트에 소문자/공백 등이 섞여 있을 경우를 대비해 전체 명단(listEmployees)에서 대소문자 무시 검색
                 const list = await this.listEmployees();
                 const found = list.find(e => String(e.empId).trim().toUpperCase() === id);
                 if (found) return { ok: true, employee: { ...found } };
@@ -1584,28 +1639,28 @@
                     f.tickets -= qty; f.used = (f.used || 0) + qty; return { ok: true, employee: { ...f } };
                 }
                 const res = await fetch(this.gasUrl, {
-                    method: 'POST', redirect: 'follow',
+                    method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action: 'deductTickets', empId: id, count: qty })
                 });
-                return await res.json();
+                return await this.parseJsonSafe(res);
             },
             async updateTickets(empId, newTickets) {
                 const id = String(empId || '').trim().toUpperCase(), val = Math.max(0, Number(newTickets) || 0);
                 if (!this.isLive()) { const f = this.employees.find(e => String(e.empId).trim().toUpperCase() === id); if (f) f.tickets = val; return { ok: true }; }
                 const res = await fetch(this.gasUrl, {
-                    method: 'POST', redirect: 'follow',
+                    method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action: 'updateTickets', empId: id, tickets: val })
                 });
-                return await res.json();
+                return await this.parseJsonSafe(res);
             },
             async logResult(player, prize, ticketCode, gameLabel, slot = 1) {
                 if (!this.isLive()) return;
                 const srvTag = getCurrentServerLabel(slot);
                 try {
                     await fetch(this.gasUrl, {
-                        method: 'POST', redirect: 'follow',
+                        method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({ action:'logResult', empId: player?player.empId:'GUEST', name: player?player.name:'자율플레이', dept: player?player.dept:'-', prizeName: prize?`[${srvTag} / ${gameLabel}] ${prize.name}`:`[${srvTag} / ${gameLabel}] 실패/꽝`, ticketCode: ticketCode||'-', result: prize?'당첨':'실패' })
                     });
@@ -1675,7 +1730,7 @@
             }
             const tLock = `${MQTT_PREFIX}/${channelKey}/lock`, tReq = `${MQTT_PREFIX}/${channelKey}/req`, tAck = `${MQTT_PREFIX}/${channelKey}/ack/${myClientId}`, tCmd = `${MQTT_PREFIX}/${channelKey}/cmd`, tState = `${MQTT_PREFIX}/${channelKey}/state`, tAdmin = `${MQTT_PREFIX}/${channelKey}/admin`;
 
-            let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, currentHostGame = 'claw', hostPlayMode = 'event';
+            let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, hasSeenActivePlays = false, currentHostGame = 'claw', hostPlayMode = 'event';
             let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '1', kujiMaxNum = 700, kujiPeelOpen = false;
             let hbTimer = null, claimTimeout = null, lastWinVibeCode = '', qClockTimer = null;
 
@@ -1698,7 +1753,7 @@
                 }
                 if (connectedToHost) {
                     Net.pub(tCmd, { clientId: myClientId, type: markCompleted ? 'COMPLETE_SESSION' : 'LEAVE' });
-                    connectedToHost = false; isActiveTurn = false; inQueueWaiting = false; sessionStarted = false;
+                    connectedToHost = false; isActiveTurn = false; inQueueWaiting = false; sessionStarted = false; hasSeenActivePlays = false;
                 }
             };
 
@@ -1755,7 +1810,10 @@
             };
 
             const empInput = document.getElementById('jp-emp-id');
-            empInput.addEventListener('input', () => { empInput.value = empInput.value.toUpperCase(); });
+            if (empInput) {
+                empInput.addEventListener('input', () => { empInput.value = empInput.value.toUpperCase(); });
+                empInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lookupEmployeeLive(false); } });
+            }
 
             const lookupEmployeeLive = async (silent = false) => {
                 const empId = empInput.value.trim().toUpperCase(), msgEl = document.getElementById('jp-auth-msg');
@@ -1781,7 +1839,9 @@
                         ? '🚫 보유 행운권 0장 (참여 불가)'
                         : (isQueueMode ? '⏳ 대기열 등록 (진행 요원 확인 시 차감)' : '다음 (진행 요원 확인 화면으로) →');
                     msgEl.textContent = hasTicket ? '' : '보유한 행운권이 0장이라 참여할 수 없습니다.';
-                } catch (e) { msgEl.textContent = '구글 시트 연결 오류!'; }
+                } catch (e) {
+                    msgEl.textContent = e?.message || '구글 시트 연결 오류!';
+                }
             };
 
             const renderMobileKujiPrizes = () => {
@@ -1847,7 +1907,7 @@
                         document.getElementById('mc-queue-mode-banner').classList.toggle('hidden', !isQueueMode);
 
                         if (msg.resumedSession && currentHostGame !== 'kuji') {
-                            isActiveTurn = true; sessionStarted = true;
+                            isActiveTurn = true; sessionStarted = true; hasSeenActivePlays = (msg.playsLeft ?? 0) > 0;
                             document.getElementById('jp-hud-player').textContent = msg.player ? `${msg.player.name}님 (${msg.player.dept})` : '🎮 자율 플레이';
                             document.getElementById('jp-hud-plays').textContent = msg.playsLeft ?? 0;
                             showView('mc-joypad-view');
@@ -1914,7 +1974,10 @@
                 grabBtn.classList.remove('stop-urgent'); oled.classList.remove('win-glow');
 
                 const isIdle = (st.activeGame === 'claw' && st.phase === 'IDLE');
-                if (sessionStarted && isIdle && (st.playsLeft ?? 0) <= 0) {
+                if ((st.playsLeft ?? 0) > 0 || (st.phase && st.phase !== 'IDLE')) {
+                    hasSeenActivePlays = true;
+                }
+                if (sessionStarted && hasSeenActivePlays && isIdle && (st.playsLeft ?? 0) <= 0) {
                     releaseAndLeave(true);
                     showView('mc-done-view');
                     return;
@@ -1958,7 +2021,11 @@
                 }
             }
 
-            Net.connect(() => { Net.sub(tLock); Net.sub(tAck); Net.sub(tState); Net.sub(tAdmin); setTimeout(requestClaimOrQueue, 300); });
+            Net.connect(() => {
+                Net.sub(tLock); Net.sub(tAck); Net.sub(tState); Net.sub(tAdmin);
+                if (!connectedToHost) setTimeout(requestClaimOrQueue, 300);
+                else sendCmd('HEARTBEAT');
+            });
             document.getElementById('btn-mc-retry').addEventListener('click', requestClaimOrQueue);
             document.getElementById('btn-mc-leave-auth').addEventListener('click', () => { releaseAndLeave(false); setStatus('👋', '연결을 종료했습니다', '다시 참여하려면 아래 버튼을 눌러주세요.'); });
             document.getElementById('btn-mc-cancel-queue').addEventListener('click', () => { releaseAndLeave(false); setStatus('👋', '대기열 등록을 취소했습니다', '다시 참여하려면 아래 버튼을 눌러주세요.'); });
@@ -1991,34 +2058,23 @@
 
                 if (isFree) {
                     if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
-                    sessionStarted = true;
+                    sessionStarted = true; hasSeenActivePlays = false;
                     document.getElementById('jp-hud-player').textContent = '🎮 자율 플레이';
                     document.getElementById('jp-hud-plays').textContent = selectedPlays;
                     sendCmd('START_FREE_SESSION', { playCount: selectedPlays });
                     showView('mc-joypad-view');
                     return;
                 }
-
-                if (!foundEmp || selectedPlays < 1) { staffBtn.disabled = false; return; }
-                staffBtn.textContent = '⚡ 행운권 차감 및 조이패드 시작 중...';
-                try {
-                    const res = await SheetAPI.deductTickets(foundEmp.empId, selectedPlays);
-                    if (!res.ok) {
-                        errEl.textContent = res.error || '행운권이 부족합니다!';
-                        staffBtn.disabled = false;
-                        staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
-                        return;
-                    }
-                    if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
+                ...
                     foundEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - selectedPlays) };
-                    sessionStarted = true;
+                    sessionStarted = true; hasSeenActivePlays = false;
                     document.getElementById('jp-hud-player').textContent = `${foundEmp.name}님 (${foundEmp.dept})`;
                     document.getElementById('jp-hud-plays').textContent = selectedPlays;
                     sendCmd('START_SESSION', { employee: foundEmp, playCount: selectedPlays });
                     navigator.vibrate?.([40, 25, 60]);
                     showView('mc-joypad-view');
                 } catch (e) {
-                    errEl.textContent = '구글 시트 차감 오류! 다시 눌러주세요.';
+                    errEl.textContent = e?.message || '구글 시트 차감 오류! 다시 눌러주세요.';
                     staffBtn.disabled = false;
                     staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
                 }
@@ -2043,7 +2099,7 @@
                     sendCmd('ENQUEUE_SESSION', { employee: { empId: 'FREE', name: '자율참가자', dept: '자율체험' }, playCount: freeSelectedPlays, isFree: true });
                     return;
                 }
-                isActiveTurn = true; sessionStarted = true;
+                isActiveTurn = true; sessionStarted = true; hasSeenActivePlays = false;
                 document.getElementById('jp-hud-player').textContent = '🎮 자율 플레이';
                 document.getElementById('jp-hud-plays').textContent = freeSelectedPlays;
                 sendCmd('START_FREE_SESSION', { playCount: freeSelectedPlays });
@@ -2167,7 +2223,11 @@
                 if (topic === tAdmin && msg.type === 'CLEAR_COOLDOWN') localStorage.removeItem(cdKey);
                 if (topic === tAck) {
                     if (msg.gasUrl) SheetAPI.setUrl(msg.gasUrl);
-                    if (msg.cooldownCleared) { localStorage.removeItem(cdKey); showView('mc-dart-view'); return; }
+                    if (msg.cooldownCleared) {
+                        localStorage.removeItem(cdKey);
+                        if (!document.getElementById('mc-status-view').classList.contains('hidden')) showView('mc-dart-view');
+                        return;
+                    }
                     if (msg.cooldownBlocked) { setStatus('🔒', '연속 참여 제한 안내', msg.reason || '잠시 후 다시 참여해 주세요.'); return; }
                 }
             });
@@ -2197,7 +2257,9 @@
                         useBtn.textContent = '다음 (진행 요원 확인 후 1장 차감) →';
                         msgEl.textContent = '';
                     }
-                } catch (e) { msgEl.textContent = '구글 시트 연결 오류!'; }
+                } catch (e) {
+                    msgEl.textContent = e?.message || '구글 시트 연결 오류!';
+                }
             });
 
             // 1) 참가자: [다음] 클릭 -> 아직 차감하지 않고 소속·시간·예상 잔여 확인 화면으로 이동!
@@ -2244,7 +2306,11 @@
 
             document.getElementById('btn-mc-retry').addEventListener('click', bootCheck);
             document.getElementById('btn-mc-close-window')?.addEventListener('click', () => { window.close(); setStatus('🎉', '참여 완료', '이 브라우저 창을 닫아주세요.'); });
-            Net.connect(() => { Net.sub(tAck); Net.sub(tAdmin); setTimeout(bootCheck, 250); });
+            Net.connect(() => {
+                Net.sub(tAck); Net.sub(tAdmin);
+                const onWaitOrDone = !document.getElementById('mc-dart-wait-view').classList.contains('hidden') || !document.getElementById('mc-done-view').classList.contains('hidden');
+                if (!onWaitOrDone) setTimeout(bootCheck, 250);
+            });
             bootCheck();
         }
 
@@ -2919,7 +2985,20 @@
                 });
             },
 
-            getQrUrlForChannel(ch) { try { const u = new URL(window.location.href); u.search = ''; u.searchParams.set('mode','controller'); u.searchParams.set('ch',ch); return u.toString(); } catch (e) { return `https://your-site.pages.dev/?mode=controller&ch=${ch}`; } }
+            getQrUrlForChannel(ch) {
+                try {
+                    const u = new URL(window.location.href);
+                    u.search = '';
+                    u.searchParams.set('mode', 'controller');
+                    u.searchParams.set('ch', ch);
+                    if (SheetAPI.isLive() && SheetAPI.gasUrl !== DEFAULT_GAS_URL) {
+                        u.searchParams.set('gas', SheetAPI.gasUrl);
+                    }
+                    return u.toString();
+                } catch (e) {
+                    return `https://your-site.pages.dev/?mode=controller&ch=${ch}`;
+                }
+            }
         };
 
         function applySpectatorFastPacket(pkt) {
