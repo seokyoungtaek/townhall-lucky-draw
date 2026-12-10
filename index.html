@@ -2070,7 +2070,18 @@
                     showView('mc-joypad-view');
                     return;
                 }
-                ...
+
+                if (!foundEmp || selectedPlays < 1) { staffBtn.disabled = false; return; }
+                staffBtn.textContent = '⚡ 행운권 차감 및 조이패드 시작 중...';
+                try {
+                    const res = await SheetAPI.deductTickets(foundEmp.empId, selectedPlays);
+                    if (!res.ok) {
+                        errEl.textContent = res.error || '행운권이 부족합니다!';
+                        staffBtn.disabled = false;
+                        staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
+                        return;
+                    }
+                    if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
                     foundEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - selectedPlays) };
                     sessionStarted = true; hasSeenActivePlays = false;
                     document.getElementById('jp-hud-player').textContent = `${foundEmp.name}님 (${foundEmp.dept})`;
