@@ -215,7 +215,7 @@
             display: flex; align-items: center; justify-content: center; overflow: visible;
         }
         @keyframes jellyBounce { 0% { transform: scale(0.55) translateY(30px); opacity: 0; } 55% { transform: scale(1.06,0.95) translateY(-4px); opacity: 1; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
-        @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(620px) rotate(360deg); opacity: 0.2; } }
+        @keyframes confettiFall { 0% { transform: translateY(-24px) rotate(0deg); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
         .confetti-piece { position: absolute; pointer-events: none; animation: confettiFall linear infinite; }
         .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scroll::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.5); border-radius: 99px; }
@@ -483,7 +483,7 @@
                     <div class="shrink-0 mt-2 bg-slate-950/75 border border-white/15 rounded-xl px-3 py-1.5 flex items-center gap-2 overflow-x-auto custom-scroll"><span class="text-xs font-black text-amber-300 shrink-0">🏅 피날레 당첨자:</span><div id="finale-winners-strip" class="flex items-center gap-1.5 text-xs text-slate-300 whitespace-nowrap">아직 추첨 전입니다</div></div>
 
                     <div id="finale-peel-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/90 backdrop-blur-md flex-col items-center justify-center p-5 gap-4">
-                        <div id="finale-confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                        <div id="finale-confetti-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
                         <div class="text-center z-10"><div class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-200 text-xs font-black mb-1">🏆 2026 FINALE ICHIBAN KUJI</div><div id="finale-peel-prize-banner" class="title-font text-2xl sm:text-3xl text-yellow-300">👑 아이패드 Pro</div></div>
                         <div id="kuji-peel-card" class="kuji-peel-card z-10">
                             <div class="kuji-inner-reveal">
@@ -504,7 +504,7 @@
                 <!-- 1P PRIZE CELEBRATION OVERLAY -->
                 <div id="prize-overlay" class="prize-overlay absolute inset-0 z-40 hidden flex-col items-center justify-center overflow-hidden p-5">
                     <div class="sunburst-spin"></div>
-                    <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                    <div id="confetti-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
                     <div class="celebration-card">
                         <div class="celebration-inner">
                             <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white title-font text-2xl sm:text-3xl tracking-wide shadow-lg">
@@ -649,7 +649,7 @@
                 <!-- 2P PRIZE CELEBRATION OVERLAY -->
                 <div id="prize-overlay-p2" class="prize-overlay absolute inset-0 z-40 hidden flex-col items-center justify-center overflow-hidden p-5">
                     <div class="sunburst-spin"></div>
-                    <div id="confetti-layer-p2" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                    <div id="confetti-layer-p2" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
                     <div class="celebration-card">
                         <div class="celebration-inner">
                             <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 text-white title-font text-2xl sm:text-3xl tracking-wide shadow-lg">
@@ -1227,7 +1227,7 @@
                             </div>
                             <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-1 min-h-0">
                                 <div id="jp-monitor-badge" class="px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[11px] font-black mb-1">LIVE SYNC</div>
-                                <img id="jp-win-prize-img" class="hidden max-h-[86px] max-w-[140px] object-contain my-1 drop-shadow-[0_6px_14px_rgba(0,0,0,0.6)]" alt="">
+                                <img id="jp-win-prize-img" class="hidden max-h-[86px] max-w-[140px] object-contain my-1 drop-shadow-[0_6px_14px_rgba(0,0,0,0.6)]" alt=""><img id="jp-win-prize-img" class="hidden max-h-[155px] sm:max-h-[175px] max-w-[88%] w-auto object-contain my-0.5 drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)]" alt="">
                                 <div id="joypad-feedback-title" class="title-font text-xl sm:text-2xl text-white leading-snug">360° 스틱으로 조준!</div>
                                 <div id="joypad-feedback-sub" class="text-[11px] text-slate-300 mt-0.5 leading-snug">오른쪽 조이콘 초록 버튼으로 뽑기!</div>
                                 <button id="btn-jp-air-shake" type="button" class="mt-2.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-slate-950 font-black text-xs shadow-lg border border-yellow-200">
@@ -1939,12 +1939,13 @@
                         }
                     }
                     oled.classList.add('win-glow');
-                    badge.textContent = `✨ ${pObj.tier || '경품'} 당첨 축하합니다! ✨`;
+                    badge.textContent = `✨ ${pObj.tier || '경품'} 당첨! ✨`;
                     title.textContent = st.wonPrizeName || pObj.name || '상품 당첨!';
-                    sub.textContent = '오른쪽 [확인] 버튼을 눌러 계속하세요';
+                    sub.classList.add('hidden');
                     gLabel.textContent = '확인'; gSub.textContent = 'NEXT';
                     return;
                 }
+                sub.classList.remove('hidden');
                 if (winImgEl) winImgEl.classList.add('hidden');
                 if (st.activeGame === 'claw') {
                     if (st.phase === 'POWER_GAUGE') { badge.textContent = '⚡ 확률 UP 타이밍!'; title.textContent = '지금!! 중앙에 맞춰 스탑!'; sub.textContent = '확률 최대 +25% UP!!'; gLabel.textContent = '스탑!!'; gSub.textContent = 'STOP'; grabBtn.classList.add('stop-urgent'); }
@@ -2018,7 +2019,7 @@
 
             const jpBase = document.getElementById('jp-analog-base'), jpKnob = document.getElementById('jp-analog-knob');
             if (jpBase && jpKnob) {
-                let dragging = false, lastSent = 0;
+                let dragging = false, activePointerId = null, lastSent = 0, curVx = 0, curVz = 0, keepTimer = null, stopConfirmTimer = null;
                 const updateStick = (clientX, clientY, force = false) => {
                     const rect = jpBase.getBoundingClientRect();
                     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
@@ -2030,21 +2031,36 @@
                     const dist = Math.hypot(lx, ly);
                     if (dist > maxR) { lx = (lx / dist) * maxR; ly = (ly / dist) * maxR; }
                     jpKnob.style.transform = `translate(${lx}px, ${ly}px)`;
-                    const vx = Math.abs(lx) < 6 ? 0 : +(lx / maxR).toFixed(2);
-                    const vz = Math.abs(ly) < 6 ? 0 : +(ly / maxR).toFixed(2);
+                    curVx = Math.abs(lx) < 7 ? 0 : +(lx / maxR).toFixed(2);
+                    curVz = Math.abs(ly) < 7 ? 0 : +(ly / maxR).toFixed(2);
                     const now = performance.now();
-                    if (force || now - lastSent > 35) { lastSent = now; sendCmd('MOVE_XY', { x: vx, z: vz }); }
+                    if (force || now - lastSent > 40) { lastSent = now; sendCmd('MOVE_XY', { x: curVx, z: curVz }); }
                 };
                 const resetStick = () => {
-                    if (!dragging) return;
-                    dragging = false; jpKnob.classList.remove('active'); jpKnob.style.transform = 'translate(0px, 0px)';
+                    if (!dragging && curVx === 0 && curVz === 0) return;
+                    dragging = false; activePointerId = null; curVx = 0; curVz = 0;
+                    if (keepTimer) { clearInterval(keepTimer); keepTimer = null; }
+                    jpKnob.classList.remove('active'); jpKnob.style.transform = 'translate(0px, 0px)';
+                    // ★ 패킷 역전/유실 방지: 즉시 정지 + 80ms 후 확인 정지 이중 전송!
                     sendCmd('MOVE_XY', { x: 0, z: 0 });
+                    clearTimeout(stopConfirmTimer);
+                    stopConfirmTimer = setTimeout(() => { if (!dragging) sendCmd('MOVE_XY', { x: 0, z: 0 }); }, 80);
                 };
-                jpBase.addEventListener('pointerdown', e => { e.preventDefault(); dragging = true; jpKnob.classList.add('active'); jpBase.setPointerCapture?.(e.pointerId); navigator.vibrate?.(14); updateStick(e.clientX, e.clientY, true); });
-                jpBase.addEventListener('pointermove', e => { if (!dragging) return; e.preventDefault(); updateStick(e.clientX, e.clientY); });
-                jpBase.addEventListener('pointerup', resetStick); jpBase.addEventListener('pointercancel', resetStick);
+                jpBase.addEventListener('pointerdown', e => {
+                    e.preventDefault(); clearTimeout(stopConfirmTimer);
+                    dragging = true; activePointerId = e.pointerId;
+                    jpKnob.classList.add('active'); jpBase.setPointerCapture?.(e.pointerId);
+                    navigator.vibrate?.(14); updateStick(e.clientX, e.clientY, true);
+                    if (keepTimer) clearInterval(keepTimer);
+                    keepTimer = setInterval(() => { if (dragging) sendCmd('MOVE_XY', { x: curVx, z: curVz }); }, 110);
+                });
+                jpBase.addEventListener('pointermove', e => { if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return; e.preventDefault(); updateStick(e.clientX, e.clientY); });
+                jpBase.addEventListener('pointerup', resetStick);
+                jpBase.addEventListener('pointercancel', resetStick);
+                jpBase.addEventListener('lostpointercapture', resetStick);
+                window.addEventListener('pointerup', resetStick);
+                window.addEventListener('blur', resetStick);
             }
-
             document.getElementById('btn-jp-air-shake').addEventListener('click', () => { navigator.vibrate?.([35,20,35]); sendCmd('AIR_SHAKE', 1); });
             const grabEl = document.getElementById('joypad-grab');
             grabEl.addEventListener('pointerdown', e => { e.preventDefault(); grabEl.classList.add('pressed'); navigator.vibrate?.([25,20,25]); sendCmd('ACTION', 1); });
@@ -2397,6 +2413,23 @@
                     }
 
                     const cm = topic.match(new RegExp(`^${MQTT_PREFIX}/event_(S[1-4])/config$`));
+                    if (cm && msg.type === 'STOCK_SYNC' && msg.sender !== LOCAL_DEVICE_ID) {
+                        const sid = cm[1], gKey = msg.game || 'claw';
+                        const srv = CONFIG.serverSettings[sid];
+                        if (srv && srv.prizesByGame && Array.isArray(srv.prizesByGame[gKey])) {
+                            const tgt = srv.prizesByGame[gKey].find(p => (p.id && msg.prizeId && p.id === msg.prizeId) || p.name === msg.prizeName);
+                            if (tgt) {
+                                tgt.stock = Math.max(0, Number(msg.newStock) || 0);
+                                localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
+                                // 관리자 창이 이미 열려있다면 화면의 재고 숫자도 즉시 갱신!
+                                if (!document.getElementById('admin-modal').classList.contains('hidden') && adminEditingSrv === sid && adminEditingGame === gKey) {
+                                    draftServerSettings[sid] = JSON.parse(JSON.stringify(CONFIG.serverSettings[sid]));
+                                    renderPrizeEditor('admin-prize-list', draftServerSettings[sid].prizesByGame[gKey]);
+                                }
+                            }
+                        }
+                        return;
+                    }
                     if (cm && msg.ver && msg.ver > this.lastCfgVer && msg.sender !== LOCAL_DEVICE_ID) {
                         const sid = cm[1]; this.lastCfgVer = msg.ver;
                         const prevSrv = CONFIG.serverSettings[sid] || makeDefaultServerSetting();
@@ -2610,8 +2643,14 @@
                         document.getElementById('connect-modal').classList.add('hidden'); document.getElementById('connect-modal').classList.remove('flex');
                         this.publishLock(slot); this.updateRemoteHUD(slot); this.broadcastState(slot);
                     } else if (msg.type === 'MOVE_XY' && msg.value) {
-                        if (slot === 2) DualSlot2P.handleMove(Number(msg.value.x)||0, Number(msg.value.z)||0);
-                        else handleMoveInput(Number(msg.value.x)||0, Number(msg.value.z)||0);
+                        const mx = Number(msg.value.x) || 0, mz = Number(msg.value.z) || 0;
+                        if (slot === 2) {
+                            DualSlot2P.handleMove(mx, mz);
+                            DualSlot2P.state.lastRemoteMoveAt = (mx !== 0 || mz !== 0) ? performance.now() : 0;
+                        } else {
+                            handleMoveInput(mx, mz);
+                            STATE.lastRemoteMoveAt = (mx !== 0 || mz !== 0) ? performance.now() : 0;
+                        }
                     } else if (msg.type === 'ACTION') {
                         if (slot === 2) DualSlot2P.handleAction();
                         else handlePrimaryAction();
@@ -2679,6 +2718,20 @@
                     });
                 });
                 showToast('♻️ 모든 서버의 재참여 쿨다운 제한이 해제되었습니다!', 'super');
+            },
+
+            broadcastStockSync(sid, gameKey, prizeObj) {
+                if (!sid || !prizeObj) return;
+                Net.pub(`${MQTT_PREFIX}/event_${sid}/config`, {
+                    type: 'STOCK_SYNC',
+                    sender: LOCAL_DEVICE_ID,
+                    server: sid,
+                    game: gameKey || 'claw',
+                    prizeId: prizeObj.id || '',
+                    prizeName: prizeObj.name || '',
+                    newStock: Number(prizeObj.stock) || 0,
+                    ts: Date.now()
+                }, false);
             },
 
             pushLiveServerConfigs(changedServers = {}) {
@@ -3071,14 +3124,17 @@
 
         function consumePrizeStock(prize) {
             if (!prize) return;
-            const currentPool = getActivePrizes('claw');
-            const target = currentPool.find(p => p.id === prize.id || p.name === prize.name) || prize;
+            const gameKey = APP.activeGame || 'claw';
+            const currentPool = getActivePrizes(gameKey);
+            const target = currentPool.find(p => p === prize || (p.id && prize.id && p.id === prize.id) || (p.tier === prize.tier && p.name === prize.name)) || prize;
             const curStock = Number(target.stock);
             if (!Number.isNaN(curStock) && curStock > 0) {
                 target.stock = Math.max(0, curStock - 1);
                 prize.stock = target.stock;
                 if (APP.selectedMode === 'event') {
                     localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
+                    // ★ 다른 PC / 다른 브라우저 탭의 통합 관리자에도 차감된 재고를 실시간 동기화!
+                    ServerSync.broadcastStockSync(APP.selectedServer, gameKey, target);
                 }
             }
         }
@@ -3123,9 +3179,9 @@
                 c.body.angularVelocity.set((Math.random()-0.5)*14, (Math.random()-0.5)*14, (Math.random()-0.5)*14);
             });
             bedCapsData.forEach(b => {
-                b.vy = 7.5 + Math.random() * 9.5;
-                b.vrx = (Math.random() - 0.5) * 10;
-                b.vry = (Math.random() - 0.5) * 10;
+                b.vy = 13.0 + Math.random() * 9.5;
+                b.vrx = (Math.random() - 0.5) * 12;
+                b.vry = (Math.random() - 0.5) * 12;
             });
             updateAirShakeBtn(); showToast('💨 강력 에어블로우 발동!! 전체 캡슐이 공중으로 솟구칩니다!!', 'super'); ServerSync.broadcastState(1);
         }
@@ -3996,6 +4052,7 @@
                         activeMotion = true;
                     }
                 }
+                if (STATE.lastRemoteMoveAt && performance.now() - STATE.lastRemoteMoveAt > 280) { STATE.moveX = 0; STATE.moveZ = 0; STATE.lastRemoteMoveAt = 0; }
                 if (!STATE.waitingCapsulesSettle && !STATE.introClawActive && (STATE.moveX !== 0 || STATE.moveZ !== 0)) {
                     const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4));
                     const spdZ = spdX * 0.86;
@@ -4455,7 +4512,7 @@
                         const baseY = radius + Math.random() * Math.max(0.2, this.currentBedHeight - radius * 1.15);
                         const isSpec = Math.random() < 0.2;
                         const skinKey = isSpec ? (Math.random() < 0.65 ? 'specialGold' : 'specialBlack') : (Math.random() < 0.5 ? 'normalCyan' : 'normalCoral');
-                        this.bedCapsData.push({ x, baseY, y: baseY, z, skinKey, rx: (Math.random()-0.5)*1.2, ry: Math.random()*6.28, rz: (Math.random()-0.5)*1.2 });
+                        this.bedCapsData.push({ x, baseY, y: baseY, z, skinKey, vy: 0, rx: (Math.random()-0.5)*1.2, ry: Math.random()*6.28, rz: (Math.random()-0.5)*1.2, vrx: 0, vry: 0 });
                     }
                     this.buildBedMeshes(style, radius);
                     this.bedFloorBody = new CANNON.Body({ mass: 0, material: wallPhysMat, shape: new CANNON.Box(new CANNON.Vec3(BOX.width/2, this.currentBedHeight/2, BOX.depth/2)) });
@@ -4549,18 +4606,25 @@
             triggerAirShake() {
                 if (this.state.phase !== 'IDLE' || this.state.playsLeft <= 0 || this.state.airShakeUsed) return;
                 this.state.airShakeUsed = true;
+                this.state.bedWaveTimer = 2.1;
                 SoundFX.airShake();
                 const shell = document.getElementById('kiosk-shell-p2');
                 if (shell) { shell.classList.remove('shake-anim'); void shell.offsetWidth; shell.classList.add('shake-anim'); }
                 this.capsules.forEach(c => {
                     c.body.wakeUp?.();
-                    c.body.velocity.set((Math.random()-0.5)*6.5, 15 + Math.random()*5, (Math.random()-0.5)*5.0);
+                    const vy = c.isSpecial ? (19.5 + Math.random()*3.0) : (14.0 + Math.random()*5.0);
+                    c.body.velocity.set((Math.random()-0.5)*6.5, vy, (Math.random()-0.5)*5.0);
                     c.body.angularVelocity.set((Math.random()-0.5)*14, (Math.random()-0.5)*14, (Math.random()-0.5)*14);
                 });
-                showToast('💨 [2P] 강력 에어블로우 발동!!', 'super', 2);
+                // ★ 2P 바닥에 깔린 전체 더미 캡슐도 함께 공중으로 점프 & 회전!
+                this.bedCapsData.forEach(b => {
+                    b.vy = 13.0 + Math.random() * 9.5;
+                    b.vrx = (Math.random() - 0.5) * 12;
+                    b.vry = (Math.random() - 0.5) * 12;
+                });
+                showToast('💨 [2P] 강력 에어블로우 발동!! 전체 캡슐 점프!!', 'super', 2);
                 ServerSync.broadcastState(2);
             },
-
             handleAction() {
                 if (this.state.phase === 'REVEALING') {
                     this.closeReveal();
@@ -4722,6 +4786,25 @@
                         this.targetRingMesh.position.set(hx, hitY, hz); this.targetRingMesh.visible = showAim;
                     }
 
+                    // ★ 2P 바닥 더미 캡슐 판 띄우기 애니메이션 업데이트
+                    if (this.state.bedWaveTimer > 0) {
+                        this.state.bedWaveTimer = Math.max(0, this.state.bedWaveTimer - dt);
+                        if (this.bedLowerMesh && this.bedUpperMesh && this.bedCapsData.length > 0) {
+                            for (let i = 0; i < this.bedCapsData.length; i++) {
+                                const b = this.bedCapsData[i];
+                                b.vy = (b.vy || 0) - 24.0 * sDt;
+                                b.y += b.vy * sDt;
+                                if (b.y < b.baseY) { b.y = b.baseY; b.vy = -b.vy * 0.28; b.vrx *= 0.6; b.vry *= 0.6; }
+                                b.rx += (b.vrx || 0) * sDt; b.ry += (b.vry || 0) * sDt;
+                                _bedDummy.position.set(b.x, b.y, b.z); _bedDummy.rotation.set(b.rx, b.ry, b.rz); _bedDummy.updateMatrix();
+                                this.bedLowerMesh.setMatrixAt(i, _bedDummy.matrix); this.bedUpperMesh.setMatrixAt(i, _bedDummy.matrix);
+                                if (this.bedAccentMesh) this.bedAccentMesh.setMatrixAt(i, _bedDummy.matrix);
+                            }
+                            this.bedLowerMesh.instanceMatrix.needsUpdate = true; this.bedUpperMesh.instanceMatrix.needsUpdate = true;
+                            if (this.bedAccentMesh) this.bedAccentMesh.instanceMatrix.needsUpdate = true;
+                        }
+                    }
+
                     if (this.state.phase === 'IDLE') {
                         if (this.state.waitingCapsulesSettle) {
                             this.state.introSettleElapsed += dt;
@@ -4744,6 +4827,7 @@
                             if (d <= step) { this.clawPos.x = 0.6; this.clawPos.y = BOX.clawTopY; this.clawPos.z = 0.0; this.state.introClawActive = false; }
                             else { this.clawPos.x += (dx/d)*step; this.clawPos.y += (dy/d)*step; this.clawPos.z += (dz/d)*step; }
                         }
+                        if (this.state.lastRemoteMoveAt && performance.now() - this.state.lastRemoteMoveAt > 280) { this.state.moveX = 0; this.state.moveZ = 0; this.state.lastRemoteMoveAt = 0; }
                         if (!this.state.waitingCapsulesSettle && !this.state.introClawActive && (this.state.moveX !== 0 || this.state.moveZ !== 0)) {
                             const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4)), spdZ = spdX * 0.86;
                             const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, this.clawPos.x + this.state.moveX * spdX * dt));
@@ -5280,6 +5364,18 @@
         }
 
         function openAdminModal() {
+            // ★ 다른 탭에서 당첨되어 줄어든 최신 재고를 localStorage에서 즉시 동기화!
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_CFG);
+                if (raw) {
+                    const latest = JSON.parse(raw);
+                    if (latest && latest.serverSettings) {
+                        ['S1','S2','S3','S4'].forEach(s => {
+                            if (latest.serverSettings[s]) CONFIG.serverSettings[s] = ensurePrizesByGame({ ...makeDefaultServerSetting(), ...latest.serverSettings[s] });
+                        });
+                    }
+                }
+            } catch (e) {}
             document.getElementById('admin-title').value = CONFIG.eventTitle; document.getElementById('admin-footer-brand').value = CONFIG.footerBrand || 'CJ MEZZOMEDIA\n× DXE';
             document.getElementById('admin-title-color').value = CONFIG.titleColor || '#ffffff';
             document.getElementById('admin-title-size').value = CONFIG.titleSize || 30;
@@ -5298,7 +5394,7 @@
             ['S1','S2','S3','S4'].forEach(s => { document.getElementById(`admin-srv-${s}`).value = CONFIG.servers[s] || s; });
             document.getElementById('admin-gas-url').value = SheetAPI.gasUrl || '';
             draftServerSettings = JSON.parse(JSON.stringify(CONFIG.serverSettings));
-            loadDraftSrvToDOM('S1'); updateSheetBadge(); renderAdminServersTab();
+            loadDraftSrvToDOM(APP.selectedServer || 'S1'); updateSheetBadge(); renderAdminServersTab();
             const m = document.getElementById('admin-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function openFreeConfigModal() {
