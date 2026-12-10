@@ -31,6 +31,33 @@
         .editorial-game-card { background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03)); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 18px 40px rgba(0,0,0,0.35); transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), border-color 0.25s, background 0.25s; }
         .editorial-game-card:hover { transform: translateY(-4px) translateX(6px); border-color: rgba(255,255,255,0.45); background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06)); }
 
+        /* ★ LIVING EVENT HERO SHOWCASE CARD */
+        .hero-live-panel {
+            position: relative; overflow: hidden;
+            background: linear-gradient(145deg, rgba(255,255,255,0.11) 0%, rgba(15,23,42,0.58) 55%, rgba(56,189,248,0.12) 100%);
+            backdrop-filter: blur(22px);
+            border: 1.5px solid rgba(255,255,255,0.22);
+            box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.35);
+        }
+        .hero-live-panel::before {
+            content: ''; position: absolute; inset: -60% -40%;
+            background: conic-gradient(from 0deg, transparent 0deg 110deg, rgba(56,189,248,0.22) 160deg, rgba(244,63,94,0.22) 220deg, rgba(251,191,36,0.2) 270deg, transparent 320deg);
+            animation: heroAuroraSpin 14s linear infinite; pointer-events: none;
+        }
+        .hero-shimmer-line {
+            position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+            background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.14) 50%, transparent 80%);
+            animation: heroShimmer 5.5s ease-in-out infinite; pointer-events: none;
+        }
+        .hero-orb-badge {
+            animation: heroBreathing 3.6s ease-in-out infinite;
+            background: radial-gradient(circle at 30% 25%, rgba(254,240,138,0.95), rgba(244,63,94,0.82) 52%, rgba(56,189,248,0.78) 100%);
+            box-shadow: 0 0 42px rgba(244,63,94,0.45), 0 0 22px rgba(56,189,248,0.45), inset 0 2px 10px rgba(255,255,255,0.8);
+        }
+        @keyframes heroAuroraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes heroShimmer { 0%, 40% { left: -120%; } 70%, 100% { left: 150%; } }
+        @keyframes heroBreathing { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.04); } }
+
         /* 2. FULL-HEIGHT DESKTOP F11 STAGE + 1P / 2P DUAL LAYOUT */
         .stage-wrap { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px 16px; gap: 14px; }
         .floating-side-logo { display: none; flex: 1; height: 100%; align-items: center; justify-content: center; padding: 0 16px; pointer-events: none; }
@@ -218,11 +245,11 @@
     <div id="hero-bg" class="hero-bg" aria-hidden="true"></div>
     <canvas id="lobby-3d-canvas"></canvas>
 
-    <!-- VIEW 1: CLEAN CENTERED EDITORIAL LOBBY (로고 + 타이틀 + 3개 게임 메뉴) -->
+    <!-- VIEW 1: LIVING 2-COLUMN HERO LOBBY (좌측 라이브 히어로 쇼케이스 + 우측 타이틀 & 3개 게임 메뉴) -->
     <div id="lobby-screen" class="lobby-screen custom-scroll">
-        <div class="w-full max-w-4xl mx-auto flex flex-col items-center text-center space-y-8 py-4">
-            <!-- 상단 브랜드 로고 바 & 통합 관리자 버튼 -->
-            <div class="w-full flex items-center justify-between gap-4">
+        <div class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <!-- 좌측 패널: 브랜드 로고 + 살아 숨 쉬는 LIVE 행사 히어로 카드 -->
+            <div class="lg:col-span-5 flex flex-col items-center lg:items-start space-y-5">
                 <div class="flex items-center gap-4">
                     <img id="lobby-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" class="h-8 sm:h-9 object-contain" onerror="this.style.display='none';document.getElementById('lobby-logo-cj-fb').classList.remove('hidden');">
                     <span id="lobby-logo-cj-fb" class="hidden brand-en font-black text-lg tracking-widest text-white">CJ MEZZOMEDIA</span>
@@ -230,54 +257,97 @@
                     <img id="lobby-logo-dxe" src="./logo_dxe.png" alt="DXE" class="h-8 sm:h-9 object-contain" onerror="this.style.display='none';document.getElementById('lobby-logo-dxe-fb').classList.remove('hidden');">
                     <span id="lobby-logo-dxe-fb" class="hidden brand-en font-black text-lg tracking-widest text-cyan-300">DXE</span>
                 </div>
-                <button id="btn-lobby-admin" type="button" class="shrink-0 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-amber-200 font-bold text-xs sm:text-sm">⚙️ 통합 관리자</button>
+
+                <!-- ★ 살아 숨 쉬는 라이브 이벤트 히어로 카드 -->
+                <div class="hero-live-panel w-full rounded-[32px] p-6 sm:p-7 space-y-6">
+                    <div class="hero-shimmer-line"></div>
+                    <div class="relative z-10 flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/25 border border-rose-400/60 text-rose-200 text-xs font-black tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>ON AIR · LIVE EVENT
+                        </span>
+                        <span id="lobby-live-clock" class="font-mono text-xs font-black text-cyan-200 bg-slate-950/60 px-3 py-1 rounded-full border border-white/15">00:00:00</span>
+                    </div>
+
+                    <div class="relative z-10 flex flex-col items-center text-center py-3 space-y-4">
+                        <div class="hero-orb-badge w-24 h-24 rounded-[28px] flex items-center justify-center text-5xl">✨</div>
+                        <div class="space-y-1.5">
+                            <div class="brand-en text-[11px] font-black tracking-[0.3em] text-amber-300 uppercase">GRAND LUCKY DRAW FESTIVAL</div>
+                            <div class="title-font text-3xl sm:text-4xl text-white leading-tight drop-shadow">
+                                행운의 주인공은<br>
+                                <span class="bg-gradient-to-r from-amber-300 via-rose-300 to-cyan-300 bg-clip-text text-transparent">바로 당신입니다!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 행사 핵심 하이라이트 3 스탯 -->
+                    <div class="relative z-10 grid grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-slate-950/60 border border-white/15 rounded-2xl p-3">
+                            <div class="text-xl">🎟️</div>
+                            <div class="text-[11px] font-black text-white mt-1">행운권 연동</div>
+                            <div class="text-[10px] text-cyan-300 font-bold">중앙 실시간 통제</div>
+                        </div>
+                        <div class="bg-slate-950/60 border border-white/15 rounded-2xl p-3">
+                            <div class="text-xl">👥</div>
+                            <div class="text-[11px] font-black text-white mt-1">1P · 2P 듀얼</div>
+                            <div class="text-[10px] text-rose-300 font-bold">초고속 동시 진행</div>
+                        </div>
+                        <div class="bg-slate-950/60 border border-white/15 rounded-2xl p-3">
+                            <div class="text-xl">📱</div>
+                            <div class="text-[11px] font-black text-white mt-1">스마트 QR</div>
+                            <div class="text-[10px] text-amber-300 font-bold">대기열 · 즉시 인증</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 text-xs font-semibold text-slate-300/90 pl-1">
+                    <span id="lobby-mqtt-badge" class="text-amber-300">● 실시간 서버 연결 중...</span><span class="opacity-30">•</span><span>Google Sheets 행운권 실시간 연동</span>
+                </div>
             </div>
 
-            <!-- 메인 타이틀 -->
-            <div class="space-y-3">
-                <div class="brand-en text-xs sm:text-sm font-bold tracking-[0.28em] text-cyan-300 uppercase">2026 YEAR-END TOWN HALL EVENT</div>
-                <h1 id="lobby-event-title" class="title-font text-4xl sm:text-5xl xl:text-[56px] text-white leading-[1.18] tracking-tight">
-                    2026 CJ메조미디어<br>연말 타운홀 미팅 <span class="bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent">&lt;럭키드로우&gt;</span>
-                </h1>
-                <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">진행할 이벤트 프로그램을 선택해 바로 입장하세요.</p>
-            </div>
+            <!-- 우측 패널: 메인 행사 타이틀 + 관리자 버튼 + 3개 게임 메뉴 -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="brand-en text-xs sm:text-sm font-bold tracking-[0.28em] text-cyan-300 uppercase">2026 YEAR-END TOWN HALL EVENT</div>
+                        <h1 id="lobby-event-title" class="title-font text-4xl sm:text-5xl xl:text-[54px] text-white leading-[1.16] tracking-tight">
+                            2026 CJ메조미디어<br>연말 타운홀 미팅 <span class="bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent">&lt;럭키드로우&gt;</span>
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">진행할 이벤트 프로그램을 선택하면 <span class="text-white font-bold">운영 모드</span>, <span class="text-white font-bold">인원</span>, <span class="text-white font-bold">서버</span>를 설정해 바로 입장합니다.</p>
+                    </div>
+                    <button id="btn-lobby-admin" type="button" class="shrink-0 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-amber-200 font-bold text-xs sm:text-sm">⚙️ 통합 관리자</button>
+                </div>
 
-            <!-- 3개 게임 메뉴 카드 -->
-            <div class="w-full space-y-3.5 text-left">
-                <button data-select-game="claw" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5">
-                    <div class="flex items-center gap-5">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-blue-600/30 border border-cyan-300/40 flex items-center justify-center text-4xl shrink-0">🕹️</div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">스크린 랜덤 뽑기</span><span class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 text-xs font-bold">1인용 · 2인용 듀얼 · QR 스마트 대기열</span></div>
-                            <p class="text-sm text-slate-300 mt-1.5 leading-snug">360° 스틱 입체 조준과 QR 사전 대기열 접수로 딜레이 없이 즐기는 리얼 3D 랜덤 뽑기</p>
-                        </div>
-                    </div><span class="text-2xl font-light text-white/60 shrink-0">→</span>
-                </button>
+                <div class="space-y-3.5">
+                    <button data-select-game="claw" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5">
+                        <div class="flex items-center gap-5">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-blue-600/30 border border-cyan-300/40 flex items-center justify-center text-4xl shrink-0">🕹️</div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">스크린 랜덤 뽑기</span><span class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 text-xs font-bold">1인용 · 2인용 듀얼 · QR 스마트 대기열</span></div>
+                                <p class="text-sm text-slate-300 mt-1.5 leading-snug">360° 스틱 입체 조준과 QR 사전 대기열 접수로 딜레이 없이 즐기는 리얼 3D 랜덤 뽑기</p>
+                            </div>
+                        </div><span class="text-2xl font-light text-white/60 shrink-0">→</span>
+                    </button>
 
-                <button data-select-game="dart" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5 !border-rose-300/35">
-                    <div class="flex items-center gap-5">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-400/25 to-pink-600/30 border border-rose-300/45 flex items-center justify-center text-4xl shrink-0">🎯</div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">다트 챌린지</span><span class="px-2.5 py-0.5 rounded-full bg-rose-400/20 border border-rose-300/45 text-rose-200 text-xs font-bold">남자용 QR · 여자용 QR · 행운권 1장 즉시 차감</span></div>
-                            <p class="text-sm text-slate-300 mt-1.5 leading-snug">남/여 전용 QR 인증으로 행운권 1장을 즉시 차감하고 진행 요원이 확인하는 오프라인 다트 부스</p>
-                        </div>
-                    </div><span class="text-2xl font-light text-rose-200/80 shrink-0">→</span>
-                </button>
+                    <button data-select-game="dart" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5 !border-rose-300/35">
+                        <div class="flex items-center gap-5">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-400/25 to-pink-600/30 border border-rose-300/45 flex items-center justify-center text-4xl shrink-0">🎯</div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">다트 챌린지</span><span class="px-2.5 py-0.5 rounded-full bg-rose-400/20 border border-rose-300/45 text-rose-200 text-xs font-bold">남자용 QR · 여자용 QR · 행운권 1장 차감</span></div>
+                                <p class="text-sm text-slate-300 mt-1.5 leading-snug">남/여 전용 QR 인증으로 행운권 1장을 즉시 차감하고 진행 요원이 확인하는 오프라인 다트 부스</p>
+                            </div>
+                        </div><span class="text-2xl font-light text-rose-200/80 shrink-0">→</span>
+                    </button>
 
-                <button data-select-game="kuji" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5 !border-amber-300/35">
-                    <div class="flex items-center gap-5">
-                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/30 to-orange-600/30 border border-amber-300/50 flex items-center justify-center text-4xl shrink-0">🏆</div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">피날레 이치방 쿠지</span><span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-xs font-bold">GRAND FINALE · 최대 700장</span></div>
-                            <p class="text-sm text-slate-300 mt-1.5 leading-snug">임직원 전체 쿠지 보드에서 경품과 번호를 선택해 쫙! 뜯어내는 대상자 추첨</p>
-                        </div>
-                    </div><span class="text-2xl font-light text-amber-200/80 shrink-0">→</span>
-                </button>
-            </div>
-
-            <!-- 하단 서버 연결 상태 -->
-            <div class="flex items-center gap-3 text-xs font-semibold text-slate-300/90 pt-2">
-                <span id="lobby-mqtt-badge" class="text-amber-300">● 실시간 서버 연결 중...</span><span class="opacity-30">•</span><span>Google Sheets 행운권 실시간 중앙 통제 연동</span>
+                    <button data-select-game="kuji" class="editorial-game-card w-full text-left p-5 sm:p-6 rounded-3xl flex items-center justify-between gap-5 !border-amber-300/35">
+                        <div class="flex items-center gap-5">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/30 to-orange-600/30 border border-amber-300/50 flex items-center justify-center text-4xl shrink-0">🏆</div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">피날레 이치방 쿠지</span><span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-xs font-bold">GRAND FINALE · 최대 700장</span></div>
+                                <p class="text-sm text-slate-300 mt-1.5 leading-snug">임직원 전체 쿠지 보드에서 경품과 번호를 선택해 쫙! 뜯어내는 대상자 추첨</p>
+                            </div>
+                        </div><span class="text-2xl font-light text-amber-200/80 shrink-0">→</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1662,14 +1732,16 @@
                     const res = await SheetAPI.verifyEmployee(empId);
                     if (!res.ok) { document.getElementById('jp-emp-info').classList.add('hidden'); msgEl.textContent = res.error || '조회 실패'; return; }
                     foundEmp = res.employee;
-                    selectedPlays = foundEmp.tickets > 0 ? Math.min(Math.max(1, selectedPlays), foundEmp.tickets) : 0;
+                    const tCnt = Math.max(0, Number(foundEmp.tickets) || 0);
+                    selectedPlays = tCnt > 0 ? Math.min(Math.max(1, selectedPlays), tCnt) : 0;
                     document.getElementById('jp-emp-name').textContent = foundEmp.name;
                     document.getElementById('jp-emp-dept').textContent = `${foundEmp.dept} · 사번 ${foundEmp.empId}`;
-                    document.getElementById('jp-emp-tickets').textContent = foundEmp.tickets;
+                    document.getElementById('jp-emp-tickets').textContent = tCnt;
                     document.getElementById('jp-play-count').textContent = selectedPlays;
                     document.getElementById('jp-emp-info').classList.remove('hidden');
-                    cconst startBtn = document.getElementById('btn-jp-start');
-                    const hasTicket = Number(foundEmp.tickets) >= 1;
+
+                    const startBtn = document.getElementById('btn-jp-start');
+                    const hasTicket = tCnt >= 1;
                     startBtn.disabled = !hasTicket;
                     startBtn.style.opacity = hasTicket ? '1' : '0.4';
                     startBtn.textContent = !hasTicket
@@ -5920,6 +5992,8 @@
                 document.getElementById('mobile-controller-root')?.remove();
                 hydrateSavedGlobalConfig();
                 applyBrandLogos(); initLobby3D(); renderLobbyFloatingPrizes(); bindDesktopEvents(); ServerSync.initLobbyListener();
+                const tickClock = () => { const el = document.getElementById('lobby-live-clock'); if (el) el.textContent = new Date().toLocaleTimeString('ko-KR', { hour12: false }); };
+                tickClock(); setInterval(tickClock, 1000);
             }
         };
     </script>
