@@ -1180,24 +1180,49 @@
             </div>
         </div>
 
-        <!-- ★ VIEW B-2: 스마트 대기열 대기 화면 (내 순번 실시간 표시 & 내 차례 시 자동 조이콘 전환!) -->
-        <div id="mc-queue-view" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center">
-            <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border-2 border-amber-400/60 rounded-3xl p-6 space-y-4 shadow-2xl">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-200 text-xs font-black">
+        <!-- ★ VIEW B-2: 스마트 대기열 & 진행 요원(관리자) 확인 시 행운권 차감 화면 -->
+        <div id="mc-queue-view" class="hidden w-full h-full flex flex-col items-center justify-center p-5 text-center overflow-y-auto">
+            <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border-2 border-amber-400/60 rounded-3xl p-5 space-y-3.5 shadow-2xl">
+                <div id="mc-q-status-pill" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-200 text-xs font-black">
                     <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
-                    <span>스마트 대기열 접수 완료</span>
+                    <span id="mc-q-status-label">대기열 접수 완료 (아직 차감 전)</span>
                 </div>
-                <div class="py-2">
-                    <div class="text-xs text-sky-200 font-bold">현재 내 대기 순번</div>
-                    <div class="title-font text-6xl text-yellow-300 my-1 drop-shadow"><span id="mc-q-pos">1</span>번째</div>
-                    <div id="mc-q-player-summary" class="text-sm font-black text-white mt-1">홍길동님 · 2회 예약됨</div>
+
+                <!-- 실시간 대기 순번 표시 -->
+                <div class="py-1">
+                    <div class="text-[11px] text-sky-200 font-bold">현재 내 순서</div>
+                    <div id="mc-q-pos-wrap" class="title-font text-4xl sm:text-5xl text-yellow-300 my-0.5 drop-shadow"><span id="mc-q-pos">바로 시작!</span></div>
+                    <div id="mc-q-player-summary" class="text-base font-black text-white mt-1">서경택님 (인사팀)</div>
+                    <div id="mc-q-empid" class="text-[11px] font-bold text-slate-300">사번 E100767</div>
                 </div>
-                <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-3.5 text-xs text-slate-200 leading-relaxed">
-                    앞 참가자의 플레이가 끝나는 즉시<br>
-                    <span class="text-emerald-300 font-black">자동으로 행운권이 차감되며 조이콘 패드가 열립니다!</span><br>
-                    <span class="text-[11px] text-amber-200 mt-1 block">⚠️ 화면을 닫지 말고 잠시만 기다려주세요.</span>
+
+                <!-- 시간대 / 사용 예정 / 차감 후 예상 잔여 행운권 -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-2.5">
+                        <div class="text-[10px] text-slate-400 font-bold">현재 시간</div>
+                        <div id="mc-q-time" class="font-mono font-black text-xs text-amber-300 mt-1">18:30:12</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-2.5">
+                        <div class="text-[10px] text-slate-400 font-bold">사용 예정</div>
+                        <div id="mc-q-use" class="font-black text-sm text-rose-300 mt-0.5">3장</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-2.5">
+                        <div class="text-[10px] text-slate-400 font-bold">예상 잔여</div>
+                        <div id="mc-q-remain" class="font-black text-sm text-emerald-300 mt-0.5">97장</div>
+                    </div>
                 </div>
-                <button id="btn-mc-cancel-queue" type="button" class="w-full py-3 rounded-2xl bg-white/10 hover:bg-rose-500/30 border border-white/20 text-slate-200 font-bold text-xs">대기열 취소하고 나가기</button>
+
+                <div id="mc-q-guide-box" class="bg-amber-500/20 border border-amber-300/60 rounded-2xl p-3 text-xs text-amber-100 font-bold leading-relaxed">
+                    진행 요원(관리자)에게 이 화면을 보여주세요!<br>
+                    <b>진행 요원이 아래 확인 버튼을 누르면 행운권이 차감되며 시작됩니다.</b>
+                </div>
+
+                <!-- ★ 내 차례일 때 활성화되는 진행 요원 확인 & 행운권 차감 시작 버튼 -->
+                <button id="btn-mc-staff-deduct-start" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-95 text-slate-950 font-black text-base shadow-xl border-2 border-white/70">
+                    👮 관리자 확인 완료 (행운권 차감 & 시작)
+                </button>
+                <div id="mc-q-err-msg" class="text-xs font-bold text-rose-300 min-h-[14px]"></div>
+                <button id="btn-mc-cancel-queue" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-rose-500/30 border border-white/20 text-slate-200 font-bold text-xs">취소하고 나가기</button>
             </div>
         </div>
 
@@ -1218,23 +1243,23 @@
                     </div>
                     <div class="switch-oled-bezel">
                         <div id="switch-oled-screen" class="switch-oled-screen">
-                            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 shrink-0">
+                            <div id="jp-oled-top" class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 shrink-0">
                                 <div class="flex items-center gap-1.5 min-w-0"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span id="jp-hud-player" class="text-xs font-black text-yellow-300 truncate">자율 플레이</span></div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/40 text-[11px] font-black text-sky-200">남은 <span id="jp-hud-plays" class="text-white">0</span>회</span>
                                     <button id="btn-jp-end-session" type="button" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-black text-slate-300">종료</button>
                                 </div>
                             </div>
-                            <div class="flex-1 flex flex-col items-center justify-center text-center px-2 py-1 min-h-0">
-                                <div id="jp-monitor-badge" class="px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[11px] font-black mb-1">LIVE SYNC</div>
-                                <img id="jp-win-prize-img" class="hidden max-h-[86px] max-w-[140px] object-contain my-1 drop-shadow-[0_6px_14px_rgba(0,0,0,0.6)]" alt=""><img id="jp-win-prize-img" class="hidden max-h-[155px] sm:max-h-[175px] max-w-[88%] w-auto object-contain my-0.5 drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)]" alt="">
-                                <div id="joypad-feedback-title" class="title-font text-xl sm:text-2xl text-white leading-snug">360° 스틱으로 조준!</div>
-                                <div id="joypad-feedback-sub" class="text-[11px] text-slate-300 mt-0.5 leading-snug">오른쪽 조이콘 초록 버튼으로 뽑기!</div>
-                                <button id="btn-jp-air-shake" type="button" class="mt-2.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-slate-950 font-black text-xs shadow-lg border border-yellow-200">
+                            <div class="flex-1 flex flex-col items-center justify-center text-center px-1 py-0.5 min-h-0 overflow-hidden">
+                                <div id="jp-monitor-badge" class="px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[11px] font-black mb-1 shrink-0">LIVE SYNC</div>
+                                <img id="jp-win-prize-img" class="hidden flex-1 min-h-0 w-[96%] max-h-[72%] object-contain my-0.5 drop-shadow-[0_12px_26px_rgba(0,0,0,0.85)]" alt="">
+                                <div id="joypad-feedback-title" class="title-font text-xl sm:text-2xl text-white leading-tight shrink-0">360° 스틱으로 조준!</div>
+                                <div id="joypad-feedback-sub" class="text-[11px] text-slate-300 mt-0.5 leading-snug shrink-0">오른쪽 조이콘 초록 버튼으로 뽑기!</div>
+                                <button id="btn-jp-air-shake" type="button" class="mt-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-slate-950 font-black text-xs shadow-lg border border-yellow-200 shrink-0">
                                     💨 판 띄우기 (1회 찬스)
                                 </button>
                             </div>
-                            <div class="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-bold shrink-0"><span>CJ MEZZOMEDIA × DXE</span><span class="text-emerald-400">● 1:1 CONNECTED</span></div>
+                            <div id="jp-oled-bottom" class="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-bold shrink-0"><span>CJ MEZZOMEDIA × DXE</span><span class="text-emerald-400">● 1:1 CONNECTED</span></div>
                         </div>
                     </div>
                     <div class="joycon-right">
@@ -1306,26 +1331,31 @@
         <div id="mc-dart-wait-view" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center">
             <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border-2 border-emerald-400 rounded-3xl p-6 space-y-4 shadow-2xl">
                 <div class="text-5xl">🎯</div>
-                <div class="inline-block px-4 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-black">✅ 행운권 1장 차감 완료!</div>
+                <div class="inline-block px-4 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">⏳ 진행 요원 확인 대기 (아직 차감 전)</div>
                 <h2 id="mc-dart-done-name" class="title-font text-3xl text-white">서경택님</h2>
                 <div id="mc-dart-done-zone" class="text-xs font-black text-cyan-300">👨 남자 다트 챌린지</div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-3">
-                        <div class="text-[10px] text-slate-400 font-bold">사용 시간대</div>
-                        <div id="mc-dart-done-time" class="font-mono font-black text-lg text-amber-300 mt-0.5">18:30:12</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-2.5">
+                        <div class="text-[10px] text-slate-400 font-bold">현재 시간</div>
+                        <div id="mc-dart-done-time" class="font-mono font-black text-xs text-amber-300 mt-1">18:30:12</div>
                     </div>
-                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-3">
-                        <div class="text-[10px] text-slate-400 font-bold">차감 후 잔여 행운권</div>
-                        <div id="mc-dart-done-remain" class="font-black text-xl text-emerald-300 mt-0.5">99장</div>
+                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-2.5">
+                        <div class="text-[10px] text-slate-400 font-bold">사용 예정</div>
+                        <div class="font-black text-sm text-rose-300 mt-0.5">1장</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-2.5">
+                        <div class="text-[10px] text-slate-400 font-bold">예상 잔여</div>
+                        <div id="mc-dart-done-remain" class="font-black text-sm text-emerald-300 mt-0.5">99장</div>
                     </div>
                 </div>
                 <div class="bg-amber-500/20 border border-amber-300/60 rounded-2xl p-3 text-xs text-amber-100 font-bold leading-relaxed">
                     진행 요원에게 이 화면을 보여주세요!<br>
-                    <b>진행 요원(관리자)이 아래 버튼을 직접 누릅니다.</b>
+                    <b>진행 요원이 아래 확인 버튼을 누르면 행운권 1장이 차감됩니다.</b>
                 </div>
                 <button id="btn-mc-dart-admin-confirm" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-95 text-slate-950 font-black text-base shadow-xl border-2 border-white/60">
-                    👮 관리자 확인 완료 (진행 요원 터치)
+                    👮 관리자 확인 완료 (행운권 1장 차감)
                 </button>
+                <div id="mc-dart-confirm-err" class="text-xs font-bold text-rose-300 min-h-[14px]"></div>
             </div>
         </div>
         <!-- ★ VIEW D: 플레이 종료 & 연속 대기열 재진입 방어 화면 -->
@@ -1664,7 +1694,6 @@
             ['hero-bg','lobby-3d-canvas','lobby-screen','entry-modal','stage-wrap','dart-stage-wrap','pin-modal','connect-modal','admin-modal','free-config-modal'].forEach(id => document.getElementById(id)?.remove());
             document.getElementById('mobile-controller-root').classList.remove('hidden');
             const channelKey = URL_PARAMS.get('ch') || ('event_' + (URL_PARAMS.get('server') || 'S1') + '_claw');
-            // ★ 다트 챌린지 전용 QR(남자/여자) 접속 시 전용 컨트롤러 실행!
             if (channelKey === 'event_DART_M' || channelKey === 'event_DART_F') {
                 bootMobileDartController(channelKey);
                 return;
@@ -1672,6 +1701,7 @@
             syncSwitchViewport();
             window.addEventListener('resize', syncSwitchViewport);
             window.addEventListener('orientationchange', () => setTimeout(syncSwitchViewport, 120));
+
             const cidKey = 'cj_claw_cid_' + channelKey;
             const localCooldownKey = 'cj_claw_cd_' + channelKey;
             let myClientId = localStorage.getItem(cidKey);
@@ -1683,7 +1713,7 @@
 
             let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, currentHostGame = 'claw', hostPlayMode = 'event';
             let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '1', kujiMaxNum = 700, kujiPeelOpen = false;
-            let hbTimer = null, claimTimeout = null, lastWinVibeCode = '';
+            let hbTimer = null, claimTimeout = null, lastWinVibeCode = '', qClockTimer = null;
 
             const showView = (id) => {
                 ['mc-status-view','mc-auth-view','mc-queue-view','mc-joypad-view','mc-kuji-view','mc-done-view'].forEach(v => document.getElementById(v)?.classList.toggle('hidden', v !== id));
@@ -1698,6 +1728,7 @@
             const sendCmd = (type, value = 0) => { if (connectedToHost) Net.pub(tCmd, { clientId: myClientId, cmdId: `${Date.now()}_${Math.random().toString(36).slice(2,5)}`, type, value }); };
             const releaseAndLeave = (markCompleted = false) => {
                 if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+                if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
                 if (markCompleted) {
                     localStorage.setItem(localCooldownKey, JSON.stringify({ ts: Date.now(), empId: foundEmp?.empId || '' }));
                 }
@@ -1707,19 +1738,56 @@
                 }
             };
 
-            // 모바일 브라우저 로컬 새로고침 재진입 1차 방어 체크
             const checkLocalCooldown = () => {
                 try {
                     const raw = localStorage.getItem(localCooldownKey);
                     if (!raw) return null;
                     const data = JSON.parse(raw);
                     const elapsed = Date.now() - (data.ts || 0);
-                    if (elapsed < COOLDOWN_TIME_MS) {
-                        return Math.ceil((COOLDOWN_TIME_MS - elapsed) / 1000);
-                    }
+                    if (elapsed < COOLDOWN_TIME_MS) return Math.ceil((COOLDOWN_TIME_MS - elapsed) / 1000);
                     localStorage.removeItem(localCooldownKey);
                 } catch (e) {}
                 return null;
+            };
+
+            // ★ 대기 순번 + 소속 + 실시간 시간 + 사용/예상 잔여 행운권 + 진행 요원 확인 시 차감 화면
+            const renderStaffConfirmScreen = (empObj, playCnt, queuePosNum = 0, readyNow = false) => {
+                const isFree = (hostPlayMode === 'free' || channelKey.startsWith('free_'));
+                const curTickets = isFree ? 0 : Math.max(0, Number(empObj?.tickets) || 0);
+                const estRemain = isFree ? '-' : `${Math.max(0, curTickets - playCnt)}장`;
+
+                document.getElementById('mc-q-player-summary').textContent = isFree ? '🎮 자율 체험 참가자' : `${empObj.name}님 (${empObj.dept})`;
+                document.getElementById('mc-q-empid').textContent = isFree ? '자율 모드' : `사번 ${empObj.empId}`;
+                document.getElementById('mc-q-use').textContent = `${playCnt}장 (${playCnt}회)`;
+                document.getElementById('mc-q-remain').textContent = estRemain;
+                document.getElementById('mc-q-err-msg').textContent = '';
+
+                const updateClock = () => { const t = document.getElementById('mc-q-time'); if (t) t.textContent = new Date().toLocaleTimeString('ko-KR', { hour12: false }); };
+                updateClock();
+                if (qClockTimer) clearInterval(qClockTimer);
+                qClockTimer = setInterval(updateClock, 1000);
+
+                const staffBtn = document.getElementById('btn-mc-staff-deduct-start');
+                const pillLbl = document.getElementById('mc-q-status-label');
+                const posEl = document.getElementById('mc-q-pos');
+                const guideEl = document.getElementById('mc-q-guide-box');
+
+                if (readyNow || queuePosNum <= 0) {
+                    inQueueWaiting = false; isActiveTurn = true;
+                    pillLbl.textContent = '🟢 내 차례 도착! 진행 요원 확인 대기';
+                    posEl.textContent = '바로 시작!';
+                    guideEl.innerHTML = '진행 요원(관리자)에게 이 화면을 보여주세요!<br><b>진행 요원이 아래 버튼을 누르면 행운권이 차감되며 시작됩니다.</b>';
+                    staffBtn.disabled = false; staffBtn.style.opacity = '1';
+                    staffBtn.textContent = isFree ? `👮 관리자 확인 완료 (${playCnt}회 시작)` : `👮 관리자 확인 완료 (${playCnt}장 차감 & 시작)`;
+                } else {
+                    inQueueWaiting = true; isActiveTurn = false;
+                    pillLbl.textContent = '⏳ 스마트 대기열 대기 중 (아직 차감 전)';
+                    posEl.textContent = `${queuePosNum}번째`;
+                    guideEl.innerHTML = '화면을 켜두고 잠시만 기다려주세요!<br><b>내 차례가 되면 아래 진행 요원 확인 버튼이 자동으로 열립니다.</b>';
+                    staffBtn.disabled = true; staffBtn.style.opacity = '0.38';
+                    staffBtn.textContent = `⏳ 대기 순번 ${queuePosNum}번째 · 차례 대기 중`;
+                }
+                showView('mc-queue-view');
             };
 
             const empInput = document.getElementById('jp-emp-id');
@@ -1747,7 +1815,7 @@
                     startBtn.style.opacity = hasTicket ? '1' : '0.4';
                     startBtn.textContent = !hasTicket
                         ? '🚫 보유 행운권 0장 (참여 불가)'
-                        : (isQueueMode ? '⏳ 스마트 대기열 등록 (내 차례에 자동 시작!)' : '행운권 차감 & 스위치 패드 시작! 🎮');
+                        : (isQueueMode ? '⏳ 대기열 등록 (진행 요원 확인 시 차감)' : '다음 (진행 요원 확인 화면으로) →');
                     msgEl.textContent = hasTicket ? '' : '보유한 행운권이 0장이라 참여할 수 없습니다.';
                 } catch (e) { msgEl.textContent = '구글 시트 연결 오류!'; }
             };
@@ -1781,42 +1849,9 @@
                 }, 4500);
             };
 
-            // 내 차례가 되었을 때 행운권 차감 및 조이패드 즉시 활성화
-            const activateMyTurnFromQueue = async (empObj, playCnt, isFree) => {
-                inQueueWaiting = false; isActiveTurn = true;
-                if (isFree) {
-                    sessionStarted = true;
-                    document.getElementById('jp-hud-player').textContent = '🎮 자율 플레이';
-                    document.getElementById('jp-hud-plays').textContent = playCnt;
-                    sendCmd('START_FREE_SESSION', { playCount: playCnt });
-                    navigator.vibrate?.([60, 40, 80]);
-                    showView('mc-joypad-view');
-                    return;
-                }
-                try {
-                    const res = await SheetAPI.deductTickets(empObj.empId, playCnt);
-                    if (!res.ok) {
-                        setStatus('⚠️', '행운권 차감 실패', res.error || '행운권 수량이 부족하여 차례가 취소되었습니다.');
-                        releaseAndLeave(false);
-                        return;
-                    }
-                    foundEmp = res.employee || empObj;
-                    sessionStarted = true;
-                    document.getElementById('jp-hud-player').textContent = `${foundEmp.name}님 (${foundEmp.dept})`;
-                    document.getElementById('jp-hud-plays').textContent = playCnt;
-                    sendCmd('START_SESSION', { employee: foundEmp, playCount: playCnt });
-                    navigator.vibrate?.([60, 40, 80]);
-                    showView('mc-joypad-view');
-                } catch (e) {
-                    setStatus('⚠️', '통신 오류', '행운권 차감 중 오류가 발생했습니다.');
-                }
-            };
-
             Net.onMessage((topic, msg) => {
                 if (topic === tAdmin) {
-                    if (msg.type === 'CLEAR_COOLDOWN') {
-                        localStorage.removeItem(localCooldownKey);
-                    }
+                    if (msg.type === 'CLEAR_COOLDOWN') localStorage.removeItem(localCooldownKey);
                     if (msg.type === 'FORCE_KICK' && (isActiveTurn || inQueueWaiting)) {
                         connectedToHost = false; isActiveTurn = false; inQueueWaiting = false;
                         if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
@@ -1849,18 +1884,14 @@
                             document.getElementById('jp-hud-plays').textContent = msg.playsLeft ?? 0;
                             showView('mc-joypad-view');
                         } else if (msg.promotedTurn) {
-                            // ★ 대기열 1번에서 내 차례로 자동 승격됨! 즉시 행운권 차감 후 패드 오픈!
-                            activateMyTurnFromQueue(msg.employee, msg.playCount || 1, hostPlayMode === 'free');
+                            if (msg.employee) foundEmp = msg.employee;
+                            if (msg.playCount) selectedPlays = msg.playCount;
+                            navigator.vibrate?.([70, 40, 90]);
+                            renderStaffConfirmScreen(foundEmp, selectedPlays, 0, true);
                         } else if (msg.queuedOk) {
-                            inQueueWaiting = true;
-                            document.getElementById('mc-q-pos').textContent = msg.queuePos || 1;
-                            document.getElementById('mc-q-player-summary').textContent = msg.summary || '대기열 등록 완료';
-                            showView('mc-queue-view');
+                            renderStaffConfirmScreen(foundEmp || { name: '참가자', dept: '-', empId: '-', tickets: 0 }, selectedPlays, msg.queuePos || 1, false);
                         } else if (currentHostGame === 'kuji') {
-                            if (isQueueMode) {
-                                setStatus('🔒', '현재 쿠지 추첨 진행 중', '앞 참가자가 피날레 쿠지를 뽑고 있습니다.<br>잠시 후 다시 눌러주세요.');
-                                return;
-                            }
+                            if (isQueueMode) { setStatus('🔒', '현재 쿠지 추첨 진행 중', '앞 참가자가 피날레 쿠지를 뽑고 있습니다.<br>잠시 후 다시 눌러주세요.'); return; }
                             isActiveTurn = true;
                             kujiPrizes = msg.prizes || []; kujiSelectedPrizeIdx = msg.finalePrizeIdx || 0; kujiMaxNum = msg.finaleTotal || 700;
                             document.getElementById('mc-kuji-max').textContent = kujiMaxNum; renderMobileKujiPrizes(); showView('mc-kuji-view');
@@ -1868,7 +1899,7 @@
                             isActiveTurn = !isQueueMode;
                             document.getElementById('mc-event-auth-box').classList.add('hidden');
                             document.getElementById('mc-free-start-box').classList.remove('hidden');
-                            document.getElementById('btn-jp-free-start').textContent = isQueueMode ? '⏳ 대기열 등록 (내 차례에 자동 시작!)' : '자율 모드 스위치 패드 시작! 🚀';
+                            document.getElementById('btn-jp-free-start').textContent = isQueueMode ? '⏳ 대기열 등록 (내 차례에 확인 후 시작!)' : '자율 모드 스위치 패드 시작! 🚀';
                             showView('mc-auth-view');
                         } else {
                             isActiveTurn = !isQueueMode;
@@ -1882,10 +1913,9 @@
                     }
                 }
                 if (topic === tLock && connectedToHost) {
-                    // 대기열 순번 실시간 갱신
                     if (inQueueWaiting && Array.isArray(msg.queueIds)) {
                         const idx = msg.queueIds.indexOf(myClientId);
-                        if (idx !== -1) document.getElementById('mc-q-pos').textContent = idx + 1;
+                        if (idx !== -1) renderStaffConfirmScreen(foundEmp, selectedPlays, idx + 1, false);
                     }
                 }
                 if (topic === tState && connectedToHost) {
@@ -1911,19 +1941,19 @@
                     shakeBtn.style.opacity = st.airShakeUsed ? '0.45' : '1';
                 }
                 const oled = document.getElementById('switch-oled-screen'), badge = document.getElementById('jp-monitor-badge'), title = document.getElementById('joypad-feedback-title'), sub = document.getElementById('joypad-feedback-sub'), grabBtn = document.getElementById('joypad-grab'), gLabel = document.getElementById('joypad-grab-label'), gSub = document.getElementById('joypad-grab-sub');
+                const winImgEl = document.getElementById('jp-win-prize-img');
+                const topBar = document.getElementById('jp-oled-top'), botBar = document.getElementById('jp-oled-bottom');
                 grabBtn.classList.remove('stop-urgent'); oled.classList.remove('win-glow');
+
                 const isIdle = (st.activeGame === 'claw' && st.phase === 'IDLE');
                 if (sessionStarted && isIdle && (st.playsLeft ?? 0) <= 0) {
-                    // ★ 모든 횟수 소진 완료 -> 재진입 방어 쿨다운 기록 후 종료 화면으로 이동!
                     releaseAndLeave(true);
                     showView('mc-done-view');
                     return;
                 }
-                const winImgEl = document.getElementById('jp-win-prize-img');
                 if (st.phase === 'REVEALING') {
                     const pObj = st.wonPrizeObj || {};
                     const code = st.revealCode || st.wonPrizeName || 'WIN';
-                    // ★ PC 당첨 화면과 동시에 팡파레 축하 진동 울림 (중복 방지)!
                     if (lastWinVibeCode !== code) {
                         lastWinVibeCode = code;
                         navigator.vibrate?.([80, 45, 80, 45, 220]);
@@ -1938,6 +1968,8 @@
                             winImgEl.classList.add('hidden');
                         }
                     }
+                    topBar?.classList.add('hidden');
+                    botBar?.classList.add('hidden');
                     oled.classList.add('win-glow');
                     badge.textContent = `✨ ${pObj.tier || '경품'} 당첨! ✨`;
                     title.textContent = st.wonPrizeName || pObj.name || '상품 당첨!';
@@ -1945,8 +1977,11 @@
                     gLabel.textContent = '확인'; gSub.textContent = 'NEXT';
                     return;
                 }
+                topBar?.classList.remove('hidden');
+                botBar?.classList.remove('hidden');
                 sub.classList.remove('hidden');
                 if (winImgEl) winImgEl.classList.add('hidden');
+
                 if (st.activeGame === 'claw') {
                     if (st.phase === 'POWER_GAUGE') { badge.textContent = '⚡ 확률 UP 타이밍!'; title.textContent = '지금!! 중앙에 맞춰 스탑!'; sub.textContent = '확률 최대 +25% UP!!'; gLabel.textContent = '스탑!!'; gSub.textContent = 'STOP'; grabBtn.classList.add('stop-urgent'); }
                     else if (st.phase === 'IDLE') { badge.textContent = `🕹️ 스크린 랜덤 뽑기 · ⏱️${Math.ceil(st.turnTimeLeft??30)}초`; title.textContent = '360° 스틱으로 조준!'; sub.textContent = '오른쪽 초록 버튼으로 캡슐을 뽑으세요!'; gLabel.textContent = '뽑기!'; gSub.textContent = 'GRAB'; }
@@ -1961,22 +1996,65 @@
             document.getElementById('btn-mc-cancel-queue').addEventListener('click', () => { releaseAndLeave(false); setStatus('👋', '대기열 등록을 취소했습니다', '다시 참여하려면 아래 버튼을 눌러주세요.'); });
             document.getElementById('btn-jp-end-session').addEventListener('click', () => { releaseAndLeave(true); showView('mc-done-view'); });
             document.getElementById('btn-mc-kuji-leave').addEventListener('click', () => { releaseAndLeave(false); setStatus('👋', '쿠지 컨트롤러 종료', '다시 연결하려면 아래 버튼을 눌러주세요.'); });
-            document.getElementById('btn-mc-close-window')?.addEventListener('click', () => { window.close(); setStatus('🎉', '플레이 완료', '브라우저 탭을 닫아주세요.'); });
+            document.getElementById('btn-mc-close-window')?.addEventListener('click', () => { window.close(); setStatus('🎉', '플레이가 종료되었습니다', '이 브라우저 창을 닫아주세요.'); });
 
             document.getElementById('btn-jp-lookup').addEventListener('click', () => lookupEmployeeLive(false));
             document.getElementById('btn-jp-refresh-tickets').addEventListener('click', () => lookupEmployeeLive(false));
             document.getElementById('btn-jp-minus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.max(1, selectedPlays - 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
             document.getElementById('btn-jp-plus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.min(5, foundEmp.tickets, selectedPlays + 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
-            if (msg.cooldownBlocked) {
-                        const sBtn = document.getElementById('btn-jp-start');
-                        if (sBtn) { sBtn.disabled = false; sBtn.textContent = '행운권 차감 & 스위치 패드 시작! 🎮'; }
-                        setStatus('🔒', '연속 참여 제한 안내', msg.reason || '다음 대기자 플레이 후 다시 참여해주세요.');
+
+            // 1) 참가자: [다음] 클릭 -> 아직 차감하지 않고 [진행 요원 확인 / 대기열] 화면으로 이동!
+            document.getElementById('btn-jp-start').addEventListener('click', () => {
+                if (!foundEmp || selectedPlays < 1 || !connectedToHost) return;
+                if (isQueueMode) {
+                    sendCmd('ENQUEUE_SESSION', { employee: foundEmp, playCount: selectedPlays });
+                } else {
+                    renderStaffConfirmScreen(foundEmp, selectedPlays, 0, true);
+                }
+            });
+
+            // 2) 진행 요원(관리자): 내 차례에 [👮 관리자 확인 완료] 터치 시 비로소 행운권 차감 & 조이패드 시작!
+            document.getElementById('btn-mc-staff-deduct-start').addEventListener('click', async () => {
+                if (!isActiveTurn || !connectedToHost) return;
+                const staffBtn = document.getElementById('btn-mc-staff-deduct-start');
+                const errEl = document.getElementById('mc-q-err-msg');
+                const isFree = (hostPlayMode === 'free' || channelKey.startsWith('free_'));
+                staffBtn.disabled = true; errEl.textContent = '';
+
+                if (isFree) {
+                    if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
+                    sessionStarted = true;
+                    document.getElementById('jp-hud-player').textContent = '🎮 자율 플레이';
+                    document.getElementById('jp-hud-plays').textContent = selectedPlays;
+                    sendCmd('START_FREE_SESSION', { playCount: selectedPlays });
+                    showView('mc-joypad-view');
+                    return;
+                }
+
+                if (!foundEmp || selectedPlays < 1) { staffBtn.disabled = false; return; }
+                staffBtn.textContent = '⚡ 행운권 차감 및 조이패드 시작 중...';
+                try {
+                    const res = await SheetAPI.deductTickets(foundEmp.empId, selectedPlays);
+                    if (!res.ok) {
+                        errEl.textContent = res.error || '행운권이 부족합니다!';
+                        staffBtn.disabled = false;
+                        staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
                         return;
                     }
-                    if (msg.precheckStartOk) {
-                        proceedDeductAndStart();
-                        return;
-                    }
+                    if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
+                    foundEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - selectedPlays) };
+                    sessionStarted = true;
+                    document.getElementById('jp-hud-player').textContent = `${foundEmp.name}님 (${foundEmp.dept})`;
+                    document.getElementById('jp-hud-plays').textContent = selectedPlays;
+                    sendCmd('START_SESSION', { employee: foundEmp, playCount: selectedPlays });
+                    navigator.vibrate?.([40, 25, 60]);
+                    showView('mc-joypad-view');
+                } catch (e) {
+                    errEl.textContent = '구글 시트 차감 오류! 다시 눌러주세요.';
+                    staffBtn.disabled = false;
+                    staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
+                }
+            });
 
             let freeSelectedPlays = 3;
             document.querySelectorAll('[data-free-plays]').forEach(btn => {
@@ -1992,6 +2070,7 @@
             });
             document.getElementById('btn-jp-free-start').addEventListener('click', () => {
                 if (!connectedToHost) return;
+                selectedPlays = freeSelectedPlays;
                 if (isQueueMode) {
                     sendCmd('ENQUEUE_SESSION', { employee: { empId: 'FREE', name: '자율참가자', dept: '자율체험' }, playCount: freeSelectedPlays, isFree: true });
                     return;
@@ -2027,7 +2106,6 @@
                     dragging = false; activePointerId = null; curVx = 0; curVz = 0;
                     if (keepTimer) { clearInterval(keepTimer); keepTimer = null; }
                     jpKnob.classList.remove('active'); jpKnob.style.transform = 'translate(0px, 0px)';
-                    // ★ 패킷 역전/유실 방지: 즉시 정지 + 80ms 후 확인 정지 이중 전송!
                     sendCmd('MOVE_XY', { x: 0, z: 0 });
                     clearTimeout(stopConfirmTimer);
                     stopConfirmTimer = setTimeout(() => { if (!dragging) sendCmd('MOVE_XY', { x: 0, z: 0 }); }, 80);
@@ -2047,6 +2125,7 @@
                 window.addEventListener('pointerup', resetStick);
                 window.addEventListener('blur', resetStick);
             }
+
             document.getElementById('btn-jp-air-shake').addEventListener('click', () => { navigator.vibrate?.([35,20,35]); sendCmd('AIR_SHAKE', 1); });
             const grabEl = document.getElementById('joypad-grab');
             grabEl.addEventListener('pointerdown', e => { e.preventDefault(); grabEl.classList.add('pressed'); navigator.vibrate?.([25,20,25]); sendCmd('ACTION', 1); });
@@ -2058,20 +2137,19 @@
             window.addEventListener('beforeunload', () => releaseAndLeave(false));
         }
 
-        // ★ 다트 챌린지 모바일 전용 컨트롤러 (참가자 1장 차감 -> 스마트폰 화면에서 관리자 확인 터치 -> 2차례/90초 재참여 방어)
+        // ★ 다트 챌린지 모바일 전용 컨트롤러 (진행 요원이 확인 버튼 누르는 순간 1장 차감!)
         function bootMobileDartController(channelKey) {
             const isMale = channelKey === 'event_DART_M';
             const zoneCode = isMale ? 'M' : 'F';
             const zoneLabel = isMale ? '👨 남자 다트 챌린지' : '👩 여자 다트 챌린지';
             const cidKey = 'cj_dart_cid_' + channelKey;
             const cdKey = 'cj_dart_cd_' + channelKey;
-            const receiptKey = 'cj_dart_receipt_' + channelKey;
 
             let myClientId = localStorage.getItem(cidKey);
             if (!myClientId) { myClientId = 'DM_' + Math.random().toString(36).slice(2, 8).toUpperCase(); localStorage.setItem(cidKey, myClientId); }
 
             const tReq = `${MQTT_PREFIX}/${channelKey}/req`, tAck = `${MQTT_PREFIX}/${channelKey}/ack/${myClientId}`, tCmd = `${MQTT_PREFIX}/${channelKey}/cmd`, tAdmin = `${MQTT_PREFIX}/${channelKey}/admin`;
-            let foundEmp = null, activeReceipt = null, pcHostOnline = false, pcPrecheckTimer = null;
+            let foundEmp = null, dartClockTimer = null;
 
             const showView = (id) => { ['mc-status-view','mc-dart-view','mc-dart-wait-view','mc-done-view'].forEach(v => document.getElementById(v)?.classList.toggle('hidden', v !== id)); };
             const setStatus = (icon, title, desc) => {
@@ -2087,14 +2165,6 @@
             badge.className = isMale ? 'px-3 py-1 rounded-full bg-cyan-400 text-slate-950 text-xs font-black' : 'px-3 py-1 rounded-full bg-rose-400 text-slate-950 text-xs font-black';
             document.getElementById('mc-dart-done-zone').textContent = zoneLabel;
 
-            const showReceiptScreen = (receipt) => {
-                activeReceipt = receipt;
-                document.getElementById('mc-dart-done-name').textContent = `${receipt.employee.name}님 (${receipt.employee.dept})`;
-                document.getElementById('mc-dart-done-time').textContent = receipt.usedAt;
-                document.getElementById('mc-dart-done-remain').textContent = `${receipt.employee.tickets}장`;
-                showView('mc-dart-wait-view');
-            };
-
             const checkLocalCd = () => {
                 try {
                     const raw = localStorage.getItem(cdKey); if (!raw) return null;
@@ -2105,46 +2175,10 @@
                 return null;
             };
 
-            const executeDeductOne = async () => {
-                if (!foundEmp || Number(foundEmp.tickets) < 1) return;
-                const btn = document.getElementById('btn-mc-dart-use'), msgEl = document.getElementById('mc-dart-msg');
-                btn.disabled = true; btn.textContent = '⚡ 행운권 1장 차감 중...';
-                try {
-                    const res = await SheetAPI.deductTickets(foundEmp.empId, 1);
-                    if (!res.ok) {
-                        msgEl.textContent = res.error || '행운권이 부족하여 참여할 수 없습니다.';
-                        btn.disabled = false; btn.textContent = '🎯 행운권 1장 사용 & 참여하기';
-                        return;
-                    }
-                    const updatedEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) };
-                    const nowStr = new Date().toLocaleTimeString('ko-KR', { hour12: false });
-                    const receipt = { clientId: myClientId, employee: updatedEmp, usedAt: nowStr, ts: Date.now() };
-                    // 관리자 확인 전 실수로 새로고침해도 영수증이 날아가지 않도록 임시 보관
-                    localStorage.setItem(receiptKey, JSON.stringify(receipt));
-                    Net.pub(tCmd, { type: 'DART_DEDUCTED', ...receipt });
-                    navigator.vibrate?.([40, 30, 60]);
-                    showReceiptScreen(receipt);
-                } catch (e) {
-                    msgEl.textContent = '구글 시트 통신 오류가 발생했습니다.';
-                    btn.disabled = false; btn.textContent = '🎯 행운권 1장 사용 & 참여하기';
-                }
-            };
-
-            // 초기 진입 체크: 1) 미확인 영수증 복구 → 2) 로컬 쿨다운 방어 → 3) 사번 입력 화면 즉시 오픈!
             const bootCheck = () => {
-                try {
-                    const savedR = localStorage.getItem(receiptKey);
-                    if (savedR) {
-                        const r = JSON.parse(savedR);
-                        if (Date.now() - (r.ts || 0) < 10 * 60 * 1000) { showReceiptScreen(r); return; }
-                        localStorage.removeItem(receiptKey);
-                    }
-                } catch (e) {}
-
                 const remainSec = checkLocalCd();
                 if (remainSec) {
                     setStatus('🔒', '연속 참여 제한 안내', `방금 다트 챌린지에 참여하셨습니다!<br>다음 참가자 2명 진행 후(또는 약 <b>${remainSec}초 뒤</b>) 다시 참여하실 수 있습니다.`);
-                    // PC 호스트가 켜져 있다면 "이미 다른 2명이 진행해서 쿨다운이 풀렸는지" 실시간 확인!
                     if (Net.connected) Net.pub(tReq, { type: 'DART_HELLO', clientId: myClientId, ts: Date.now() });
                     return;
                 }
@@ -2153,27 +2187,11 @@
             };
 
             Net.onMessage((topic, msg) => {
-                if (topic === tAdmin && msg.type === 'CLEAR_COOLDOWN') {
-                    localStorage.removeItem(cdKey);
-                    localStorage.removeItem(receiptKey);
-                }
+                if (topic === tAdmin && msg.type === 'CLEAR_COOLDOWN') localStorage.removeItem(cdKey);
                 if (topic === tAck) {
-                    clearTimeout(pcPrecheckTimer);
-                    pcHostOnline = true;
                     if (msg.gasUrl) SheetAPI.setUrl(msg.gasUrl);
-                    if (msg.cooldownCleared) {
-                        // PC에서 다른 2명이 이미 진행 완료하여 쿨다운 해제됨!
-                        localStorage.removeItem(cdKey);
-                        if (!activeReceipt) showView('mc-dart-view');
-                        return;
-                    }
-                    if (msg.cooldownBlocked) {
-                        setStatus('🔒', '연속 참여 제한 안내', msg.reason || '잠시 후 다시 참여해 주세요.');
-                        return;
-                    }
-                    if (msg.precheckOk) {
-                        executeDeductOne();
-                    }
+                    if (msg.cooldownCleared) { localStorage.removeItem(cdKey); showView('mc-dart-view'); return; }
+                    if (msg.cooldownBlocked) { setStatus('🔒', '연속 참여 제한 안내', msg.reason || '잠시 후 다시 참여해 주세요.'); return; }
                 }
             });
 
@@ -2199,46 +2217,56 @@
                         msgEl.textContent = '잔여 행운권이 0장이라 참여할 수 없습니다.';
                     } else {
                         useBtn.disabled = false; useBtn.style.opacity = '1';
-                        useBtn.textContent = '🎯 행운권 1장 사용 & 참여하기';
+                        useBtn.textContent = '다음 (진행 요원 확인 후 1장 차감) →';
                         msgEl.textContent = '';
                     }
                 } catch (e) { msgEl.textContent = '구글 시트 연결 오류!'; }
             });
 
-            // 참가자: [행운권 1장 사용] 클릭
+            // 1) 참가자: [다음] 클릭 -> 아직 차감하지 않고 소속·시간·예상 잔여 확인 화면으로 이동!
             document.getElementById('btn-mc-dart-use').addEventListener('click', () => {
                 if (!foundEmp || Number(foundEmp.tickets) < 1) return;
-                const btn = document.getElementById('btn-mc-dart-use');
-                btn.disabled = true; btn.textContent = '⚡ 참여 가능 여부 확인 중...';
-                if (pcHostOnline && Net.connected) {
-                    // PC 대시보드가 열려있으면 사번 기준 2차례 쿨다운 사전 검증 후 차감 (응답 없으면 1.2초 후 바로 직통 차감)
-                    Net.pub(tReq, { type: 'DART_PRECHECK', clientId: myClientId, empId: foundEmp.empId, ts: Date.now() });
-                    pcPrecheckTimer = setTimeout(() => executeDeductOne(), 1200);
-                } else {
-                    executeDeductOne();
+                document.getElementById('mc-dart-done-name').textContent = `${foundEmp.name}님 (${foundEmp.dept})`;
+                document.getElementById('mc-dart-done-remain').textContent = `${Math.max(0, Number(foundEmp.tickets) - 1)}장`;
+                document.getElementById('mc-dart-confirm-err').textContent = '';
+                const updT = () => { const el = document.getElementById('mc-dart-done-time'); if (el) el.textContent = new Date().toLocaleTimeString('ko-KR', { hour12: false }); };
+                updT();
+                if (dartClockTimer) clearInterval(dartClockTimer);
+                dartClockTimer = setInterval(updT, 1000);
+                const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
+                cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
+                showView('mc-dart-wait-view');
+            });
+
+            // 2) 진행 요원(관리자): 확인 버튼 터치 시 비로소 행운권 1장 실제 차감 & 쿨다운 적용!
+            document.getElementById('btn-mc-dart-admin-confirm').addEventListener('click', async () => {
+                if (!foundEmp || Number(foundEmp.tickets) < 1) return;
+                const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
+                const errEl = document.getElementById('mc-dart-confirm-err');
+                cBtn.disabled = true; cBtn.textContent = '⚡ 행운권 1장 차감 중...'; errEl.textContent = '';
+                try {
+                    const res = await SheetAPI.deductTickets(foundEmp.empId, 1);
+                    if (!res.ok) {
+                        errEl.textContent = res.error || '행운권이 부족하여 참여할 수 없습니다.';
+                        cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
+                        return;
+                    }
+                    if (dartClockTimer) { clearInterval(dartClockTimer); dartClockTimer = null; }
+                    const updatedEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) };
+                    const usedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+                    localStorage.setItem(cdKey, JSON.stringify({ ts: Date.now(), empId: updatedEmp.empId }));
+                    Net.pub(tCmd, { type: 'DART_STAFF_CONFIRMED', clientId: myClientId, employee: updatedEmp, usedAt });
+                    await SheetAPI.logResult(updatedEmp, { name: '행운권 1장 사용 확인' }, `DART-${zoneCode}`, isMale ? '다트챌린지(남자)' : '다트챌린지(여자)', 1);
+                    navigator.vibrate?.([40, 25, 60]);
+                    showView('mc-done-view');
+                } catch (e) {
+                    errEl.textContent = '통신 오류가 발생했습니다. 다시 눌러주세요.';
+                    cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
                 }
             });
 
-            // ★ 진행 요원(관리자): 참가자 스마트폰 화면에서 직접 [👮 관리자 확인 완료] 터치!
-            document.getElementById('btn-mc-dart-admin-confirm').addEventListener('click', async () => {
-                if (!activeReceipt) return;
-                const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
-                cBtn.disabled = true; cBtn.textContent = '✅ 확인 처리 중...';
-                const r = activeReceipt;
-                // 1) 로컬 재참여 방어 쿨다운 락 저장 + 영수증 정리
-                localStorage.setItem(cdKey, JSON.stringify({ ts: Date.now(), empId: r.employee.empId }));
-                localStorage.removeItem(receiptKey);
-                activeReceipt = null;
-                // 2) PC 대시보드(열려있을 경우)에 확인 완료 및 턴 카운트 증가 전파
-                Net.pub(tCmd, { type: 'DART_STAFF_CONFIRMED', clientId: myClientId, employee: r.employee, usedAt: r.usedAt });
-                // 3) 구글 시트 당첨로그에 [다트챌린지(남자/여자)] 행운권 1장 사용 확인 기록
-                await SheetAPI.logResult(r.employee, { name: '행운권 1장 사용 확인' }, `DART-${zoneCode}`, isMale ? '다트챌린지(남자)' : '다트챌린지(여자)', 1);
-                navigator.vibrate?.([30, 20, 30]);
-                showView('mc-done-view');
-            });
-
             document.getElementById('btn-mc-retry').addEventListener('click', bootCheck);
-            document.getElementById('btn-mc-close-window')?.addEventListener('click', () => { window.close(); setStatus('🎉', '참여 완료', '브라우저 탭을 닫아주세요.'); });
+            document.getElementById('btn-mc-close-window')?.addEventListener('click', () => { window.close(); setStatus('🎉', '참여 완료', '이 브라우저 창을 닫아주세요.'); });
             Net.connect(() => { Net.sub(tAck); Net.sub(tAdmin); setTimeout(bootCheck, 250); });
             bootCheck();
         }
@@ -3802,7 +3830,7 @@
             }
             STATE.bedWaveTimer = 1.6;
             STATE.airParticlesActive = false;
-            clawPos.x = 0.6; clawPos.y = BOX.height + 0.9; clawPos.z = 0.0;
+            clawPos.x = BOX.chuteX; clawPos.y = BOX.height + 0.9; clawPos.z = BOX.chuteZ;
             clawPrevX = clawPos.x; clawPrevZ = clawPos.z;
             STATE.phase = 'IDLE';
             STATE.chuteRollProgress = 0;
@@ -4047,7 +4075,7 @@
                     }
                 }
                 if (STATE.introClawActive && !STATE.waitingCapsulesSettle) {
-                    const targetIntroX = 0.6, targetIntroZ = 0.0;
+                    const targetIntroX = BOX.chuteX, targetIntroZ = BOX.chuteZ;
                     const dx = targetIntroX - clawPos.x, dy = BOX.clawTopY - clawPos.y, dz = targetIntroZ - clawPos.z;
                     const d = Math.hypot(dx, dy, dz);
                     const step = 4.2 * dt;
@@ -4544,7 +4572,7 @@
                     this.world.addBody(body);
                     this.capsules.push({ mesh: group, body, radius, isSpecial: isSpec, skinKey });
                 }
-                this.clawPos.x = 0.6; this.clawPos.y = BOX.height + 0.9; this.clawPos.z = 0.0;
+                this.clawPos.x = BOX.chuteX; this.clawPos.y = BOX.height + 0.9; this.clawPos.z = BOX.chuteZ;
                 this.clawPrevX = this.clawPos.x; this.clawPrevZ = this.clawPos.z;
                 this.state.waitingCapsulesSettle = true;
                 this.state.introSettleElapsed = 0;
@@ -4842,9 +4870,9 @@
                             }
                         }
                         if (this.state.introClawActive && !this.state.waitingCapsulesSettle) {
-                            const dx = 0.6 - this.clawPos.x, dy = BOX.clawTopY - this.clawPos.y, dz = 0.0 - this.clawPos.z;
+                            const dx = BOX.chuteX - this.clawPos.x, dy = BOX.clawTopY - this.clawPos.y, dz = BOX.chuteZ - this.clawPos.z;
                             const d = Math.hypot(dx, dy, dz), step = 4.2 * dt;
-                            if (d <= step) { this.clawPos.x = 0.6; this.clawPos.y = BOX.clawTopY; this.clawPos.z = 0.0; this.state.introClawActive = false; }
+                            if (d <= step) { this.clawPos.x = BOX.chuteX; this.clawPos.y = BOX.clawTopY; this.clawPos.z = BOX.chuteZ; this.state.introClawActive = false; }
                             else { this.clawPos.x += (dx/d)*step; this.clawPos.y += (dy/d)*step; this.clawPos.z += (dz/d)*step; }
                         }
                         if (this.state.lastRemoteMoveAt && performance.now() - this.state.lastRemoteMoveAt > 280) { this.state.moveX = 0; this.state.moveZ = 0; this.state.lastRemoteMoveAt = 0; }
@@ -4853,7 +4881,16 @@
                             const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, this.clawPos.x + this.state.moveX * spdX * dt));
                             const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, this.clawPos.z + this.state.moveZ * spdZ * dt));
                             const isInChuteZone = (x, z) => (x < BOX.chuteX + 1.55 && z > BOX.chuteZ - 1.65);
-                            if (!isInChuteZone(nx, nz)) { this.clawPos.x = nx; this.clawPos.z = nz; }
+                            const wasInChute = isInChuteZone(this.clawPos.x, this.clawPos.z);
+                            if (!isInChuteZone(nx, nz)) {
+                                this.clawPos.x = nx; this.clawPos.z = nz;
+                            } else if (wasInChute) {
+                                if (nx >= this.clawPos.x) this.clawPos.x = nx;
+                                if (nz <= this.clawPos.z) this.clawPos.z = nz;
+                            } else {
+                                if (!isInChuteZone(nx, this.clawPos.z)) this.clawPos.x = nx;
+                                if (!isInChuteZone(this.clawPos.x, nz)) this.clawPos.z = nz;
+                            }
                         }
                         this.targetClawOpenAngle = 0.52;
                     } else if (this.state.phase === 'POWER_GAUGE') {
