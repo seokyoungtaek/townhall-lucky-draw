@@ -63,7 +63,7 @@
         .stage-wrap { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px 16px; gap: 14px; }
         .floating-side-logo { display: none; flex: 1; height: 100%; align-items: center; justify-content: center; padding: 0 16px; pointer-events: none; }
         @media (min-width: 1180px) { .floating-side-logo { display: flex; } }
-        .floating-side-logo img { width: var(--wing-logo-size, 170px); max-width: min(var(--wing-logo-size, 170px), 15vw); max-height: calc(var(--wing-logo-size, 170px) * 0.85); height: auto; object-fit: contain; filter: drop-shadow(0 10px 26px rgba(0,0,0,0.55)); }
+        .floating-side-logo img { width: var(--wing-logo-size, 170px); max-width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 10px 26px rgba(0,0,0,0.55)); }
 
         /* ★ 2인용(Dual Mode): 좌/우 머신 양끝 고정 + 중앙 패널(로고 1줄 + 2열 대기열) 확장! */
         .stage-wrap.dual-mode { justify-content: space-between; padding: 8px 16px; gap: 14px; }
@@ -221,14 +221,9 @@
         }
         .kuji-slide-card.sold-out { filter: blur(2.5px) grayscale(0.85); opacity: 0.48; }
 
-        /* ★ 쿠지 좌측 회사 로고 크기 강화 */
+        /* ★ 쿠지 좌측 회사 로고: 관리자 좌/우 로고 크기(px) 실시간 연동 */
         .kuji-full-mode #kuji-panel-logo-cj,
-        .kuji-full-mode #kuji-panel-logo-dxe { height: 52px !important; width: auto; }
-
-        /* ★ 우측: 추억의 문방구 종이 뽑기판 (가로 버전 · 최대 24열 직접 제어) */
-        /* ★ 쿠지 좌측 회사 로고 크기 강화 */
-        .kuji-full-mode #kuji-panel-logo-cj,
-        .kuji-full-mode #kuji-panel-logo-dxe { height: 52px !important; width: auto; }
+        .kuji-full-mode #kuji-panel-logo-dxe { max-width: 45%; max-height: 110px; object-fit: contain; }
 
         /* ★ 우측: 추억의 문방구 종이 뽑기판 (관리자 커스텀 색상 실시간 연동) */
         .retro-kuji-board {
@@ -805,11 +800,6 @@
                     <div id="confetti-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
                     <div class="celebration-card">
                         <div class="celebration-inner relative">
-                            <!-- STOP 수령 확정 시 쾅! 찍히는 황금 스탬프 -->
-                            <div id="reveal-stop-stamp" class="hidden absolute top-5 right-6 z-20 px-5 py-2 rounded-2xl border-4 border-rose-600 bg-rose-500/95 text-white title-font text-2xl sm:text-3xl shadow-2xl pointer-events-none">
-                                🏆 수령 확정!!
-                            </div>
-
                             <div class="celebration-layout">
                                 <!-- 좌측(또는 랜덤뽑기 중앙): 등급 + 상단 대형 당첨 문구 + 초대형 경품 이미지 + 경품명 -->
                                 <div class="celebration-left">
@@ -825,35 +815,35 @@
                                     <p id="reveal-prize-desc" class="text-sm font-bold text-rose-500 mt-1.5">당첨을 진심으로 축하드립니다!</p>
                                 </div>
 
-                                <!-- 우측(쿠지 와이드 전용): 여백 확보 · 담백한 티켓 라벨 · 초대형 이름+팀명 · 누적 행운권 · GO/STOP/재추첨 -->
+                                <!-- 우측(쿠지 와이드 전용): 이름 우측 위 도장 · 담백한 라벨 · 초대형 이름+팀명 · 누적 행운권 · GO/STOP/재추첨 -->
                                 <div id="reveal-kuji-right-col" class="celebration-right hidden">
-                                    <div class="space-y-3 py-1">
-                                        <!-- 테두리/배경 없이 담백하고 여백 있는 라벨 -->
+                                    <div class="relative space-y-3 py-1">
+                                        <!-- ★ STOP 수령 확정 시 이름 우측 위에 쾅! 찍히는 도장 -->
+                                        <div id="reveal-stop-stamp" class="hidden absolute right-0 -top-2 z-20 px-5 py-2 rounded-2xl border-4 border-rose-600 bg-rose-500/95 text-white title-font text-2xl sm:text-3xl shadow-2xl pointer-events-none whitespace-nowrap">
+                                            🏆 수령 확정!!
+                                        </div>
+
                                         <div class="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-500 tracking-wide pl-1">
                                             <span id="reveal-ticket-code-pill" class="font-mono font-extrabold text-indigo-600">#KUJI-0001</span>
                                             <span class="text-slate-300">|</span>
                                             <span>행운의 주인공</span>
                                         </div>
-                                        <!-- 대형 이름 + 팀명 나란히 배치 -->
                                         <div class="flex items-center gap-4 flex-wrap">
                                             <div id="reveal-winner-info" class="title-font text-5xl sm:text-6xl xl:text-7xl text-slate-900 leading-none whitespace-nowrap">🎉 김민수님</div>
                                             <span id="reveal-winner-dept" class="px-5 py-2 rounded-2xl bg-indigo-600 text-white font-black text-xl sm:text-2xl shadow-md whitespace-nowrap">경영기획팀</span>
                                         </div>
                                     </div>
 
-                                    <!-- ★ [누적 행운권] 초대형 강조 배너 -->
+                                    <!-- ★ [누적 행운권] 깔끔한 단일 강조 배너 (부자 배지 제거) -->
                                     <div id="reveal-kuji-tickets-card" class="rounded-3xl px-7 py-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-amber-400/85 shadow-xl text-white">
                                         <div class="flex items-center justify-between gap-4">
-                                            <div class="space-y-1.5">
-                                                <div class="text-sm sm:text-base font-black text-amber-300 tracking-wider">🎟️ 누적 행운권</div>
-                                                <span id="reveal-ticket-hype-tag" class="inline-block px-3.5 py-1 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black whitespace-nowrap">👑 행운권 최상위 부자!!</span>
-                                            </div>
+                                            <div class="title-font text-2xl sm:text-3xl text-amber-300 tracking-wide whitespace-nowrap">🎟️ 누적 행운권</div>
                                             <div id="reveal-stat-total" class="title-font text-6xl sm:text-7xl text-yellow-300 leading-none drop-shadow-[0_4px_16px_rgba(250,204,21,0.5)] whitespace-nowrap">50장</div>
                                         </div>
                                         <div id="reveal-kuji-tickets-badge" class="hidden mt-3.5 pt-3 border-t border-white/15 text-center text-base font-black text-emerald-300"></div>
                                     </div>
 
-                                    <!-- ★ 운명의 선택 3버튼: 넉넉한 여백과 대형 원거리 가독성 -->
+                                    <!-- ★ 운명의 선택 3버튼 -->
                                     <div id="reveal-kuji-decision-box" class="space-y-3.5">
                                         <div class="grid grid-cols-2 gap-4">
                                             <button id="btn-kuji-decision-go" type="button" class="py-6 px-4 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-sky-200 flex flex-col items-center justify-center">
@@ -2355,10 +2345,14 @@
             Net.onMessage((topic, msg) => {
                 if (topic === tAdmin) {
                     if (msg.type === 'CLEAR_COOLDOWN') localStorage.removeItem(localCooldownKey);
-                    if (msg.type === 'FORCE_KICK' && (isActiveTurn || inQueueWaiting)) {
-                        connectedToHost = false; isActiveTurn = false; inQueueWaiting = false;
+                    if (msg.type === 'FORCE_KICK') {
+                        connectedToHost = false; isActiveTurn = false; inQueueWaiting = false; sessionStarted = false;
                         if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
-                        setStatus('🔓', '연결이 종료되었습니다', '관리자가 연결을 초기화했습니다.');
+                        if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
+                        setStatus('🔒', '접속이 강제 종료되었습니다', '관리자가 서버 연결을 해제했습니다.<br>이 창을 닫아주세요.');
+                        const retryBtn = document.getElementById('btn-mc-retry');
+                        if (retryBtn) retryBtn.classList.add('hidden');
+                        try { window.close(); } catch (e) {}
                         return;
                     }
                 }
@@ -2903,20 +2897,28 @@
             const rSize = Math.max(60, Math.min(320, Number(CONFIG.logoRightSize) || 170));
             const lobLSize = Math.max(18, Math.min(96, Number(CONFIG.lobbyLogoLeftSize) || 36));
             const lobRSize = Math.max(18, Math.min(96, Number(CONFIG.lobbyLogoRightSize) || 36));
-            [['lobby-logo-cj','lobby-logo-cj-fb', leftSrc, lobLSize, false],
-             ['wing-logo-cj','wing-cj-fallback', leftSrc, lSize, true],
-             ['center-logo-cj','center-cj-fb', leftSrc, lSize, false],
-             ['kuji-panel-logo-cj','kuji-panel-cj-fb', leftSrc, 44, false],
-             ['lobby-logo-dxe','lobby-logo-dxe-fb', rightSrc, lobRSize, false],
-             ['wing-logo-dxe','wing-dxe-fallback', rightSrc, rSize, true],
-             ['center-logo-dxe','center-dxe-fb', rightSrc, rSize, false],
-             ['kuji-panel-logo-dxe','kuji-panel-dxe-fb', rightSrc, 44, false]]
-            .forEach(([imgId, fbId, src, sz, isWing]) => {
+            [['lobby-logo-cj','lobby-logo-cj-fb', leftSrc, lobLSize, 'lobby'],
+             ['wing-logo-cj','wing-cj-fallback', leftSrc, lSize, 'wing'],
+             ['center-logo-cj','center-cj-fb', leftSrc, lSize, 'center'],
+             ['kuji-panel-logo-cj','kuji-panel-cj-fb', leftSrc, lSize, 'kuji'],
+             ['lobby-logo-dxe','lobby-logo-dxe-fb', rightSrc, lobRSize, 'lobby'],
+             ['wing-logo-dxe','wing-dxe-fallback', rightSrc, rSize, 'wing'],
+             ['center-logo-dxe','center-dxe-fb', rightSrc, rSize, 'center'],
+             ['kuji-panel-logo-dxe','kuji-panel-dxe-fb', rightSrc, rSize, 'kuji']]
+            .forEach(([imgId, fbId, src, sz, kind]) => {
                 const img = document.getElementById(imgId), fb = document.getElementById(fbId); if (!img) return;
                 img.style.display = ''; if (fb) fb.classList.add('hidden'); img.src = src;
-                if (isWing) {
+                if (kind === 'wing') {
                     img.style.setProperty('--wing-logo-size', `${sz}px`);
-                } else if (imgId.startsWith('lobby-')) {
+                    img.style.width = `${sz}px`;
+                    img.style.height = 'auto';
+                } else if (kind === 'kuji') {
+                    img.classList.remove('h-10', 'sm:h-11');
+                    img.style.width = `${Math.round(sz * 0.85)}px`;
+                    img.style.height = 'auto';
+                } else if (kind === 'center') {
+                    img.style.maxHeight = `${Math.max(30, Math.round(sz * 0.32))}px`;
+                } else if (kind === 'lobby') {
                     img.classList.remove('h-8', 'sm:h-9');
                     img.style.height = `${sz}px`;
                     img.style.width = 'auto';
@@ -3045,9 +3047,19 @@
                     if (lm) { APP.lobbyStatus[`${lm[1]}_${lm[2]}`] = msg; renderEntryServers(); renderAdminServersTab(); }
 
                     const am = topic.match(new RegExp(`^${MQTT_PREFIX}/event_(S[1-4])_(claw|claw_P2|kuji)/admin$`));
-                    if (am && msg.type === 'FORCE_KICK' && APP.selectedMode === 'event' && APP.selectedServer === am[1] && APP.isHost) {
-                        if (am[2] === 'claw_P2') this.releaseSlotClient(2, '관리자가 2P 접속자를 해제했습니다', true);
-                        else if (am[2] === APP.activeGame) this.releaseSlotClient(1, '관리자가 접속자를 해제했습니다', true);
+                    if (am && msg.type === 'FORCE_KICK' && APP.selectedMode === 'event' && APP.selectedServer === am[1]) {
+                        const isSameGame = (am[2] === APP.activeGame) || (am[2] === 'claw_P2' && APP.activeGame === 'claw');
+                        if (isSameGame && msg.sender && msg.sender !== LOCAL_DEVICE_ID) {
+                            // 다른 PC/기기에서 관리자가 [접속 끊기]를 누른 경우: 현재 접속 중인 PC도 즉시 강제 퇴장!
+                            exitToLobby();
+                            alert('🔒 관리자에 의해 해당 서버 접속이 강제 종료되었습니다.');
+                            try { window.close(); } catch (e) {}
+                            return;
+                        }
+                        if (APP.isHost) {
+                            if (am[2] === 'claw_P2') this.releaseSlotClient(2, '관리자가 2P 접속자를 해제했습니다', true);
+                            else if (am[2] === APP.activeGame) this.releaseSlotClient(1, '관리자가 접속자를 해제했습니다', true);
+                        }
                         return;
                     }
 
@@ -3190,7 +3202,14 @@
                             finalePrizeIdx: STATE.finalePrizeIdx, finaleTotal: STATE.finaleBoard.length
                         });
                     } else {
-                        // ★ 앞사람이 플레이 중일 때: 막지 않고 스마트 대기열 사전 인증 모드로 안내!
+                        // 피날레 쿠지는 운영자 1명 전용! 이미 접속 중이면 다른 사람 진입 완전 차단
+                        if (APP.activeGame === 'kuji') {
+                            Net.pub(T.ackPrefix + msg.clientId, {
+                                ok: false, playerName: '피날레 쿠지 진행자'
+                            });
+                            return;
+                        }
+                        // 스크린 랜덤 뽑기는 앞사람 플레이 중일 때 스마트 대기열 사전 인증 모드로 안내
                         Net.pub(T.ackPrefix + msg.clientId, {
                             ok: true, queueMode: true, playMode: APP.selectedMode, gasUrl: SheetAPI.gasUrl,
                             eventTitle: CONFIG.eventTitle, serverName: getCurrentServerLabel(slot),
@@ -3361,11 +3380,11 @@
             forceKickServer(sid, gameKey = 'claw') {
                 const key = `${sid}_${gameKey}`, ch = `event_${key}`;
                 const gLabel = { claw:'1P 랜덤뽑기', claw_P2:'2P 랜덤뽑기', kuji:'피날레쿠지' }[gameKey] || gameKey;
-                Net.pub(`${MQTT_PREFIX}/${ch}/admin`, { type: 'FORCE_KICK', ts: Date.now() });
-                Net.pub(`${MQTT_PREFIX}/${ch}/lock`, { locked: false, clientId: null, playerName: '', playsLeft: 0, queueCount: 0, hostId: APP.lobbyStatus[key]?.hostId || null, activeGame: 'claw', ts: Date.now() }, true);
-                if (APP.lobbyStatus[key]) { APP.lobbyStatus[key].locked = false; APP.lobbyStatus[key].playerName = ''; APP.lobbyStatus[key].queueCount = 0; }
+                Net.pub(`${MQTT_PREFIX}/${ch}/admin`, { type: 'FORCE_KICK', sender: LOCAL_DEVICE_ID, targetGame: gameKey, ts: Date.now() });
+                Net.pub(`${MQTT_PREFIX}/${ch}/lock`, { locked: false, clientId: null, playerName: '', playsLeft: 0, queueCount: 0, hostId: null, activeGame: gameKey === 'kuji' ? 'kuji' : 'claw', ts: 0 }, true);
+                if (APP.lobbyStatus[key]) { APP.lobbyStatus[key].locked = false; APP.lobbyStatus[key].hostId = null; APP.lobbyStatus[key].playerName = ''; APP.lobbyStatus[key].queueCount = 0; }
                 renderEntryServers(); renderAdminServersTab();
-                showToast(`🔓 ${CONFIG.servers[sid]} [${gLabel}] 접속자를 해제했습니다!`, 'super');
+                showToast(`🔓 ${CONFIG.servers[sid]} [${gLabel}] 접속자 및 무단 기기를 강제 종료했습니다!`, 'super');
             },
 
             clearAllCooldowns() {
@@ -3681,7 +3700,8 @@
                 const qCnt = st?.queueCount || 0;
                 const btn = document.createElement('button'); btn.type = 'button';
                 btn.className = `text-left p-3.5 rounded-2xl border-2 transition ${APP.selectedServer === sid ? 'border-yellow-400 bg-yellow-400/15' : 'border-white/15 bg-slate-800/80'}`;
-                btn.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-black text-sm text-white">${CONFIG.servers[sid]}</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${playing?'bg-rose-500/30 text-rose-200':(alive?'bg-emerald-500/25 text-emerald-300':'bg-slate-700 text-slate-300')}">${playing?`🔴 플레이중${qCnt?` (대기 ${qCnt})`:''}`:(alive?'🟢 운영 중':'⚪ 대기')}</span></div><div class="text-[11px] text-slate-400 mt-1">${playing?`${st.playerName||'참가자'}님 진행 중`:(alive?'입장 시 실시간 관전':'첫 입장 시 호스트 시작')}</div>`;
+                const kujiBlocked = APP.pendingGame === 'kuji' && alive && st.hostId !== LOCAL_DEVICE_ID;
+                btn.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-black text-sm text-white">${CONFIG.servers[sid]}</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${kujiBlocked?'bg-rose-600/40 text-rose-200':(playing?'bg-rose-500/30 text-rose-200':(alive?'bg-emerald-500/25 text-emerald-300':'bg-slate-700 text-slate-300'))}">${kujiBlocked?'🔒 운영 중 (접속 불가)':(playing?`🔴 플레이중${qCnt?` (대기 ${qCnt})`:''}`:(alive?'🟢 운영 중':'⚪ 대기'))}</span></div><div class="text-[11px] text-slate-400 mt-1">${kujiBlocked?'다른 PC에서 쿠지 운영 중 (관리자 끊기 후 가능)':(playing?`${st.playerName||'참가자'}님 진행 중`:(alive?'입장 시 실시간 관전':'첫 입장 시 호스트 시작'))}</div>`;
                 btn.addEventListener('click', () => { APP.selectedServer = sid; updateEntryModeUI(); renderEntryServers(); });
                 grid.appendChild(btn);
             });
@@ -3710,6 +3730,14 @@
         }
 
         function confirmEnterGame() {
+            if (APP.pendingGame === 'kuji' && APP.selectedMode === 'event') {
+                const stKuji = APP.lobbyStatus[`${APP.selectedServer}_kuji`];
+                const alreadyRunning = stKuji && stKuji.hostId && stKuji.hostId !== LOCAL_DEVICE_ID && (Date.now() - (stKuji.ts || 0) < 20000);
+                if (alreadyRunning) {
+                    alert(`🔒 ${CONFIG.servers[APP.selectedServer]}에서 이미 피날레 쿠지가 운영 중입니다!\n다른 기기에서는 중복 접속할 수 없습니다.\n(잘못 접속된 경우 통합 관리자 > 서버 관리에서 [🔓 끊기]를 눌러주세요.)`);
+                    return;
+                }
+            }
             document.getElementById('entry-modal').classList.add('hidden'); document.getElementById('entry-modal').classList.remove('flex');
             SoundFX.init(); APP.activeGame = APP.pendingGame;
             if (APP.activeGame !== 'claw' || !isDesktopViewport()) APP.playerCount = 1;
