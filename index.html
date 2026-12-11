@@ -687,8 +687,8 @@
 
                 <!-- GAME 3: GRAND FINALE KUJI (SLIM 310px LEFT DOCK + MAXIMIZED VAST RIGHT PAPER BOARD) -->
                 <div id="game-view-kuji" class="hidden finale-stage w-full h-full flex flex-col lg:flex-row p-3 sm:p-3.5 gap-3.5 overflow-hidden relative">
-                    <!-- ★ 좌측 초슬림 컨트롤 독 (고정폭 310px: 로고/행사명 + 경품 쇼케이스 + 실시간 번호 전광판 + 액션) -->
-                    <aside class="w-full lg:w-[300px] xl:w-[320px] shrink-0 flex flex-col gap-2.5 min-h-0">
+                    <!-- ★ 좌측 초슬림 컨트롤 독 (경품 카드 컴팩트화 + LIVE 입력 번호 초대형 확대!) -->
+                    <aside class="w-full lg:w-[300px] xl:w-[325px] shrink-0 flex flex-col gap-2.5 min-h-0">
                         <!-- 컴팩트 유틸 바 -->
                         <div class="shrink-0 flex items-center justify-between gap-1.5">
                             <button id="btn-kuji-back-lobby" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-black">← 로비</button>
@@ -699,7 +699,7 @@
                         </div>
 
                         <!-- 컴팩트 회사 로고 + 행사명 -->
-                        <div class="shrink-0 bg-white/5 border border-white/15 rounded-2xl px-3.5 py-3 text-center space-y-1.5 backdrop-blur-md shadow-lg">
+                        <div class="shrink-0 bg-white/5 border border-white/15 rounded-2xl px-3.5 py-2.5 text-center space-y-1.5 backdrop-blur-md shadow-lg">
                             <div class="flex items-center justify-center gap-3">
                                 <img id="kuji-panel-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" class="h-7 object-contain drop-shadow" onerror="this.style.display='none';document.getElementById('kuji-panel-cj-fb').classList.remove('hidden');">
                                 <span id="kuji-panel-cj-fb" class="hidden brand-en font-black text-sm text-white">CJ MEZZOMEDIA</span>
@@ -710,48 +710,45 @@
                             <h2 id="kuji-panel-event-title" class="title-font text-2xl text-white tracking-wide drop-shadow leading-tight pt-1 border-t border-white/10">피날레 이치방 쿠지</h2>
                         </div>
 
-                        <!-- ★ 현재 추첨 경품 쇼케이스 (좌/우 버튼 전환 · 경품 리스트 칩 숨김) -->
-                        <div id="finale-live-prize-box" class="flex-1 min-h-[210px] bg-slate-950/65 border-2 border-amber-400/55 rounded-3xl p-3.5 flex flex-col justify-between text-center relative shadow-2xl backdrop-blur-md transition">
-                            <div class="shrink-0 space-y-1.5">
-                                <div class="flex items-center justify-between gap-1.5">
-                                    <span id="finale-live-prize-tier" class="px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow">1등</span>
-                                    <span id="finale-live-prize-stock" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-xs">잔여 2개</span>
-                                </div>
-                                <div id="finale-live-prize-desc" class="title-font text-lg text-amber-300 leading-snug drop-shadow px-1">★ 연말 타운홀 초특급 1등! ★</div>
+                        <!-- ★ 경품 쇼케이스 (세로 컴팩트 비율로 단정하게 압축) -->
+                        <div id="finale-live-prize-box" class="shrink-0 bg-slate-950/65 border-2 border-amber-400/55 rounded-3xl px-3.5 py-3 flex flex-col gap-2 text-center relative shadow-xl backdrop-blur-md transition">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span id="finale-live-prize-tier" class="px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow">1등</span>
+                                <span id="finale-live-prize-speed" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-bold text-[10px]">🎬 시네마틱</span>
+                                <span id="finale-live-prize-stock" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-xs">잔여 2개</span>
                             </div>
+                            <div id="finale-live-prize-desc" class="title-font text-base text-amber-300 leading-tight drop-shadow truncate px-1">★ 연말 타운홀 초특급 1등! ★</div>
 
-                            <!-- 좌/우 화살표 + 중앙 대형 경품 이미지 -->
-                            <div class="relative flex-1 min-h-0 w-full flex items-center justify-center my-2">
+                            <div class="relative h-[132px] xl:h-[150px] w-full flex items-center justify-center">
                                 <button id="btn-kuji-slide-prev" type="button" class="absolute left-0 z-20 w-9 h-9 rounded-full bg-slate-900/85 hover:bg-amber-400 hover:text-slate-950 border border-white/35 text-white font-black text-base shadow-lg transition flex items-center justify-center">◀</button>
                                 <div id="finale-live-prize-thumb" class="w-full h-full px-10 flex items-center justify-center overflow-hidden">
-                                    <span class="text-7xl">👑</span>
+                                    <span class="text-6xl">👑</span>
                                 </div>
                                 <button id="btn-kuji-slide-next" type="button" class="absolute right-0 z-20 w-9 h-9 rounded-full bg-slate-900/85 hover:bg-amber-400 hover:text-slate-950 border border-white/35 text-white font-black text-base shadow-lg transition flex items-center justify-center">▶</button>
                             </div>
 
-                            <div class="shrink-0 space-y-1">
-                                <div id="finale-live-prize-name" class="title-font text-2xl text-white leading-tight drop-shadow break-keep">아이패드 Pro</div>
-                                <span id="finale-live-prize-speed" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-bold text-[10px]">🎬 절취선 시네마틱 개봉</span>
-                            </div>
+                            <div id="finale-live-prize-name" class="title-font text-xl sm:text-2xl text-white leading-tight drop-shadow break-keep">아이패드 Pro</div>
                         </div>
 
-                        <!-- ★ 실시간 입력 번호 LED 전광판 + 남은 쿠지 수 -->
-                        <div class="shrink-0 bg-black/60 border-2 border-yellow-300/80 rounded-2xl px-4 py-2.5 shadow-[0_0_24px_rgba(250,204,21,0.25)] text-center space-y-1">
-                            <div class="flex items-center justify-between text-[11px] font-black">
-                                <span class="text-yellow-200 tracking-wider">LIVE 입력 번호</span>
-                                <span class="text-sky-200">남은 <span id="kuji-remain-counter" class="text-yellow-300">0 / 0</span>장</span>
+                        <!-- ★ 초대형 LIVE 입력 번호 LED 전광판 (남은 세로 공간 전체 활용 · 뒷좌석에서도 압도적 시인성!) -->
+                        <div class="flex-1 min-h-[148px] bg-gradient-to-b from-slate-950/90 via-black/80 to-slate-950/95 border-[3px] border-yellow-300/90 rounded-3xl px-4 py-4 shadow-[0_0_32px_rgba(250,204,21,0.35),inset_0_0_24px_rgba(250,204,21,0.12)] flex flex-col justify-between text-center">
+                            <div class="flex items-center justify-between text-xs font-black">
+                                <span class="px-2.5 py-0.5 rounded-full bg-yellow-400/20 border border-yellow-300/50 text-yellow-200 tracking-wider">LIVE 입력 번호</span>
+                                <span class="text-sky-200">남은 <span id="kuji-remain-counter" class="text-yellow-300 text-sm">0 / 0</span>장</span>
                             </div>
-                            <div class="font-mono title-font text-5xl text-yellow-300 tracking-wider leading-none py-0.5 drop-shadow">
-                                #<span id="finale-selected-num">1</span>
+                            <div class="flex-1 flex items-center justify-center font-mono title-font text-7xl xl:text-[84px] text-yellow-300 leading-none drop-shadow-[0_6px_22px_rgba(250,204,21,0.55)]">
+                                <span class="select-none mr-0.5">#</span>
+                                <input id="finale-selected-num" type="text" inputmode="numeric" maxlength="4" value="1" autocomplete="off" title="클릭하여 번호를 직접 입력하세요 (히든: 2027)" class="w-[215px] bg-transparent border-0 outline-none text-center font-mono title-font text-7xl xl:text-[84px] text-yellow-300 tracking-wider placeholder-yellow-300/35 focus:text-white leading-none" placeholder="----">
                             </div>
+                            <div class="text-[11px] font-bold text-slate-400">조이패드 또는 클릭하여 직접 번호 입력</div>
                         </div>
 
                         <!-- 랜덤 & 뜯기 액션 버튼 -->
                         <div class="shrink-0 grid grid-cols-3 gap-2">
-                            <button id="btn-finale-random-pick" type="button" class="col-span-1 py-3.5 rounded-2xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/60 text-sky-200 font-black text-xs shadow">
+                            <button id="btn-finale-random-pick" type="button" class="col-span-1 py-4 rounded-2xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/60 text-sky-200 font-black text-xs shadow">
                                 🎲 랜덤
                             </button>
-                            <button id="btn-finale-peel-now" type="button" class="col-span-2 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-base shadow-xl border-2 border-yellow-200/75">
+                            <button id="btn-finale-peel-now" type="button" class="col-span-2 py-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-lg shadow-xl border-2 border-yellow-200/75">
                                 ✂️ 쿠지 뜯기!
                             </button>
                         </div>
@@ -6033,9 +6030,11 @@
             const selNumEl = document.getElementById('finale-selected-num');
             if (selNumEl) {
                 const liveText = (typeof STATE.finaleLiveInputStr === 'string')
-                    ? (STATE.finaleLiveInputStr || '----')
+                    ? STATE.finaleLiveInputStr
                     : String(STATE.finaleSelectedNum);
-                selNumEl.textContent = liveText;
+                if (document.activeElement !== selNumEl) {
+                    selNumEl.value = liveText;
+                }
                 if (popLiveNum) {
                     selNumEl.classList.remove('live-num-pop');
                     void selNumEl.offsetWidth;
@@ -7287,26 +7286,67 @@
             document.getElementById('btn-kuji-decision-redraw')?.addEventListener('click', handleKujiDecisionRedraw);
             document.getElementById('btn-kuji-close-done')?.addEventListener('click', closePrizeReveal);
             document.getElementById('btn-close-hidden-finale')?.addEventListener('click', closeHiddenFinale2027);
+
+            // 1) PC 전광판(#finale-selected-num) 직접 클릭하여 타이핑 입력
+            const kujiNumInput = document.getElementById('finale-selected-num');
+            if (kujiNumInput) {
+                kujiNumInput.addEventListener('focus', () => { kujiNumInput.select(); });
+                kujiNumInput.addEventListener('input', () => {
+                    const raw = kujiNumInput.value.replace(/[^0-9]/g, '').slice(0, 4);
+                    kujiNumInput.value = raw;
+                    STATE.finaleLiveInputStr = raw;
+                    if (raw === '2027') {
+                        STATE.finaleSelectedNum = 2027;
+                    } else if (raw && !'2027'.startsWith(raw)) {
+                        const n = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(raw) || 1));
+                        STATE.finaleSelectedNum = n;
+                    } else if (raw && Number(raw) <= (STATE.finaleBoard.length || 1)) {
+                        STATE.finaleSelectedNum = Number(raw);
+                    }
+                    SoundFX.tick();
+                    renderFinaleKujiUI(false);
+                });
+                kujiNumInput.addEventListener('keydown', e => {
+                    e.stopPropagation();
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        kujiNumInput.blur();
+                        if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
+                        else if (STATE.phase === 'REVEALING') closePrizeReveal();
+                        else triggerFinalePeelSelected();
+                    }
+                });
+            }
+
+            // 2) 화면 아무 곳에서나 한글/영문/넘패드 무관하게 바로 숫자키 2027 + Enter 입력
             let pcKujiBuf = '', pcKujiBufTimer = null;
             window.addEventListener('keydown', e => {
                 if (APP.activeGame !== 'kuji' || !APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
+                if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
                 if (!document.getElementById('admin-modal').classList.contains('hidden') || !document.getElementById('pin-modal').classList.contains('hidden')) return;
                 if (e.key === 'Escape' && STATE.finaleHiddenOpen) { closeHiddenFinale2027(); return; }
-                if (/^[0-9]$/.test(e.key)) {
+
+                const codeDigit = e.code.match(/^(?:Digit|Numpad)([0-9])$/)?.[1] || (/^[0-9]$/.test(e.key) ? e.key : null);
+                if (codeDigit !== null) {
+                    e.preventDefault();
                     clearTimeout(pcKujiBufTimer);
                     if (pcKujiBuf.length >= 4) pcKujiBuf = '';
-                    pcKujiBuf += e.key;
+                    pcKujiBuf += codeDigit;
                     STATE.finaleLiveInputStr = pcKujiBuf;
                     if (pcKujiBuf === '2027') STATE.finaleSelectedNum = 2027;
                     else if (!'2027'.startsWith(pcKujiBuf)) STATE.finaleSelectedNum = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(pcKujiBuf) || 1));
+                    else if (Number(pcKujiBuf) <= (STATE.finaleBoard.length || 1)) STATE.finaleSelectedNum = Number(pcKujiBuf);
                     SoundFX.tick();
                     renderFinaleKujiUI(true);
-                    pcKujiBufTimer = setTimeout(() => { pcKujiBuf = ''; }, 3000);
+                    pcKujiBufTimer = setTimeout(() => { pcKujiBuf = ''; }, 3500);
                 } else if (e.key === 'Backspace' && pcKujiBuf) {
+                    e.preventDefault();
                     pcKujiBuf = pcKujiBuf.slice(0, -1);
                     STATE.finaleLiveInputStr = pcKujiBuf;
                     renderFinaleKujiUI(true);
                 } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (document.activeElement?.blur) document.activeElement.blur();
                     if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
                     else if (STATE.phase === 'REVEALING') closePrizeReveal();
                     else triggerFinalePeelSelected();
