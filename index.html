@@ -395,19 +395,29 @@
         }
         .prize-overlay.kuji-wide-mode .celebration-left {
             display: flex; flex-direction: column; align-items: center; text-align: center;
+            min-width: 0; overflow: hidden;
             padding-right: clamp(20px, 2.5vw, 40px);
             border-right: 2px dashed rgba(15, 23, 42, 0.14);
         }
         .prize-overlay.kuji-wide-mode .prize-showcase-ring {
-            width: 100%; height: clamp(280px, 40vh, 440px); margin: 18px auto;
+            width: 100%; height: clamp(260px, 38vh, 420px); margin: 16px auto;
         }
         .prize-overlay.kuji-wide-mode #reveal-prize-emoji { font-size: clamp(130px, 16vh, 190px); }
-        .prize-overlay.kuji-wide-mode #reveal-prize-desc-top { font-size: clamp(30px, 2.8vw, 48px); }
-        .prize-overlay.kuji-wide-mode #reveal-prize-name { font-size: clamp(34px, 3.2vw, 54px); }
+        .prize-overlay.kuji-wide-mode #reveal-prize-desc-top { font-size: clamp(28px, 2.6vw, 44px); }
+        .prize-overlay.kuji-wide-mode #reveal-prize-name {
+            font-size: clamp(30px, 2.9vw, 48px);
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+            word-break: keep-all; overflow-wrap: break-word; max-width: 100%;
+        }
         .prize-overlay.kuji-wide-mode .celebration-right {
             display: flex !important; flex-direction: column; justify-content: center;
             gap: clamp(20px, 2.6vh, 30px); min-width: 0;
         }
+        @keyframes liveNumPop {
+            0% { transform: scale(1.18); color: #ffffff; text-shadow: 0 0 28px #fde047; }
+            100% { transform: scale(1); }
+        }
+        .live-num-pop { animation: liveNumPop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
         @media (max-width: 960px) {
             .prize-overlay.kuji-wide-mode .celebration-layout { grid-template-columns: 1fr; gap: 20px; }
             .prize-overlay.kuji-wide-mode .celebration-left { padding-right: 0; border-right: none; }
@@ -675,83 +685,90 @@
                     <div id="chute-flash"></div>
                 </div>
 
-                <!-- GAME 3: GRAND FINALE KUJI (BORDERLESS FULLSCREEN + LARGE PRIZE SLIDER + RETRO PAPER BOARD) -->
-                <div id="game-view-kuji" class="hidden finale-stage w-full h-full flex flex-col p-4 sm:p-5 overflow-hidden relative">
-                    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5">
-                        <!-- ★ 좌측 4열: 대형 회사 로고 + 행사명 + 초대형 좌우 슬라이드 경품 캐러셀 -->
-                        <div class="lg:col-span-4 flex flex-col justify-between gap-3.5 min-h-0">
-                            <!-- 상단 유틸 + 대형 브랜드 로고 & 행사명 -->
-                            <div class="shrink-0 space-y-3">
-                                <div class="flex items-center justify-between gap-2">
-                                    <button id="btn-kuji-back-lobby" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black">← 로비</button>
-                                    <div class="flex items-center gap-1.5">
-                                        <button id="btn-finale-sync-sheet" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-black shadow">🔄 시트 동기화</button>
-                                        <button id="btn-kuji-open-qr" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-xs font-black shadow">📱 조이패드 QR</button>
-                                    </div>
-                                </div>
+                <!-- GAME 3: GRAND FINALE KUJI (FULL-WIDTH HORIZONTAL STAGE: TOP CENTER BRAND + LIVE PRIZE/NUMBER BAR + 100% WIDE BOARD) -->
+                <div id="game-view-kuji" class="hidden finale-stage w-full h-full flex flex-col px-4 sm:px-6 pt-3 pb-3 gap-3 overflow-hidden relative">
+                    <!-- 1단: 최상단 중앙 회사 로고 & 행사명 + 좌/우 유틸 버튼 -->
+                    <div class="shrink-0 relative flex items-center justify-center min-h-[54px]">
+                        <div class="absolute left-0 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                            <button id="btn-kuji-back-lobby" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-black">← 로비</button>
+                            <span class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-950/60 border border-white/15 text-xs font-black text-sky-200">
+                                남은 쿠지 <span id="kuji-remain-counter" class="text-yellow-300 text-sm ml-1.5">0 / 0</span>장
+                            </span>
+                        </div>
 
-                                <!-- 큼직한 회사 로고 + 피날레 행사명 -->
-                                <div class="bg-white/5 border border-white/15 rounded-3xl px-5 py-4 text-center space-y-2.5 shadow-xl backdrop-blur-md">
-                                    <div class="flex items-center justify-center gap-4">
-                                        <img id="kuji-panel-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" class="h-10 sm:h-11 object-contain drop-shadow-lg" onerror="this.style.display='none';document.getElementById('kuji-panel-cj-fb').classList.remove('hidden');">
-                                        <span id="kuji-panel-cj-fb" class="hidden brand-en font-black text-xl text-white">CJ MEZZOMEDIA</span>
-                                        <span class="text-white/35 text-2xl font-light">×</span>
-                                        <img id="kuji-panel-logo-dxe" src="./logo_dxe.png" alt="DXE" class="h-10 sm:h-11 object-contain drop-shadow-lg" onerror="this.style.display='none';document.getElementById('kuji-panel-dxe-fb').classList.remove('hidden');">
-                                        <span id="kuji-panel-dxe-fb" class="hidden brand-en font-black text-xl text-cyan-300">DXE</span>
+                        <!-- ★ 최상단 정중앙: 회사 로고 + 행사명 -->
+                        <div class="flex items-center justify-center gap-4 sm:gap-5 px-4">
+                            <div class="flex items-center gap-3">
+                                <img id="kuji-panel-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" class="h-9 sm:h-10 object-contain drop-shadow-lg" onerror="this.style.display='none';document.getElementById('kuji-panel-cj-fb').classList.remove('hidden');">
+                                <span id="kuji-panel-cj-fb" class="hidden brand-en font-black text-lg text-white">CJ MEZZOMEDIA</span>
+                                <span class="text-white/35 text-xl font-light">×</span>
+                                <img id="kuji-panel-logo-dxe" src="./logo_dxe.png" alt="DXE" class="h-9 sm:h-10 object-contain drop-shadow-lg" onerror="this.style.display='none';document.getElementById('kuji-panel-dxe-fb').classList.remove('hidden');">
+                                <span id="kuji-panel-dxe-fb" class="hidden brand-en font-black text-lg text-cyan-300">DXE</span>
+                            </div>
+                            <span class="hidden md:inline-block w-[2px] h-7 bg-white/20 rounded-full"></span>
+                            <h2 id="kuji-panel-event-title" class="title-font text-2xl sm:text-4xl text-white tracking-wide drop-shadow whitespace-nowrap">피날레 이치방 쿠지</h2>
+                        </div>
+
+                        <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                            <button id="btn-finale-sync-sheet" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-black shadow">🔄 시트 동기화</button>
+                            <button id="btn-kuji-open-qr" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-xs font-black shadow">📱 조이패드 QR</button>
+                        </div>
+                    </div>
+
+                    <!-- 2단: 현재 경품 이미지 쇼케이스 + 실시간 입력 번호 대형 전광판 + 뜯기 액션 바 -->
+                    <div class="shrink-0 bg-slate-950/75 border-2 border-amber-400/50 rounded-3xl px-4 sm:px-5 py-3 backdrop-blur-md shadow-2xl flex flex-wrap lg:flex-nowrap items-center justify-between gap-4">
+                        <!-- 좌측: 현재 추첨 경품 (대형 이미지 + 등급/재고 + 당첨문구/경품명 + 좌우 전환) -->
+                        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                            <button id="btn-kuji-slide-prev" type="button" class="shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-amber-400 hover:text-slate-950 border border-white/25 text-white font-black text-lg transition flex items-center justify-center">◀</button>
+                            <div id="finale-live-prize-box" class="flex items-center gap-4 min-w-0 flex-1 relative transition">
+                                <div id="finale-live-prize-thumb" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 overflow-hidden p-1.5 shadow-lg">
+                                    <span class="text-5xl">👑</span>
+                                </div>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span id="finale-live-prize-tier" class="px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow">1등</span>
+                                        <span id="finale-live-prize-stock" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-xs">잔여 2개</span>
+                                        <span id="finale-live-prize-speed" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-bold text-[11px]">🎬 시네마틱 개봉</span>
                                     </div>
-                                    <div class="pt-1 border-t border-white/10">
-                                        <div class="brand-en text-[10px] font-black tracking-[0.28em] text-amber-300 uppercase">2026 GRAND FINALE LUCKY DRAW</div>
-                                        <h2 id="kuji-panel-event-title" class="title-font text-3xl sm:text-4xl text-white tracking-wide drop-shadow mt-0.5">피날레 이치방 쿠지</h2>
-                                    </div>
+                                    <div id="finale-live-prize-desc" class="text-xs sm:text-sm font-black text-amber-300 truncate">★ 연말 타운홀 초특급 1등! ★</div>
+                                    <div id="finale-live-prize-name" class="title-font text-2xl sm:text-3xl text-white leading-tight truncate drop-shadow">아이패드 Pro</div>
                                 </div>
                             </div>
+                            <button id="btn-kuji-slide-next" type="button" class="shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-amber-400 hover:text-slate-950 border border-white/25 text-white font-black text-lg transition flex items-center justify-center">▶</button>
+                        </div>
 
-                            <!-- ★ 초대형 경품 좌우 슬라이드 쇼케이스 -->
-                            <div class="flex-1 min-h-0 flex flex-col justify-center gap-2.5">
-                                <div class="relative flex-1 min-h-0 flex items-center">
-                                    <!-- 좌측 슬라이드 버튼 -->
-                                    <button id="btn-kuji-slide-prev" type="button" class="absolute left-1.5 z-20 w-11 h-11 rounded-full bg-slate-950/75 hover:bg-amber-400 hover:text-slate-950 border-2 border-white/35 text-white font-black text-xl shadow-xl transition flex items-center justify-center">◀</button>
-                                    <!-- 슬라이드 뷰포트 -->
-                                    <div class="kuji-carousel-viewport h-full">
-                                        <div id="finale-prize-carousel-track" class="kuji-carousel-track"></div>
-                                    </div>
-                                    <!-- 우측 슬라이드 버튼 -->
-                                    <button id="btn-kuji-slide-next" type="button" class="absolute right-1.5 z-20 w-11 h-11 rounded-full bg-slate-950/75 hover:bg-amber-400 hover:text-slate-950 border-2 border-white/35 text-white font-black text-xl shadow-xl transition flex items-center justify-center">▶</button>
-                                </div>
-                                <!-- 하단 경품 퀵 인디케이터 칩 -->
-                                <div id="finale-prize-dots" class="shrink-0 flex items-center justify-center gap-1.5 flex-wrap px-2"></div>
+                        <!-- 중앙: ★ 현장감 극대화 실시간 입력 번호 대형 LED 전광판 -->
+                        <div class="shrink-0 flex items-center gap-3 bg-black/55 border-2 border-yellow-300/85 rounded-2xl px-5 py-2 shadow-[0_0_24px_rgba(250,204,21,0.28)]">
+                            <div class="text-left leading-tight">
+                                <div class="text-[10px] font-black tracking-widest text-yellow-200 uppercase">LIVE NUMBER</div>
+                                <div class="text-xs font-bold text-slate-300">입력 번호</div>
+                            </div>
+                            <div class="font-mono title-font text-4xl sm:text-5xl text-yellow-300 tracking-wider min-w-[130px] text-center drop-shadow">
+                                #<span id="finale-selected-num">1</span>
                             </div>
                         </div>
 
-                        <!-- ★ 우측 8열: 컨트롤 바 + 추억의 가로형 문방구 뽑기판 -->
-                        <div class="lg:col-span-8 flex flex-col gap-3 min-h-0">
-                            <!-- 상단 뽑기 액션 바 -->
-                            <div class="shrink-0 bg-slate-950/75 border border-white/20 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 backdrop-blur-md">
-                                <div class="flex items-center gap-2.5 flex-wrap">
-                                    <span class="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm font-black text-sky-200">
-                                        남은 쿠지 <span id="kuji-remain-counter" class="text-yellow-300 text-base">0 / 0</span>장
-                                    </span>
-                                    <div class="px-4 py-1.5 rounded-xl bg-amber-400/20 border-2 border-amber-300 text-amber-200 font-mono font-black text-base sm:text-lg shadow">
-                                        선택 #<span id="finale-selected-num">0001</span>
-                                    </div>
-                                    <button id="btn-finale-random-pick" type="button" class="px-3.5 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/60 text-sky-200 font-black text-xs sm:text-sm">
-                                        🎲 랜덤 선택
-                                    </button>
-                                </div>
-                                <button id="btn-finale-peel-now" type="button" class="px-7 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-base sm:text-lg shadow-xl border-2 border-yellow-200/70">
-                                    ✂️ 선택 번호 쿠지 뜯기!
-                                </button>
-                            </div>
-
-                            <!-- ★ 추억의 종이 뽑기판 (가로 버전 800~1,500장 수용) -->
-                            <div id="finale-kuji-board" class="retro-kuji-board flex-1 min-h-0 overflow-y-auto custom-scroll grid grid-cols-10 sm:grid-cols-14 lg:grid-cols-18 xl:grid-cols-22 gap-1.5 p-3.5 rounded-3xl content-start"></div>
-
-                            <!-- 하단 실시간 당첨자 스트립 -->
-                            <div class="shrink-0 bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-2 flex items-center gap-2.5 overflow-x-auto custom-scroll">
-                                <span class="text-xs font-black text-amber-300 shrink-0">🏅 실시간 피날레 당첨자:</span>
-                                <div id="finale-winners-strip" class="flex items-center gap-2 text-xs text-slate-300 whitespace-nowrap">아직 추첨 전입니다</div>
-                            </div>
+                        <!-- 우측: 랜덤 & 쿠지 뜯기 버튼 -->
+                        <div class="shrink-0 flex items-center gap-2.5">
+                            <button id="btn-finale-random-pick" type="button" class="px-4 py-3.5 rounded-2xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/60 text-sky-200 font-black text-sm whitespace-nowrap">
+                                🎲 랜덤
+                            </button>
+                            <button id="btn-finale-peel-now" type="button" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-lg shadow-xl border-2 border-yellow-200/75 whitespace-nowrap">
+                                ✂️ 쿠지 뜯기!
+                            </button>
                         </div>
+                    </div>
+
+                    <!-- 경품 퀵 선택 칩 바 -->
+                    <div id="finale-prize-dots" class="shrink-0 flex items-center justify-center gap-1.5 flex-wrap px-2"></div>
+
+                    <!-- 3단: ★ 화면 가로 100% 전체를 차지하는 초대형 추억의 종이 뽑기판 -->
+                    <div id="finale-kuji-board" class="retro-kuji-board flex-1 min-h-0 w-full overflow-y-auto custom-scroll p-3.5 rounded-3xl"></div>
+
+                    <!-- 4단: 하단 실시간 당첨자 스트립 -->
+                    <div class="shrink-0 bg-slate-950/80 border border-white/15 rounded-2xl px-4 py-2 flex items-center gap-2.5 overflow-x-auto custom-scroll">
+                        <span class="text-xs font-black text-amber-300 shrink-0">🏅 실시간 피날레 당첨자:</span>
+                        <div id="finale-winners-strip" class="flex items-center gap-2 text-xs text-slate-300 whitespace-nowrap">아직 추첨 전입니다</div>
                     </div>
 
                     <!-- ★ 오프라인 무대급 3D 스플릿-티어 뜯기 연출 스테이지 (z-[45]로 번호표 겹침 완벽 차단) -->
@@ -801,24 +818,23 @@
                     <div class="celebration-card">
                         <div class="celebration-inner relative">
                             <div class="celebration-layout">
-                                <!-- 좌측(또는 랜덤뽑기 중앙): 등급 + 상단 대형 당첨 문구 + 초대형 경품 이미지 + 경품명 -->
+                                <!-- 좌측(또는 랜덤뽑기 중앙): 등급 + 상단 대형 당첨 문구 + 초대형 경품 이미지 + 2줄 자동 줄바꿈 경품명 -->
                                 <div class="celebration-left">
                                     <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white title-font text-2xl sm:text-3xl tracking-wide shadow-lg whitespace-nowrap">
                                         <span>✨</span><span id="reveal-tier-badge">1등 당첨!</span><span>✨</span>
                                     </div>
-                                    <p id="reveal-prize-desc-top" class="hidden title-font text-3xl sm:text-4xl text-rose-600 leading-tight mt-3 whitespace-nowrap"></p>
+                                    <p id="reveal-prize-desc-top" class="hidden title-font text-3xl sm:text-4xl text-rose-600 leading-snug mt-3 w-full break-keep"></p>
                                     <div class="prize-showcase-ring">
                                         <img id="reveal-prize-img" class="hidden w-full h-full object-contain drop-shadow-[0_20px_32px_rgba(15,23,42,0.3)]" alt="">
                                         <span id="reveal-prize-emoji" class="text-[124px] leading-none drop-shadow-xl">👑</span>
                                     </div>
-                                    <h2 id="reveal-prize-name" class="title-font text-3xl sm:text-4xl text-slate-900 leading-tight whitespace-nowrap">상품명</h2>
+                                    <h2 id="reveal-prize-name" class="title-font text-3xl sm:text-4xl text-slate-900 leading-snug w-full break-keep px-2">상품명</h2>
                                     <p id="reveal-prize-desc" class="text-sm font-bold text-rose-500 mt-1.5">당첨을 진심으로 축하드립니다!</p>
                                 </div>
 
-                                <!-- 우측(쿠지 와이드 전용): 이름 우측 위 도장 · 담백한 라벨 · 초대형 이름+팀명 · 누적 행운권 · GO/STOP/재추첨 -->
+                                <!-- 우측(쿠지 와이드 전용): 이름 우측 위 도장 · 초대형 이름+팀명 · 누적 행운권 · 묻고 더블로! / 경품 확정! / 재추첨 -->
                                 <div id="reveal-kuji-right-col" class="celebration-right hidden">
                                     <div class="relative space-y-3 py-1">
-                                        <!-- ★ STOP 수령 확정 시 이름 우측 위에 쾅! 찍히는 도장 -->
                                         <div id="reveal-stop-stamp" class="hidden absolute right-0 -top-2 z-20 px-5 py-2 rounded-2xl border-4 border-rose-600 bg-rose-500/95 text-white title-font text-2xl sm:text-3xl shadow-2xl pointer-events-none whitespace-nowrap">
                                             🏆 수령 확정!!
                                         </div>
@@ -834,7 +850,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- ★ [누적 행운권] 깔끔한 단일 강조 배너 (부자 배지 제거) -->
+                                    <!-- ★ [누적 행운권] 깔끔한 단일 강조 배너 -->
                                     <div id="reveal-kuji-tickets-card" class="rounded-3xl px-7 py-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-amber-400/85 shadow-xl text-white">
                                         <div class="flex items-center justify-between gap-4">
                                             <div class="title-font text-2xl sm:text-3xl text-amber-300 tracking-wide whitespace-nowrap">🎟️ 누적 행운권</div>
@@ -843,21 +859,20 @@
                                         <div id="reveal-kuji-tickets-badge" class="hidden mt-3.5 pt-3 border-t border-white/15 text-center text-base font-black text-emerald-300"></div>
                                     </div>
 
-                                    <!-- ★ 운명의 선택 3버튼 -->
+                                    <!-- ★ 운명의 선택 3버튼: 묻고 더블로! / 경품 확정! / 재추첨 -->
                                     <div id="reveal-kuji-decision-box" class="space-y-3.5">
                                         <div class="grid grid-cols-2 gap-4">
-                                            <button id="btn-kuji-decision-go" type="button" class="py-6 px-4 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-sky-200 flex flex-col items-center justify-center">
-                                                <span class="title-font text-4xl sm:text-5xl leading-none">🔥 GO!</span>
+                                            <button id="btn-kuji-decision-go" type="button" class="py-6 px-3 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-sky-200 flex flex-col items-center justify-center">
+                                                <span class="title-font text-3xl sm:text-4xl leading-none whitespace-nowrap">🔥 묻고 더블로!</span>
                                                 <span id="btn-kuji-go-sub" class="text-sm sm:text-base font-black text-sky-100 mt-2.5 whitespace-nowrap">경품 포기 · 남은 49장 유지</span>
                                             </button>
-                                            <button id="btn-kuji-decision-stop" type="button" class="py-6 px-4 rounded-2xl bg-gradient-to-r from-rose-500 via-red-600 to-amber-500 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-yellow-200 flex flex-col items-center justify-center">
-                                                <span class="title-font text-4xl sm:text-5xl leading-none">🛑 STOP!</span>
+                                            <button id="btn-kuji-decision-stop" type="button" class="py-6 px-3 rounded-2xl bg-gradient-to-r from-rose-500 via-red-600 to-amber-500 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-yellow-200 flex flex-col items-center justify-center">
+                                                <span class="title-font text-3xl sm:text-4xl leading-none whitespace-nowrap">🏆 경품 확정!</span>
                                                 <span id="btn-kuji-stop-sub" class="text-sm sm:text-base font-black text-yellow-100 mt-2.5 whitespace-nowrap">수령 확정 · 남은 49장 소멸</span>
                                             </button>
                                         </div>
-                                        <button id="btn-kuji-decision-redraw" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-200/90 hover:bg-slate-300 active:scale-95 text-slate-700 font-black text-sm sm:text-base border border-slate-300 flex items-center justify-center gap-2">
-                                            <span>🔄 현장 부재자 재추첨</span>
-                                            <span class="text-xs sm:text-sm font-bold text-slate-500">(현재 티켓 제외 · 경품 유지 · 다음 번호 뽑기)</span>
+                                        <button id="btn-kuji-decision-redraw" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-200/90 hover:bg-slate-300 active:scale-95 text-slate-700 font-black text-base border border-slate-300 flex items-center justify-center gap-2">
+                                            <span>🔄 재추첨</span>
                                         </button>
                                     </div>
 
@@ -1696,20 +1711,20 @@
                                 <button data-knum="7" class="rounded-lg bg-slate-800 font-black text-sm">7</button><button data-knum="8" class="rounded-lg bg-slate-800 font-black text-sm">8</button><button data-knum="9" class="rounded-lg bg-slate-800 font-black text-sm">9</button><button data-knum="0" class="rounded-lg bg-slate-800 font-black text-sm">0</button>
                             </div>
 
-                            <!-- ★ 쿠지 GO / STOP / 부재자 재추첨 원격 선택 오버레이 -->
+                            <!-- ★ 쿠지 원격 선택 오버레이 (묻고 더블로! / 경품 확정! / 재추첨) -->
                             <div id="mc-kuji-decision-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/95 backdrop-blur-md flex-col items-center justify-between p-2.5 text-center">
-                                <div class="text-[11px] font-black text-amber-300">⚡ 운명의 GO &amp; STOP 선택!</div>
+                                <div class="text-[11px] font-black text-amber-300">⚡ 운명의 선택!</div>
                                 <div class="space-y-0.5">
                                     <div id="mc-kuji-dec-winner" class="title-font text-lg text-white">김민수님 (경영기획팀)</div>
                                     <div id="mc-kuji-dec-prize" class="text-xs font-black text-yellow-300">👑 아이패드 Pro</div>
-                                    <div id="mc-kuji-dec-tickets" class="text-[10px] font-bold text-sky-300">보유 10장 (GO 시 9장 생존)</div>
+                                    <div id="mc-kuji-dec-tickets" class="text-[10px] font-bold text-sky-300">누적 10장 (남은 9장)</div>
                                 </div>
                                 <div class="w-full space-y-1.5">
                                     <div class="grid grid-cols-2 gap-2 w-full">
-                                        <button id="btn-mc-kuji-go" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-sm shadow-lg border border-sky-200">🔥 GO!<br><span class="text-[9px] font-bold">포기·재도전</span></button>
-                                        <button id="btn-mc-kuji-stop" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-sm shadow-lg border border-yellow-200">🛑 STOP!<br><span class="text-[9px] font-bold">수령 확정</span></button>
+                                        <button id="btn-mc-kuji-go" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black text-xs shadow-lg border border-sky-200">🔥 묻고 더블로!<br><span class="text-[9px] font-bold">포기·재도전</span></button>
+                                        <button id="btn-mc-kuji-stop" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-xs shadow-lg border border-yellow-200">🏆 경품 확정!<br><span class="text-[9px] font-bold">수령 확정</span></button>
                                     </div>
-                                    <button id="btn-mc-kuji-redraw" type="button" class="w-full py-1.5 rounded-lg bg-slate-700 text-slate-200 font-black text-[11px] border border-white/20">🔄 부재자 재추첨 (티켓 제외·경품 유지)</button>
+                                    <button id="btn-mc-kuji-redraw" type="button" class="w-full py-1.5 rounded-lg bg-slate-700 text-slate-200 font-black text-[11px] border border-white/20">🔄 재추첨</button>
                                 </div>
                             </div>
                         </div>
@@ -2312,6 +2327,7 @@
                 if (!kujiNumStr) {
                     if (disp) disp.textContent = '#----';
                     if (tag) { tag.textContent = '번호 입력'; tag.className = 'text-[11px] font-black text-slate-400'; }
+                    sendCmd('KUJI_TYPING', '');
                     return;
                 }
                 let n = Number(kujiNumStr);
@@ -2320,9 +2336,9 @@
                     kujiNumStr = String(n);
                     showMobileKujiAlert(`ℹ️ 최대 번호는 ${kujiMaxNum}번입니다.`);
                 }
-                if (disp) disp.textContent = `#${String(n).padStart(4,'0')}`;
+                if (disp) disp.textContent = `#${kujiNumStr}`;
                 updateMobileKujiOpenStatus(n);
-                sendCmd('KUJI_NUM', n);
+                sendCmd('KUJI_TYPING', kujiNumStr);
             };
 
             const requestClaimOrQueue = () => {
@@ -3327,12 +3343,28 @@
                         else triggerAirShake();
                     } else if (slot === 1 && msg.type === 'KUJI_PRIZE') {
                         STATE.finalePrizeIdx = Math.max(0, Math.min(getActivePrizes().length-1, Number(msg.value)||0)); renderFinaleKujiUI(); this.broadcastState(1);
-                    } else if (slot === 1 && msg.type === 'KUJI_NUM') {
-                        STATE.finaleSelectedNum = Math.max(1, Math.min(STATE.finaleBoard.length||1, Number(msg.value)||1)); renderFinaleKujiUI(); this.broadcastState(1);
+                    } else if (slot === 1 && (msg.type === 'KUJI_TYPING' || msg.type === 'KUJI_NUM')) {
+                        const rawStr = String(msg.value ?? '').replace(/[^0-9]/g, '');
+                        STATE.finaleLiveInputStr = rawStr;
+                        if (rawStr) {
+                            const num = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(rawStr) || 1));
+                            STATE.finaleSelectedNum = num;
+                            STATE.finaleLiveInputStr = String(num);
+                            SoundFX.tick();
+                        }
+                        renderFinaleKujiUI(true);
+                        this.broadcastState(1);
                     } else if (slot === 1 && msg.type === 'KUJI_RANDOM') {
-                        const u = STATE.finaleBoard.filter(x=>!x.opened); if(u.length){STATE.finaleSelectedNum=u[Math.floor(Math.random()*u.length)].num;SoundFX.tick();renderFinaleKujiUI();this.broadcastState(1);}
+                        const u = STATE.finaleBoard.filter(x=>!x.opened);
+                        if (u.length) {
+                            STATE.finaleSelectedNum = u[Math.floor(Math.random()*u.length)].num;
+                            STATE.finaleLiveInputStr = String(STATE.finaleSelectedNum);
+                            SoundFX.tick();
+                            renderFinaleKujiUI(true);
+                            this.broadcastState(1);
+                        }
                     } else if (slot === 1 && msg.type === 'KUJI_PEEL') {
-                        if (STATE.phase === 'KUJI_DECISION') showToast('🔥 GO 또는 🛑 STOP 버튼을 선택해 주세요!', 'warn');
+                        if (STATE.phase === 'KUJI_DECISION') showToast('🔥 묻고 더블로! 또는 🏆 경품 확정! 버튼을 선택해 주세요!', 'warn');
                         else if (STATE.phase === 'REVEALING') closePrizeReveal();
                         else if (STATE.finalePeelOpen) closeFinalePeelModal();
                         else triggerFinalePeelSelected();
@@ -5880,68 +5912,73 @@
             if (cell) renderKujiCellInner(cell, item);
         }
 
-        function renderFinaleKujiUI() {
+        function isKujiTopTierPrize(prize) {
+            const t = String(prize?.tier || '').trim();
+            if (/^[123]등/.test(t) || /^(1|2|3|S|A|대상|특상|1st|2nd|3rd)/i.test(t)) return true;
+            if (/^[4-9]|^\d{2,}등/.test(t)) return false;
+            return STATE.finalePrizeIdx <= 2;
+        }
+
+        function renderFinaleKujiUI(popLiveNum = false) {
             const prizes = getActivePrizes('kuji');
             const titleEl = document.getElementById('kuji-panel-event-title');
             if (titleEl) titleEl.textContent = CONFIG.gameTitles?.kuji || '피날레 이치방 쿠지';
 
-            // 1. 좌측 초대형 경품 좌우 슬라이드 캐러셀 (당첨 문구를 경품 이미지 상단에 크게 표시!)
-            const track = document.getElementById('finale-prize-carousel-track');
-            const dotsEl = document.getElementById('finale-prize-dots');
-            const sig = JSON.stringify(prizes.map(p => [p.tier, p.name, p.image, p.emoji, p.stock, p.desc]));
-            if (track && sig !== _lastKujiCarouselSig) {
-                _lastKujiCarouselSig = sig;
-                track.innerHTML = '';
-                prizes.forEach(p => {
-                    const stock = Math.max(0, Number(p.stock ?? 0));
-                    const soldOut = stock <= 0;
-                    const imgSrc = resolveImgSrc(p.image);
-                    const visualHtml = imgSrc
-                        ? `<img src="${imgSrc}" class="max-w-full max-h-full w-auto h-full object-contain rounded-2xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]" onerror="this.outerHTML='<span class=\\'text-[150px] leading-none drop-shadow-xl\\'>${p.emoji||'🎁'}</span>'">`
-                        : `<span class="text-[150px] leading-none drop-shadow-xl">${p.emoji||'🎁'}</span>`;
-
-                    const slide = document.createElement('div');
-                    slide.className = 'kuji-slide';
-                    slide.innerHTML = `
-                        <div class="kuji-slide-card ${soldOut ? 'sold-out' : ''}">
-                            <!-- 상단 등급/재고 + 바로 아래 당첨 문구 -->
-                            <div class="w-full shrink-0 space-y-2">
-                                <div class="w-full flex items-center justify-between gap-2">
-                                    <span class="px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg">${p.tier || 'PRIZE'}</span>
-                                    <span class="px-3.5 py-1 rounded-full text-xs font-black ${soldOut ? 'bg-rose-600 text-white' : 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-300'}">${soldOut ? 'SOLD OUT' : `잔여 ${stock}개`}</span>
-                                </div>
-                                <div class="title-font text-2xl sm:text-3xl text-amber-300 leading-snug drop-shadow px-2">${p.desc || '★ 피날레 스페셜 경품 ★'}</div>
-                            </div>
-                            <!-- 중앙 경품 이미지: 좌/우 화살표 버튼(px-12) 간섭 없는 최대 크기 + 바로 아래 경품명 밀착 -->
-                            <div class="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-3 px-12 pt-1">
-                                <div class="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
-                                    ${visualHtml}
-                                </div>
-                                <div class="shrink-0 title-font text-3xl sm:text-4xl text-white leading-tight drop-shadow">${p.name}</div>
-                            </div>
-                            ${soldOut ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="px-6 py-2 rounded-2xl bg-rose-600/95 border-2 border-white text-white title-font text-3xl -rotate-12 shadow-2xl">SOLD OUT</span></div>' : ''}
-                        </div>`;
-                    track.appendChild(slide);
-                });
-            }
-            if (track && prizes.length > 0) {
+            // 1. 상단 라이브 경품 쇼케이스 바 렌더링
+            if (prizes.length > 0) {
                 const safeIdx = Math.max(0, Math.min(prizes.length - 1, STATE.finalePrizeIdx));
                 STATE.finalePrizeIdx = safeIdx;
-                track.style.transform = `translateX(-${safeIdx * 100}%)`;
+                const cur = prizes[safeIdx];
+                const stock = Math.max(0, Number(cur.stock ?? 0));
+                const soldOut = stock <= 0;
+                const isTop = isKujiTopTierPrize(cur);
+
+                const liveBox = document.getElementById('finale-live-prize-box');
+                if (liveBox) liveBox.style.opacity = soldOut ? '0.45' : '1';
+                const tierEl = document.getElementById('finale-live-prize-tier');
+                if (tierEl) tierEl.textContent = cur.tier || 'PRIZE';
+                const stockEl = document.getElementById('finale-live-prize-stock');
+                if (stockEl) {
+                    stockEl.textContent = soldOut ? 'SOLD OUT' : `잔여 ${stock}개`;
+                    stockEl.className = soldOut
+                        ? 'px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-black text-xs'
+                        : 'px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-xs';
+                }
+                const speedEl = document.getElementById('finale-live-prize-speed');
+                if (speedEl) {
+                    speedEl.textContent = isTop ? '🎬 절취선 시네마틱 개봉' : '⚡ 스피드 즉시 개봉';
+                    speedEl.className = isTop
+                        ? 'px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-bold text-[11px]'
+                        : 'px-2.5 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/40 text-cyan-200 font-bold text-[11px]';
+                }
+                const descEl = document.getElementById('finale-live-prize-desc');
+                if (descEl) descEl.textContent = cur.desc || '★ 피날레 스페셜 경품 ★';
+                const nameEl = document.getElementById('finale-live-prize-name');
+                if (nameEl) nameEl.textContent = cur.name;
+                const thumbEl = document.getElementById('finale-live-prize-thumb');
+                if (thumbEl) {
+                    const imgSrc = resolveImgSrc(cur.image);
+                    thumbEl.innerHTML = imgSrc
+                        ? `<img src="${imgSrc}" class="w-full h-full object-contain rounded-xl drop-shadow" onerror="this.outerHTML='<span class=\\'text-5xl\\'>${cur.emoji||'🎁'}</span>'">`
+                        : `<span class="text-5xl">${cur.emoji||'🎁'}</span>`;
+                }
             }
+
+            const dotsEl = document.getElementById('finale-prize-dots');
             if (dotsEl) {
                 dotsEl.innerHTML = '';
                 prizes.forEach((p, idx) => {
-                    const soldOut = Number(p.stock ?? 0) <= 0;
+                    const stock = Math.max(0, Number(p.stock ?? 0));
+                    const soldOut = stock <= 0;
                     const isSel = idx === STATE.finalePrizeIdx;
                     const chip = document.createElement('button');
                     chip.type = 'button';
-                    chip.className = `px-2.5 py-1 rounded-full text-[11px] font-black transition border ${
+                    chip.className = `px-3 py-1 rounded-full text-xs font-black transition border ${
                         isSel
                             ? 'bg-amber-400 text-slate-950 border-white shadow scale-105'
                             : (soldOut ? 'bg-slate-900/50 text-slate-500 border-white/10 line-through opacity-50' : 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/20')
                     }`;
-                    chip.textContent = `${p.tier || (idx + 1) + '등'}${soldOut ? '(품절)' : ''}`;
+                    chip.textContent = `${p.tier || (idx + 1) + '등'} · ${p.name} (${soldOut ? '품절' : `${stock}개`})`;
                     chip.addEventListener('click', () => {
                         if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
                         STATE.finalePrizeIdx = idx;
@@ -5953,19 +5990,30 @@
                 });
             }
 
-            // 2. 우측 가로형 추억의 종이 뽑기판 (1,500개 고성능 부분 DOM 업데이트)
+            // 2. 실시간 입력 번호 대형 LED 전광판 (조이패드 입력 숫자 그대로 라이브 중계!)
             const total = STATE.finaleBoard.length;
             const remainCnt = STATE.finaleBoard.filter(x => !x.opened).length;
             const remainEl = document.getElementById('kuji-remain-counter');
             if (remainEl) remainEl.textContent = `${remainCnt} / ${total}`;
             const selNumEl = document.getElementById('finale-selected-num');
-            if (selNumEl) selNumEl.textContent = String(STATE.finaleSelectedNum).padStart(4,'0');
+            if (selNumEl) {
+                const liveText = (typeof STATE.finaleLiveInputStr === 'string')
+                    ? (STATE.finaleLiveInputStr || '----')
+                    : String(STATE.finaleSelectedNum);
+                selNumEl.textContent = liveText;
+                if (popLiveNum) {
+                    selNumEl.classList.remove('live-num-pop');
+                    void selNumEl.offsetWidth;
+                    selNumEl.classList.add('live-num-pop');
+                }
+            }
 
+            // 3. 100% 초와이드 추억의 종이 뽑기판 (번호 입력 시 화면이 점프/스크롤되지 않음!)
             const boardEl = document.getElementById('finale-kuji-board');
             if (boardEl) {
-                const cols = total > 900 ? 24 : (total > 400 ? 20 : 15);
-                const cellHeight = total > 900 ? 'h-9 text-[10px]' : (total > 400 ? 'h-11 text-[11px]' : 'h-14 text-xs');
-                boardEl.className = 'retro-kuji-board flex-1 min-h-0 overflow-y-auto custom-scroll p-3.5 rounded-3xl';
+                const cols = total > 900 ? 30 : (total > 400 ? 25 : 20);
+                const cellHeight = total > 900 ? 'h-9 text-[10px]' : (total > 400 ? 'h-11 text-[11px]' : 'h-13 text-xs');
+                boardEl.className = 'retro-kuji-board flex-1 min-h-0 w-full overflow-y-auto custom-scroll p-3.5 rounded-3xl';
                 boardEl.style.setProperty('--kuji-cols', String(cols));
 
                 const buildSig = `${total}_${STATE.finaleBoard[0]?.empId || ''}`;
@@ -5985,18 +6033,21 @@
                             if (!curItem) return;
                             if (curItem.opened) {
                                 const reason = curItem.status === 'passed'
-                                    ? `🔥 #${String(curItem.num).padStart(4,'0')}번은 GO(포기)로 소진된 쿠지입니다! (${curItem.name}님)`
-                                    : (curItem.status === 'voided'
-                                        ? `🔒 #${String(curItem.num).padStart(4,'0')}번은 ${curItem.name}님 STOP 확정으로 소멸된 쿠지입니다!`
-                                        : `⚠️ #${String(curItem.num).padStart(4,'0')}번 쿠지는 이미 당첨 개봉되었습니다! (${curItem.name}님)`);
+                                    ? `🔥 #${curItem.num}번은 묻고 더블로!로 소진된 쿠지입니다! (${curItem.name}님)`
+                                    : (curItem.status === 'absent'
+                                        ? `🚫 #${curItem.num}번은 재추첨 제외된 쿠지입니다! (${curItem.name}님)`
+                                        : (curItem.status === 'voided'
+                                            ? `🔒 #${curItem.num}번은 ${curItem.name}님 경품 확정으로 소멸된 쿠지입니다!`
+                                            : `⚠️ #${curItem.num}번 쿠지는 이미 당첨 완료되었습니다! (${curItem.name}님)`));
                                 showToast(reason, 'warn');
                                 STATE.lastKujiError = reason;
                                 ServerSync.broadcastState(1);
                                 return;
                             }
                             STATE.finaleSelectedNum = curItem.num;
+                            STATE.finaleLiveInputStr = String(curItem.num);
                             SoundFX.tick();
-                            renderFinaleKujiUI();
+                            renderFinaleKujiUI(true);
                             ServerSync.broadcastState(1);
                         });
                         frag.appendChild(cell);
@@ -6012,14 +6063,13 @@
                     }
                     _lastFocusedNum = STATE.finaleSelectedNum;
                 }
-                boardEl.querySelector(`[data-knum="${STATE.finaleSelectedNum}"]`)?.scrollIntoView({ block:'nearest', behavior:'smooth' });
             }
 
             const strip = document.getElementById('finale-winners-strip');
             if (strip) {
                 strip.innerHTML = STATE.finaleWinners.length === 0
                     ? `총 <span class="text-cyan-300 font-black">${total}</span>장의 행운권 쿠지가 대기 중입니다!`
-                    : STATE.finaleWinners.map(w => `<span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black">#${String(w.num).padStart(4,'0')} ${w.name}님 (${w.prizeEmoji}${w.prizeName})</span>`).join('');
+                    : STATE.finaleWinners.map(w => `<span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black">#${w.num} ${w.name}님 (${w.prizeEmoji}${w.prizeName})</span>`).join('');
             }
             updateStageHUD();
         }
@@ -6032,7 +6082,24 @@
             });
         }
 
-        // ★ 오프라인 전문 무대급 3-Stage 시네마틱 뜯기 → 단일 메인 당첨 모달(GO & STOP)
+        function openKujiDecisionModalNow(target, curPrize, ticketCode, totalBefore, remainOthers) {
+            STATE.finalePeelOpen = false;
+            STATE.finaleDrawing = false;
+            STATE.phase = 'KUJI_DECISION';
+            STATE.lastPrize = curPrize;
+            STATE.lastTicketCode = ticketCode;
+            STATE.currentPlayer = { empId: target.empId, name: target.name, dept: target.dept };
+            STATE.kujiPendingDecision = {
+                num: target.num, empId: target.empId, name: target.name, dept: target.dept,
+                prize: curPrize, prizeName: curPrize.name, prizeEmoji: curPrize.emoji||'🎁', tier: curPrize.tier||'FINALE',
+                ticketCode, totalBefore, remainOthers
+            };
+            SoundFX.win();
+            showPrizeOverlayVisual(curPrize, ticketCode, true, 1, target, { totalBefore, remainOthers, awaitingDecision: true });
+            ServerSync.broadcastState(1, `${target.name}님 · ${curPrize.name}`);
+        }
+
+        // ★ 1~3등: 3-Stage 시네마틱 절취선 뜯기 모션 유지 / 4등 이하: 시간 텀 없이 즉시 메인 당첨 모달 오픈!
         function triggerFinalePeelSelected() {
             if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
             const prizes = getActivePrizes('kuji');
@@ -6049,8 +6116,8 @@
             if (!target) { showToast('유효한 쿠지 번호를 선택하세요!', 'warn'); return; }
             if (target.opened) {
                 const reason = target.status === 'voided'
-                    ? `🔒 #${String(target.num).padStart(4,'0')}번은 STOP 확정으로 소멸된 번호입니다!`
-                    : `⚠️ #${String(target.num).padStart(4,'0')}번 쿠지는 이미 개봉되었습니다!`;
+                    ? `🔒 #${target.num}번은 경품 확정으로 소멸된 번호입니다!`
+                    : `⚠️ #${target.num}번 쿠지는 이미 개봉되었습니다!`;
                 showToast(reason, 'warn');
                 STATE.lastKujiError = reason;
                 ServerSync.broadcastState(1);
@@ -6058,14 +6125,20 @@
             }
 
             SoundFX.init();
-            STATE.finaleDrawing = true;
-            STATE.finalePeelOpen = true;
-
             const remainOthers = STATE.finaleBoard.filter(b => !b.opened && b.empId === target.empId && b.num !== target.num).length;
             const totalBefore = remainOthers + 1;
             const ticketCode = `#KUJI-${String(target.num).padStart(4,'0')}`;
-            const numLabel = `#${String(target.num).padStart(4,'0')}`;
 
+            // ★ 4등 이하는 시간 텀 없이 바로 메인 당첨 모달 오픈!
+            if (!isKujiTopTierPrize(curPrize)) {
+                openKujiDecisionModalNow(target, curPrize, ticketCode, totalBefore, remainOthers);
+                return;
+            }
+
+            // ★ 1~3등은 절취선 찢기 시네마틱 연출 유지
+            STATE.finaleDrawing = true;
+            STATE.finalePeelOpen = true;
+            const numLabel = `#${target.num}`;
             const ov = document.getElementById('finale-peel-overlay');
             const stage = document.getElementById('kuji-split-stage');
             const flash = document.getElementById('kuji-flash-bang');
@@ -6084,25 +6157,21 @@
 
             SoundFX.setTension(true);
             clearInterval(_kujiScrambleTimer);
-            // Stage 1: 깔끔한 긴장감 충전 (이름 롤링 제거)
             if (stage) stage.classList.add('charging');
             if (scrL) scrL.textContent = '✨ LUCKY TICKET ✨';
             if (scrR) scrR.textContent = '✨ LUCKY TICKET ✨';
 
-            // 점점 빨라지는 상승 드럼롤
             const notes = ['C4','D4','E4','F#4','G#4','A#4','C5','D5'];
             [0, 180, 350, 510, 660, 800, 930, 1050].forEach((ms, i) => {
                 setTimeout(() => SoundFX.mono(notes[i], '16n'), ms);
             });
 
-            // Stage 2: 중앙 레이저 지퍼 절취선 찢기 (1,100ms)
             setTimeout(() => {
                 if (statusEl) statusEl.textContent = '⚡ 절취선을 쫙!! 찢고 있습니다!!';
                 if (stage) stage.classList.add('zipping');
                 SoundFX.tear();
             }, 1100);
 
-            // Stage 3: 좌/우 3D 파열(Split-Rip) + 황금 플래시 폭발 (1,700ms)
             setTimeout(() => {
                 if (scrL) scrL.textContent = '🎉 OPEN!! 🎉';
                 if (scrR) scrR.textContent = '🎉 OPEN!! 🎉';
@@ -6111,28 +6180,12 @@
                 setTimeout(() => { if (flash) flash.classList.add('boom'); }, 220);
             }, 1700);
 
-            // Stage 4: 플래시 절정 직후 단 하나의 메인 당첨 모달(#prize-overlay)로 GO & STOP 등장! (2,120ms)
             setTimeout(() => {
                 if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
                 if (stage) stage.classList.remove('charging', 'zipping', 'ripping');
                 if (flash) flash.classList.remove('boom');
                 SoundFX.setTension(false);
-                SoundFX.win();
-
-                STATE.finalePeelOpen = false;
-                STATE.finaleDrawing = false;
-                STATE.phase = 'KUJI_DECISION';
-                STATE.lastPrize = curPrize;
-                STATE.lastTicketCode = ticketCode;
-                STATE.currentPlayer = { empId: target.empId, name: target.name, dept: target.dept };
-                STATE.kujiPendingDecision = {
-                    num: target.num, empId: target.empId, name: target.name, dept: target.dept,
-                    prize: curPrize, prizeName: curPrize.name, prizeEmoji: curPrize.emoji||'🎁', tier: curPrize.tier||'FINALE',
-                    ticketCode, totalBefore, remainOthers
-                };
-
-                showPrizeOverlayVisual(curPrize, ticketCode, true, 1, target, { totalBefore, remainOthers, awaitingDecision: true });
-                ServerSync.broadcastState(1, `${target.name}님 · ${curPrize.name}`);
+                openKujiDecisionModalNow(target, curPrize, ticketCode, totalBefore, remainOthers);
             }, 2120);
         }
 
