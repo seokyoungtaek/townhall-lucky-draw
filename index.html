@@ -212,9 +212,9 @@
         }
         .kuji-slide { min-width: 100%; width: 100%; height: 100%; padding: 6px; display: flex; align-items: stretch; justify-content: center; }
         .kuji-slide-card {
-            position: relative; width: 100%; border-radius: 26px; padding: 20px 18px;
-            display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
-            background: radial-gradient(circle at 50% 25%, rgba(255,255,255,0.16), rgba(15,23,42,0.72) 72%);
+            position: relative; width: 100%; border-radius: 26px; padding: 18px 20px 22px;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; text-align: center;
+            background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.16), rgba(15,23,42,0.72) 72%);
             border: 2px solid rgba(253,224,71,0.55);
             box-shadow: 0 22px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.35);
             transition: filter 0.3s, opacity 0.3s;
@@ -5897,25 +5897,27 @@
                     const soldOut = stock <= 0;
                     const imgSrc = resolveImgSrc(p.image);
                     const visualHtml = imgSrc
-                        ? `<img src="${imgSrc}" class="w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]" onerror="this.outerHTML='<span class=\\'text-[108px] leading-none drop-shadow-xl\\'>${p.emoji||'🎁'}</span>'">`
-                        : `<span class="text-[108px] leading-none drop-shadow-xl">${p.emoji||'🎁'}</span>`;
+                        ? `<img src="${imgSrc}" class="max-w-full max-h-full w-auto h-full object-contain rounded-2xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]" onerror="this.outerHTML='<span class=\\'text-[150px] leading-none drop-shadow-xl\\'>${p.emoji||'🎁'}</span>'">`
+                        : `<span class="text-[150px] leading-none drop-shadow-xl">${p.emoji||'🎁'}</span>`;
 
                     const slide = document.createElement('div');
                     slide.className = 'kuji-slide';
                     slide.innerHTML = `
                         <div class="kuji-slide-card ${soldOut ? 'sold-out' : ''}">
-                            <div class="w-full flex items-center justify-between gap-2">
-                                <span class="px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg">${p.tier || 'PRIZE'}</span>
-                                <span class="px-3.5 py-1 rounded-full text-xs font-black ${soldOut ? 'bg-rose-600 text-white' : 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-300'}">${soldOut ? 'SOLD OUT' : `잔여 ${stock}개`}</span>
+                            <!-- 상단 등급/재고 + 바로 아래 당첨 문구 -->
+                            <div class="w-full shrink-0 space-y-2">
+                                <div class="w-full flex items-center justify-between gap-2">
+                                    <span class="px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg">${p.tier || 'PRIZE'}</span>
+                                    <span class="px-3.5 py-1 rounded-full text-xs font-black ${soldOut ? 'bg-rose-600 text-white' : 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-300'}">${soldOut ? 'SOLD OUT' : `잔여 ${stock}개`}</span>
+                                </div>
+                                <div class="title-font text-2xl sm:text-3xl text-amber-300 leading-snug drop-shadow px-2">${p.desc || '★ 피날레 스페셜 경품 ★'}</div>
                             </div>
-                            <div class="w-full pt-1.5">
-                                <div class="title-font text-2xl sm:text-3xl text-amber-300 leading-tight drop-shadow">${p.desc || '★ 피날레 스페셜 경품 ★'}</div>
-                            </div>
-                            <div class="flex-1 min-h-0 w-full max-h-[240px] flex items-center justify-center my-2 px-4">
-                                ${visualHtml}
-                            </div>
-                            <div class="w-full">
-                                <div class="title-font text-3xl sm:text-4xl text-white leading-tight drop-shadow">${p.name}</div>
+                            <!-- 중앙 경품 이미지: 좌/우 화살표 버튼(px-12) 간섭 없는 최대 크기 + 바로 아래 경품명 밀착 -->
+                            <div class="flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-3 px-12 pt-1">
+                                <div class="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
+                                    ${visualHtml}
+                                </div>
+                                <div class="shrink-0 title-font text-3xl sm:text-4xl text-white leading-tight drop-shadow">${p.name}</div>
                             </div>
                             ${soldOut ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="px-6 py-2 rounded-2xl bg-rose-600/95 border-2 border-white text-white title-font text-3xl -rotate-12 shadow-2xl">SOLD OUT</span></div>' : ''}
                         </div>`;
