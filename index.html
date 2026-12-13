@@ -1715,7 +1715,7 @@
                                     💨 판 띄우기 (1회 찬스)
                                 </button>
                             </div>
-                            <div id="jp-oled-bottom" class="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-bold shrink-0"><span>CJ MEZZOMEDIA × DXE</span><span class="text-emerald-400">● 1:1 CONNECTED</span></div>
+                            <div id="jp-oled-bottom" class="pt-1 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-bold shrink-0"><span>CJ MEZZOMEDIA × DXE</span><span id="jp-conn-indicator" class="text-emerald-400">● 1:1 CONNECTED</span></div>
                         </div>
                     </div>
                     <div class="joycon-right">
@@ -2244,28 +2244,41 @@
                     this.bc.onmessage = (ev) => { if (ev.data?.topic && ev.data.origin !== LOCAL_DEVICE_ID) this.handlers.forEach(fn => fn(ev.data.topic, ev.data.obj)); };
                 }
                 if (this.client) { try { this.client.end(true); } catch (e) {} }
+                if (IS_MOBILE_CONTROLLER && URL_PARAMS.has('b')) {
+                    this.brokerIdx = Math.max(0, Number(URL_PARAMS.get('b')) || 0);
+                }
                 const url = MQTT_BROKERS[this.brokerIdx % MQTT_BROKERS.length];
                 if (this.failoverTimer) { clearTimeout(this.failoverTimer); this.failoverTimer = null; }
-                this.client = mqtt.connect(url, { clientId: `cj8_${LOCAL_DEVICE_ID}_${Math.random().toString(36).slice(2,6)}`, clean: true, connectTimeout: 6000, reconnectPeriod: 2000, keepalive: 30 });
+                this.client = mqtt.connect(url, {
+                    clientId: `cj8_${LOCAL_DEVICE_ID}_${Math.random().toString(36).slice(2,6)}`,
+                    clean: true, connectTimeout: 6000, reconnectPeriod: 1500, keepalive: 20
+                });
                 this.client.on('connect', () => {
                     this.connected = true;
+                    this.everConnected = true;
                     if (this.failoverTimer) { clearTimeout(this.failoverTimer); this.failoverTimer = null; }
+                    const ind = document.getElementById('jp-conn-indicator');
+                    if (ind) { ind.textContent = '● 1:1 CONNECTED'; ind.className = 'text-emerald-400'; }
                     onReady?.();
                 });
-                const scheduleFailover = () => {
+                const handleDisconnect = () => {
                     this.connected = false;
                     const b = document.getElementById('lobby-mqtt-badge');
                     if (b) { b.textContent = '● 서버 재연결 중...'; b.className = 'text-amber-300'; }
-                    if (!this.failoverTimer) {
+                    const ind = document.getElementById('jp-conn-indicator');
+                    if (ind) { ind.textContent = '● 재연결 중...'; ind.className = 'text-amber-300 animate-pulse'; }
+                    // ★ 브로커 엇갈림(Split-Brain) 방지: 모바일은 절대 다른 브로커로 옮기지 않고 동일 브로커로 1.5초마다 재연결!
+                    // PC 호스트만 최초 접속 실패 시 백업 브로커로 전환
+                    if (!IS_MOBILE_CONTROLLER && !this.everConnected && !this.failoverTimer) {
                         this.failoverTimer = setTimeout(() => {
                             this.failoverTimer = null;
-                            if (!this.connected) { this.brokerIdx++; this.connect(onReady); }
-                        }, 10000);
+                            if (!this.connected && !this.everConnected) { this.brokerIdx++; this.connect(onReady); }
+                        }, 6500);
                     }
                 };
-                this.client.on('offline', scheduleFailover);
-                this.client.on('close', scheduleFailover);
-                this.client.on('error', () => { if (!this.connected) scheduleFailover(); });
+                this.client.on('offline', handleDisconnect);
+                this.client.on('close', handleDisconnect);
+                this.client.on('error', () => { if (!this.connected) handleDisconnect(); });
                 this.client.on('message', (topic, payload) => { try { const d = JSON.parse(payload.toString()); this.handlers.forEach(fn => fn(topic, d)); } catch (e) {} });
             },
             sub(t) { if (this.client && this.connected) this.client.subscribe(t); },
@@ -3028,15 +3041,28 @@
                 syncKujiNumDisplay();
                 sendCmd('KUJI_REDRAW', 1);
             });
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) {
-                    if (connectedToHost) {
-                        sendCmd('HEARTBEAT');
-                    } else if (currentHostGame === 'kuji' && Net.connected) {
-                        Net.pub(tReq, { type: 'HELLO', clientId: myClientId, ts: Date.now() });
-                    }
+            // ★ 플레이 중 스마트폰 화면 자동 꺼짐(30초 절전) 방지
+            let wakeLockObj = null;
+            const keepScreenAwake = async () => {
+                try { if ('wakeLock' in navigator && !wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen'); } catch (e) {}
+            };
+            document.addEventListener('pointerdown', keepScreenAwake, { once: true });
+
+            const recoverOnWake = () => {
+                keepScreenAwake();
+                if (!Net.connected && Net.client) {
+                    try { Net.client.reconnect(); } catch (e) {}
+                    return;
                 }
-            });
+                if (connectedToHost) {
+                    sendCmd('HEARTBEAT');
+                    if (pendingTx) sendStartWithRetry(pendingTx);
+                } else if (currentHostGame === 'kuji' && Net.connected) {
+                    Net.pub(tReq, { type: 'HELLO', clientId: myClientId, ts: Date.now() });
+                }
+            };
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) recoverOnWake(); });
+            window.addEventListener('online', recoverOnWake);
             window.addEventListener('beforeunload', () => releaseAndLeave(false));
         }
 
@@ -4118,6 +4144,9 @@
                     u.search = '';
                     u.searchParams.set('mode', 'controller');
                     u.searchParams.set('ch', ch);
+                    if (Net.brokerIdx % MQTT_BROKERS.length !== 0) {
+                        u.searchParams.set('b', String(Net.brokerIdx % MQTT_BROKERS.length));
+                    }
                     if (SheetAPI.isLive() && SheetAPI.gasUrl !== DEFAULT_GAS_URL) {
                         u.searchParams.set('gas', SheetAPI.gasUrl);
                     }
@@ -7140,12 +7169,11 @@
             const plays = slot === 2 ? DualSlot2P.state.playsLeft : STATE.playsLeft;
             const btn = document.getElementById(slot === 2 ? 'btn-close-reveal-p2' : 'btn-close-reveal');
             if (!btn) return;
-            if (plays > 0) {
-                btn.textContent = '확인 (계속하기)';
-                return;
-            }
-            let remain = REVEAL_AUTO_CLOSE_SEC;
-            btn.textContent = `확인 · ${remain}초 후 다음 대기자를 위해 자동 닫힘`;
+            let remain = (plays > 0) ? 15 : REVEAL_AUTO_CLOSE_SEC;
+            const labelFn = (r) => (plays > 0)
+                ? `확인 · ${r}초 후 다음 뽑기 자동 시작`
+                : `확인 · ${r}초 후 다음 대기자를 위해 자동 닫힘`;
+            btn.textContent = labelFn(remain);
             revealAutoTimers[slot] = setInterval(() => {
                 remain--;
                 if (remain <= 0) {
@@ -7153,7 +7181,7 @@
                     if (slot === 2) DualSlot2P.closeReveal();
                     else closePrizeReveal();
                 } else {
-                    btn.textContent = `확인 · ${remain}초 후 다음 대기자를 위해 자동 닫힘`;
+                    btn.textContent = labelFn(remain);
                 }
             }, 1000);
         }
