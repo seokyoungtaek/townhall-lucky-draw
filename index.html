@@ -1918,7 +1918,6 @@
             brandColor: '#ffffff', brandSize: 20,
             bgmOn: true, sfxOn: true,
             gameTitles: { claw: '스크린 랜덤 뽑기', kuji: '피날레 이치방 쿠지' },
-            adminPin: '6484',
             logoLeft: 'logo_cj.png', logoLeftSize: 170,
             logoRight: 'logo_dxe.png', logoRightSize: 170,
             lobbyLogoLeftSize: 36, lobbyLogoRightSize: 36,
@@ -2127,13 +2126,22 @@
                 });
                 return await this.parseJsonSafe(res);
             },
-            async updateTickets(empId, newTickets) {
+            adminToken: '',
+            async verifyAdmin(pin) {
+                const cleanPin = String(pin || '').trim();
+                if (!cleanPin) return { ok: false, error: 'PIN 번호를 입력해 주세요.' };
+                if (!this.isLive()) return { ok: false, error: '구글 시트 연동이 필요합니다.' };
+                const data = await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=verifyAdmin&pin=${encodeURIComponent(cleanPin)}&_nc=${Date.now()}`, 0);
+                if (data && data.ok && data.adminToken) this.adminToken = data.adminToken;
+                return data || { ok: false, error: '인증 서버 응답 오류' };
+            },
+            async updateTickets(empId, newTickets, kujiVoid = false) {
                 const id = String(empId || '').trim().toUpperCase(), val = Math.max(0, Number(newTickets) || 0);
                 if (!this.isLive()) { const f = this.employees.find(e => String(e.empId).trim().toUpperCase() === id); if (f) f.tickets = val; return { ok: true }; }
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'updateTickets', empId: id, tickets: val })
+                    body: JSON.stringify({ action: 'updateTickets', empId: id, tickets: val, kujiVoid: Boolean(kujiVoid), adminToken: this.adminToken })
                 });
                 return await this.parseJsonSafe(res);
             },
@@ -2154,20 +2162,22 @@
             },
             async saveConfig(cfgObj) {
                 if (!this.isLive()) return { ok: false };
+                const cleanCfg = JSON.parse(JSON.stringify(cfgObj || {}));
+                delete cleanCfg.adminPin;
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'saveConfig', config: cfgObj })
+                    body: JSON.stringify({ action: 'saveConfig', config: cleanCfg, adminToken: this.adminToken })
                 });
                 return await this.parseJsonSafe(res);
             },
             async saveKujiBackup(backupObj) {
-                if (!this.isLive()) return { ok: false };
+                if (!this.isLive() || !this.adminToken) return { ok: false };
                 try {
                     const res = await fetch(this.gasUrl, {
                         method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'saveKujiBackup', kujiBackup: backupObj })
+                        body: JSON.stringify({ action: 'saveKujiBackup', kujiBackup: backupObj, adminToken: this.adminToken })
                     });
                     return await this.parseJsonSafe(res);
                 } catch (e) { return { ok: false }; }
@@ -2833,6 +2843,9 @@
                 syncKujiNumDisplay();
                 sendCmd('KUJI_REDRAW', 1);
             });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && connectedToHost) sendCmd('HEARTBEAT');
+            });
             window.addEventListener('beforeunload', () => releaseAndLeave(false));
         }
 
@@ -3274,51 +3287,12 @@
                         return;
                     }
                     if (cm && msg.ver && msg.ver > Math.max(this.lastCfgVer, Number(CONFIG.cfgVer) || 0) && msg.sender !== LOCAL_DEVICE_ID) {
-                        const sid = cm[1]; this.lastCfgVer = msg.ver; CONFIG.cfgVer = msg.ver;
-                        const prevSrv = CONFIG.serverSettings[sid] || makeDefaultServerSetting();
-                        if (msg.global) {
-                            CONFIG.eventTitle = msg.global.eventTitle || CONFIG.eventTitle;
-                            CONFIG.footerBrand = msg.global.footerBrand || CONFIG.footerBrand;
-                            CONFIG.gameTitles = { ...CONFIG.gameTitles, ...(msg.global.gameTitles || {}) };
-                            CONFIG.servers = { ...CONFIG.servers, ...(msg.global.servers || {}) };
-                            CONFIG.logoLeft = msg.global.logoLeft || CONFIG.logoLeft;
-                            CONFIG.logoRight = msg.global.logoRight || CONFIG.logoRight;
-                            if (msg.global.logoLeftSize)       CONFIG.logoLeftSize       = msg.global.logoLeftSize;
-                            if (msg.global.logoRightSize)      CONFIG.logoRightSize      = msg.global.logoRightSize;
-                            if (msg.global.lobbyLogoLeftSize)  CONFIG.lobbyLogoLeftSize  = msg.global.lobbyLogoLeftSize;
-                            if (msg.global.lobbyLogoRightSize) CONFIG.lobbyLogoRightSize = msg.global.lobbyLogoRightSize;
-                            CONFIG.kujiFormula = msg.global.kujiFormula || CONFIG.kujiFormula;
-                            if (msg.global.hiddenTitle !== undefined) CONFIG.hiddenTitle = msg.global.hiddenTitle;
-                            if (msg.global.hiddenImage !== undefined) CONFIG.hiddenImage = msg.global.hiddenImage;
-                            if (msg.global.hiddenMessage !== undefined) CONFIG.hiddenMessage = msg.global.hiddenMessage;
-                            if (msg.global.titleColor) CONFIG.titleColor = msg.global.titleColor;
-                            if (msg.global.titleSize)  CONFIG.titleSize  = msg.global.titleSize;
-                            if (msg.global.brandColor) CONFIG.brandColor = msg.global.brandColor;
-                            if (msg.global.brandSize)  CONFIG.brandSize  = msg.global.brandSize;
-                            if (typeof msg.global.bgmOn === 'boolean') {
-                                CONFIG.bgmOn = msg.global.bgmOn; STATE.bgmEnabled = msg.global.bgmOn;
-                                if (STATE.bgmEnabled) { SoundFX.init(); SoundFX.startBGM(); } else { SoundFX.stopBGM(); }
-                            }
-                            if (typeof msg.global.sfxOn === 'boolean') { CONFIG.sfxOn = msg.global.sfxOn; STATE.soundEnabled = msg.global.sfxOn; }
-                        }
-                        if (msg.srvCfg) CONFIG.serverSettings[sid] = ensurePrizesByGame({ ...makeDefaultServerSetting(), ...prevSrv, ...msg.srvCfg });
-                        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
-                        hydrateSavedGlobalConfig(); applyBrandLogos(); renderLobbyFloatingPrizes();
-                        if (!msg.stockOnly && APP.activeGame && APP.selectedMode === 'event' && APP.selectedServer === sid) {
-                            const gs = getActiveGameSettings();
-                            applyThemeSettings(); updateStageTitles(); applyCameraSettingsFromConfig();
-                            if (APP.activeGame === 'claw' && renderer && STATE.phase === 'IDLE') {
-                                applyClawStyle(gs.capsuleStyle || 'gacha');
-                                if (msg.capsuleChanged || prevSrv.capsuleCount !== gs.capsuleCount || prevSrv.specialRatio !== gs.specialRatio) {
-                                    spawnHybridCapsules(gs.capsuleCount);
-                                    if (APP.playerCount === 2 && DualSlot2P.ready) DualSlot2P.spawnCapsules(gs.capsuleCount);
-                                } else if ((prevSrv.capsuleStyle || 'gacha') !== (gs.capsuleStyle || 'gacha')) {
-                                    refreshCapsuleStylesInPlace();
-                                    if (APP.playerCount === 2 && DualSlot2P.ready) DualSlot2P.refreshStyles();
-                                }
-                            }
-                            if (APP.activeGame === 'kuji') { _kujiBoardBuildSig = ''; renderFinaleKujiUI(); }
-                            showToast(`⚙️ 관리자 설정 실시간 반영!`, 'super');
+                        // ★ Zero-Trust 보안: 공용 MQTT 페이로드를 신뢰하지 않고, 인증된 구글 시트(시스템설정)에서만 설정을 Pull!
+                        this.lastCfgVer = msg.ver;
+                        if (!msg.stockOnly && SheetAPI.isLive()) {
+                            syncConfigFromSheetOnBoot().then(() => {
+                                if (APP.activeGame) showToast('⚙️ 관리자 설정이 안전하게 동기화되었습니다!', 'super');
+                            });
                         }
                         return;
                     }
@@ -3572,8 +3546,8 @@
             promoteNextFromQueue(slot = 1) {
                 const queueArr = slot === 2 ? APP.queueP2 : APP.queueP1;
                 const now = Date.now();
-                // 응답 없는 오래된 대기열 항목 정리
-                while (queueArr.length > 0 && now - queueArr[0].lastSeen > 45000) {
+                // 대기자가 10명 이상 줄 서 있을 때 아이폰 화면 꺼짐으로 증발하지 않도록 10분(600초) 유지
+                while (queueArr.length > 0 && now - queueArr[0].lastSeen > 600000) {
                     queueArr.shift();
                 }
                 if (queueArr.length === 0) {
@@ -6549,7 +6523,7 @@
 
             // 구글 시트에 당첨 로그 기록 + 남은 행운권 0으로 전량 소멸 처리
             SheetAPI.logResult(target || dec, curPrize, dec.ticketCode, '피날레쿠지(STOP확정)', 1);
-            SheetAPI.updateTickets(dec.empId, 0).catch(() => {});
+            SheetAPI.updateTickets(dec.empId, 0, true).catch(() => {});
 
             // 모달 UI를 [🏆 수령 확정!!] 스탬프 + 쿠지 완료 확인 버튼 상태로 전환
             document.getElementById('reveal-kuji-decision-box')?.classList.add('hidden');
@@ -7562,7 +7536,28 @@
             document.getElementById('btn-copy-joypad-url').addEventListener('click', () => copyTextReliable(activeQrUrl || ServerSync.getQrUrlForChannel(APP.channelKey)).then(() => showToast('🔗 유저 접속 링크가 복사되었습니다!', 'super')));
             document.getElementById('btn-download-qr').addEventListener('click', () => { const c=document.querySelector('#qr-code-container canvas'), img=document.querySelector('#qr-code-container img'), url=c?c.toDataURL('image/png'):(img?img.src:''); if(!url)return; const a=document.createElement('a'); a.href=url; a.download=`CJ메조미디어-QR-${activeQrName||APP.channelKey}.png`; a.click(); });
 
-            const checkPin = () => { if (document.getElementById('pin-input').value.trim() === String(CONFIG.adminPin || '6484')) { document.getElementById('pin-modal').classList.add('hidden'); document.getElementById('pin-modal').classList.remove('flex'); pinCallback?.(); } else document.getElementById('pin-error').textContent = '비밀번호가 일치하지 않습니다.'; };
+            const checkPin = async () => {
+                const pinVal = document.getElementById('pin-input').value.trim();
+                const errEl = document.getElementById('pin-error');
+                const okBtn = document.getElementById('btn-pin-ok');
+                if (!pinVal) { errEl.textContent = '비밀번호를 입력해 주세요.'; return; }
+                errEl.textContent = '서버 보안 인증 중...';
+                if (okBtn) okBtn.disabled = true;
+                try {
+                    const res = await SheetAPI.verifyAdmin(pinVal);
+                    if (res && res.ok) {
+                        document.getElementById('pin-modal').classList.add('hidden');
+                        document.getElementById('pin-modal').classList.remove('flex');
+                        pinCallback?.();
+                    } else {
+                        errEl.textContent = res?.error || '비밀번호가 일치하지 않습니다.';
+                    }
+                } catch (e) {
+                    errEl.textContent = '인증 서버 연결 오류! 잠시 후 다시 시도하세요.';
+                } finally {
+                    if (okBtn) okBtn.disabled = false;
+                }
+            };
             document.getElementById('btn-pin-ok').addEventListener('click', checkPin);
             document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkPin(); });
             document.getElementById('btn-pin-cancel').addEventListener('click', () => { document.getElementById('pin-modal').classList.add('hidden'); document.getElementById('pin-modal').classList.remove('flex'); });
