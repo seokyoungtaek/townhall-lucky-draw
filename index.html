@@ -541,7 +541,7 @@
                         <div class="flex items-center gap-5">
                             <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/30 to-orange-600/30 border border-amber-300/50 flex items-center justify-center text-4xl shrink-0">🏆</div>
                             <div>
-                                <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">피날레 이치방 쿠지</span><span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-xs font-bold">GRAND FINALE · 최대 700장</span></div>
+                                <div class="flex flex-wrap items-center gap-2.5"><span class="text-xl sm:text-2xl font-black text-white">피날레 이치방 쿠지</span><span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/50 text-amber-200 text-xs font-bold">GRAND FINALE · 전 임직원 추첨</span></div>
                                 <p class="text-sm text-slate-300 mt-1.5 leading-snug">임직원 전체 쿠지 보드에서 경품과 번호를 선택해 쫙! 뜯어내는 대상자 추첨</p>
                             </div>
                         </div><span class="text-2xl font-light text-amber-200/80 shrink-0">→</span>
@@ -664,7 +664,7 @@
                     <div class="hidden" aria-hidden="true">
                         <button id="btn-air-shake" type="button"></button>
                     </div>
-                    <div id="chute-cam-banner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-25 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow-xl animate-bounce">🎬 배출 파이프 추적 중!! 과연 어떤 경품이?!</div>
+                    <div id="chute-cam-banner" style="display:none !important" class="hidden"></div>
                     <div id="power-gauge-overlay" class="hidden absolute inset-x-4 bottom-14 z-25 flex-col items-center pointer-events-none">
                         <div class="w-full max-w-[480px] bg-slate-950/88 backdrop-blur-md rounded-2xl p-3.5 border-2 border-yellow-300 shadow-2xl">
                             <div class="flex items-center justify-between text-xs font-black mb-1.5"><span class="text-yellow-300 animate-pulse">⚡ 확률 UP 타이밍 스탑!</span><span class="text-emerald-300">초록 버튼 다시 누르기!</span></div>
@@ -719,15 +719,15 @@
                             <div id="finale-live-prize-name" class="title-font text-xl text-white leading-tight drop-shadow break-keep">아이패드 Pro</div>
                         </div>
 
-                        <!-- ★ 타이트한 여백의 대형 LIVE 입력 번호 LED 전광판 -->
-                        <div class="shrink-0 bg-gradient-to-b from-slate-950/90 via-black/85 to-slate-950/95 border-2 border-yellow-300/90 rounded-2xl px-3.5 py-2 shadow-[0_0_24px_rgba(250,204,21,0.28)] text-center">
-                            <div class="flex items-center justify-between text-[11px] font-black mb-0.5">
-                                <span class="text-yellow-200 tracking-wider">LIVE 입력 번호</span>
-                                <span class="text-sky-200">남은 <span id="kuji-remain-counter" class="text-yellow-300">0 / 0</span>장</span>
+                        <!-- ★ LIVE 입력 번호: 설정한 뽑기 딱지 색상(--k-t1, --k-t2) 적용 + 상단 경품 박스급 시인성 -->
+                        <div class="shrink-0 rounded-3xl px-4 py-3 border-2 border-yellow-200/75 shadow-[0_12px_28px_rgba(0,0,0,0.45)] text-center flex flex-col justify-center gap-1.5" style="background: linear-gradient(155deg, var(--k-t1, #433a8a) 0%, var(--k-t2, #251e57) 100%); color: #fef3c7;">
+                            <div class="flex items-center justify-between text-xs font-black">
+                                <span class="px-2.5 py-0.5 rounded-full bg-black/30 border border-yellow-200/40 text-yellow-200 tracking-wider">LIVE 입력 번호</span>
+                                <span class="text-amber-100">남은 <span id="kuji-remain-counter" class="text-yellow-300 font-black">0 / 0</span>장</span>
                             </div>
-                            <div class="flex items-center justify-center font-mono title-font text-6xl xl:text-[72px] text-yellow-300 leading-none drop-shadow-[0_4px_14px_rgba(250,204,21,0.45)]">
-                                <span class="select-none mr-0.5">#</span>
-                                <input id="finale-selected-num" type="text" inputmode="numeric" maxlength="4" value="1" autocomplete="off" title="클릭하여 번호를 직접 입력하세요 (히든: 2027)" class="w-[195px] bg-transparent border-0 outline-none text-center font-mono title-font text-6xl xl:text-[72px] text-yellow-300 tracking-wider placeholder-yellow-300/35 focus:text-white leading-none" placeholder="----">
+                            <div class="flex items-center justify-center font-mono title-font text-6xl xl:text-[72px] text-amber-100 leading-tight py-1 drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
+                                <span class="select-none mr-1 text-yellow-300">#</span>
+                                <input id="finale-selected-num" type="text" inputmode="numeric" maxlength="4" value="1" autocomplete="off" title="클릭하여 번호를 직접 입력하세요 (히든: 2027)" class="w-[180px] bg-transparent border-0 outline-none text-center font-mono title-font text-6xl xl:text-[72px] text-amber-100 tracking-wider placeholder-amber-100/35 focus:text-white leading-tight" placeholder="----">
                             </div>
                         </div>
 
@@ -741,7 +741,7 @@
                             </button>
                         </div>
 
-                        <!-- ★ 좁혀진 여백으로 확보된 공간에 실시간 당첨자 리스트 배치 -->
+                        <!-- ★ 확보된 여백에 실시간 당첨자 리스트 배치 -->
                         <div class="flex-1 min-h-[100px] bg-slate-950/75 border border-white/15 rounded-2xl p-2.5 flex flex-col overflow-hidden">
                             <div class="shrink-0 flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/10">
                                 <span class="text-xs font-black text-amber-300">🏅 피날레 당첨자 리스트</span>
@@ -758,8 +758,8 @@
                         <div id="finale-kuji-board" class="retro-kuji-board flex-1 min-h-0 w-full h-full overflow-y-auto custom-scroll p-3.5 rounded-3xl"></div>
                     </section>
 
-                    <!-- ★ 오프라인 무대급 3D 스플릿-티어 뜯기 연출 스테이지 (backdrop-blur 제거로 랙 0%) -->
-                    <div id="finale-peel-overlay" class="hidden absolute inset-0 z-[45] bg-slate-950/96 flex-col items-center justify-center p-5 gap-6 overflow-hidden">
+                    <!-- ★ 오프라인 무대급 3D 스플릿-티어 뜯기 연출 스테이지 (진한 검정 무대 배경 복구 + 랙 0%) -->
+                    <div id="finale-peel-overlay" class="hidden absolute inset-0 z-[45] flex-col items-center justify-center p-5 gap-6 overflow-hidden" style="background: radial-gradient(circle at 50% 45%, rgba(26, 16, 56, 0.96) 0%, #050712 72%);">
                         <div class="stage-spotlight-a"></div>
                         <div class="stage-spotlight-b"></div>
                         <div id="kuji-flash-bang" class="kuji-flash-bang"></div>
@@ -1021,7 +1021,7 @@
                             <div class="absolute w-7 h-7 rounded-full border border-yellow-300/80"></div>
                         </div>
                     </div>
-                    <div id="chute-cam-banner-p2" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-25 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow-xl animate-bounce">🎬 2P 배출 파이프 추적 중!!</div>
+                    <div id="chute-cam-banner-p2" style="display:none !important" class="hidden"></div>
                     <div id="power-gauge-overlay-p2" class="hidden absolute inset-x-4 bottom-14 z-25 flex-col items-center pointer-events-none">
                         <div class="w-full max-w-[480px] bg-slate-950/88 backdrop-blur-md rounded-2xl p-3.5 border-2 border-yellow-300 shadow-2xl">
                             <div class="flex items-center justify-between text-xs font-black mb-1.5"><span class="text-yellow-300 animate-pulse">⚡ 2P 확률 UP 타이밍 스탑!</span><span class="text-emerald-300">버튼 다시 누르기!</span></div>
@@ -1725,7 +1725,7 @@
                     <div class="switch-oled-bezel">
                         <div class="switch-oled-screen !p-2.5 relative">
                             <div class="flex items-center justify-between border-b border-white/10 pb-1 shrink-0">
-                                <span class="text-[11px] font-black text-amber-300">🎫 2. 번호 입력 (1~<span id="mc-kuji-max">1500</span>)</span>
+                                <span class="text-[11px] font-black text-amber-300">🎫 2. 번호 입력 (1~<span id="mc-kuji-max">2000</span>)</span>
                                 <button id="btn-mc-kuji-leave" type="button" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-black text-slate-300">종료</button>
                             </div>
                             <div id="mc-kuji-alert" class="hidden my-1 px-2.5 py-1 rounded-xl bg-rose-600/95 border border-rose-200 text-white text-[11px] font-black text-center shadow-lg animate-bounce">
@@ -2240,7 +2240,7 @@
             const tLock = `${MQTT_PREFIX}/${channelKey}/lock`, tReq = `${MQTT_PREFIX}/${channelKey}/req`, tAck = `${MQTT_PREFIX}/${channelKey}/ack/${myClientId}`, tCmd = `${MQTT_PREFIX}/${channelKey}/cmd`, tState = `${MQTT_PREFIX}/${channelKey}/state`, tAdmin = `${MQTT_PREFIX}/${channelKey}/admin`;
 
             let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, hasSeenActivePlays = false, currentHostGame = 'claw', hostPlayMode = 'event';
-            let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '', kujiMaxNum = 1500, kujiPeelOpen = false, kujiOpenedSet = new Set(), kujiAlertTimer = null;
+            let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '', kujiMaxNum = 2000, kujiPeelOpen = false, kujiOpenedSet = new Set(), kujiAlertTimer = null;
             let kujiFreshEntry = true, kujiLastTypedAt = 0, kujiExpectingRandom = false;
             let hbTimer = null, claimTimeout = null, lastWinVibeCode = '', qClockTimer = null;
 
@@ -6007,7 +6007,7 @@
             const pool = [], useMinus = (CONFIG.kujiFormula || 'd_minus_e') === 'd_minus_e';
             SheetAPI.employees.forEach(emp => {
                 const cnt = Math.max(0, useMinus ? (Number(emp.tickets||0) - Number(emp.used||0)) : Number(emp.tickets||0));
-                for (let k=0;k<cnt;k++) if (pool.length < 1500) pool.push({ empId:String(emp.empId), name:emp.name, dept:emp.dept||'-' });
+                for (let k=0;k<cnt;k++) if (pool.length < 2000) pool.push({ empId:String(emp.empId), name:emp.name, dept:emp.dept||'-' });
             });
             if (pool.length === 0) {
                 for (let i=0;i<60;i++) {
@@ -6019,7 +6019,23 @@
             return pool.map((emp, idx) => ({ num:idx+1, empId:emp.empId, name:emp.name, dept:emp.dept, opened:false, status:'ready', wonPrizeName:'', wonEmoji:'' }));
         }
 
+        function preloadHiddenFinaleAsset() {
+            const src = resolveImgSrc(CONFIG.hiddenImage || '');
+            if (!src) return Promise.resolve(null);
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    if (img.decode) img.decode().catch(() => {}).finally(() => resolve(src));
+                    else resolve(src);
+                };
+                img.onerror = () => resolve(null);
+                img.src = src;
+                if (img.complete && img.naturalWidth > 0) resolve(src);
+            });
+        }
+
         async function initFinaleKujiBoard(forceRebuild = false) {
+            preloadHiddenFinaleAsset();
             if (!forceRebuild && STATE.finaleBoard.length > 0) {
                 ensureValidKujiPrizeSelection();
                 renderFinaleKujiUI();
@@ -6301,6 +6317,12 @@
             STATE.finaleDrawing = true;
             STATE.finalePeelOpen = true;
 
+            // ★ 시네마틱 시작과 동시에 이미지 프리로드 + 디코딩 완료까지 대기 (최대 3.5초)
+            const assetReadyPromise = Promise.race([
+                preloadHiddenFinaleAsset(),
+                new Promise(res => setTimeout(() => res(null), 3500))
+            ]);
+
             const ov = document.getElementById('finale-peel-overlay');
             const stage = document.getElementById('kuji-split-stage');
             const flash = document.getElementById('kuji-flash-bang');
@@ -6342,13 +6364,15 @@
                 setTimeout(() => { if (flash) flash.classList.add('boom'); }, 220);
             }, 1700);
 
-            setTimeout(() => {
+            setTimeout(async () => {
+                if (statusEl) statusEl.textContent = '✨ 서프라이즈 티켓을 펼치는 중...';
+                const loadedSrc = await assetReadyPromise;
+
                 if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
                 if (stage) stage.classList.remove('charging', 'zipping', 'ripping');
                 if (flash) flash.classList.remove('boom');
                 SoundFX.setTension(false);
 
-                // 3연속 그랜드 팡파르
                 SoundFX.win();
                 setTimeout(() => SoundFX.polyPlay(['F5','A5','C6','F6'], '4n'), 360);
                 setTimeout(() => SoundFX.polyPlay(['G5','B5','D6','G6'], '2n'), 680);
@@ -6364,31 +6388,28 @@
                 if (tEl) tEl.textContent = CONFIG.hiddenTitle || DEFAULT_CONFIG.hiddenTitle;
                 if (mEl) mEl.textContent = CONFIG.hiddenMessage || DEFAULT_CONFIG.hiddenMessage;
 
-                const imgSrc = resolveImgSrc(CONFIG.hiddenImage || 'musical_ticket.png');
                 if (imgEl && fbEl) {
-                    if (imgSrc) {
-                        imgEl.src = imgSrc; imgEl.classList.remove('hidden'); fbEl.classList.add('hidden');
-                        imgEl.onerror = () => { imgEl.classList.add('hidden'); fbEl.classList.remove('hidden'); };
+                    if (loadedSrc) {
+                        imgEl.src = loadedSrc; imgEl.classList.remove('hidden'); fbEl.classList.add('hidden');
                     } else {
                         imgEl.classList.add('hidden'); fbEl.classList.remove('hidden');
                     }
                 }
 
-                // 초호화 황금+무지개 콘페티 80개 폭발
                 const layer = document.getElementById('hidden-confetti-layer');
                 if (layer) {
                     layer.innerHTML = '';
                     const colors = ['#fde047','#facc15','#f43f5e','#38bdf8','#a855f7','#4ade80','#ffffff'];
-                    for (let i = 0; i < 80; i++) {
+                    for (let i = 0; i < 64; i++) {
                         const c = document.createElement('div');
                         c.className = 'confetti-piece';
-                        const sz = 9 + Math.random() * 12;
+                        const sz = 9 + Math.random() * 11;
                         c.style.width = `${sz}px`; c.style.height = `${sz * 1.7}px`;
                         c.style.left = `${Math.random() * 100}%`;
                         c.style.top = `${-10 - Math.random() * 60}px`;
                         c.style.background = colors[i % colors.length];
-                        c.style.animationDuration = `${1.8 + Math.random() * 2.2}s`;
-                        c.style.animationDelay = `${Math.random() * 1.0}s`;
+                        c.style.animationDuration = `${1.8 + Math.random() * 2.0}s`;
+                        c.style.animationDelay = `${Math.random() * 0.8}s`;
                         layer.appendChild(c);
                     }
                 }
