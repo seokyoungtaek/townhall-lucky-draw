@@ -1482,8 +1482,13 @@
                     <div id="admin-servers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 </div>
             </div>
-            <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-                <button id="btn-admin-default" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">기본값 복원</button>
+            <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button id="btn-admin-default" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">기본값 복원</button>
+                    <button id="btn-admin-export-cfg" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-700 text-xs font-black">📥 설정 백업(JSON)</button>
+                    <button id="btn-admin-import-cfg" type="button" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-700 text-xs font-black">📤 설정 복원</button>
+                    <input id="admin-import-file" type="file" accept=".json,application/json" class="hidden">
+                </div>
                 <div class="flex items-center gap-2"><button id="btn-admin-cancel" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">닫기</button><button id="btn-admin-save" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 text-white text-xs sm:text-sm font-black shadow-md">저장 및 실시간 적용</button></div>
             </div>
         </div>
@@ -2142,6 +2147,30 @@
                         body: JSON.stringify({ action:'logResult', empId: player?player.empId:'GUEST', name: player?player.name:'자율플레이', dept: player?player.dept:'-', prizeName: prize?`[${srvTag} / ${gameLabel}] ${prize.name}`:`[${srvTag} / ${gameLabel}] 실패/꽝`, ticketCode: ticketCode||'-', result: prize?'당첨':'실패' })
                     });
                 } catch (e) {}
+            },
+            async getConfig() {
+                if (!this.isLive()) return { ok: false };
+                return await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=getConfig&_nc=${Date.now()}`, 0);
+            },
+            async saveConfig(cfgObj) {
+                if (!this.isLive()) return { ok: false };
+                const res = await fetch(this.gasUrl, {
+                    method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'saveConfig', config: cfgObj })
+                });
+                return await this.parseJsonSafe(res);
+            },
+            async saveKujiBackup(backupObj) {
+                if (!this.isLive()) return { ok: false };
+                try {
+                    const res = await fetch(this.gasUrl, {
+                        method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'saveKujiBackup', kujiBackup: backupObj })
+                    });
+                    return await this.parseJsonSafe(res);
+                } catch (e) { return { ok: false }; }
             }
         };
 
@@ -2954,6 +2983,106 @@
         // =====================================================================
         // BRANCH B: DESKTOP HERO LOBBY + 1P / 2P DUAL 3D STAGE ENGINE
         // =====================================================================
+        function applyCloudConfigObject(incomingCfg, saveLocal = true) {
+            if (!incomingCfg || typeof incomingCfg !== 'object') return;
+            const merged = { ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)), ...incomingCfg };
+            merged.servers = { ...DEFAULT_CONFIG.servers, ...(incomingCfg.servers || {}) };
+            merged.gameTitles = { ...DEFAULT_CONFIG.gameTitles, ...(incomingCfg.gameTitles || {}) };
+            merged.serverSettings = merged.serverSettings || {};
+            ['S1','S2','S3','S4'].forEach(s => {
+                merged.serverSettings[s] = ensurePrizesByGame({ ...makeDefaultServerSetting(), ...(incomingCfg.serverSettings?.[s] || {}) });
+            });
+            CONFIG = merged;
+            if (saveLocal) localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
+            hydrateSavedGlobalConfig();
+            applyBrandLogos();
+            renderLobbyFloatingPrizes();
+            renderEntryServers();
+            if (APP.activeGame) {
+                applyThemeSettings();
+                updateStageTitles();
+                applyCameraSettingsFromConfig();
+                if (APP.activeGame === 'kuji') { _kujiBoardBuildSig = ''; renderFinaleKujiUI(); }
+            }
+        }
+
+        const KujiBackup = {
+            localKey: 'cj_kuji_progress_backup_v80',
+            sheetTimer: null,
+            save(syncToSheet = true) {
+                if (!APP.isHost || APP.activeGame !== 'kuji' || !STATE.finaleBoard.length) return;
+                const payload = {
+                    ts: Date.now(),
+                    server: APP.selectedServer,
+                    mode: APP.selectedMode,
+                    prizeIdx: STATE.finalePrizeIdx,
+                    selectedNum: STATE.finaleSelectedNum,
+                    winners: STATE.finaleWinners,
+                    board: STATE.finaleBoard
+                };
+                try { localStorage.setItem(this.localKey, JSON.stringify(payload)); } catch (e) {}
+                if (syncToSheet && APP.selectedMode === 'event' && SheetAPI.isLive()) {
+                    clearTimeout(this.sheetTimer);
+                    this.sheetTimer = setTimeout(() => { SheetAPI.saveKujiBackup(payload); }, 1200);
+                }
+            },
+            clear() {
+                localStorage.removeItem(this.localKey);
+                if (APP.selectedMode === 'event' && SheetAPI.isLive()) {
+                    SheetAPI.saveKujiBackup(null);
+                }
+            },
+            getValidLocal() {
+                try {
+                    const raw = localStorage.getItem(this.localKey);
+                    if (!raw) return null;
+                    const d = JSON.parse(raw);
+                    if (!d || !Array.isArray(d.board) || !d.board.length) return null;
+                    if (Date.now() - (d.ts || 0) > 12 * 3600 * 1000) return null;
+                    const hasProgress = d.board.some(b => b.opened) || (d.winners && d.winners.length > 0);
+                    return hasProgress ? d : null;
+                } catch (e) { return null; }
+            },
+            apply(d) {
+                if (!d || !Array.isArray(d.board)) return false;
+                STATE.finaleBoard = d.board;
+                STATE.finaleWinners = Array.isArray(d.winners) ? d.winners : [];
+                STATE.finalePrizeIdx = Number(d.prizeIdx) || 0;
+                STATE.finaleSelectedNum = Number(d.selectedNum) || 1;
+                STATE.finalePeelOpen = false;
+                STATE.finaleDrawing = false;
+                STATE.kujiPendingDecision = null;
+                _kujiBoardBuildSig = '';
+                return true;
+            }
+        };
+
+        async function syncConfigFromSheetOnBoot() {
+            if (!SheetAPI.isLive()) return;
+            try {
+                const res = await Promise.race([
+                    SheetAPI.getConfig(),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4500))
+                ]);
+                if (!res || !res.ok) return;
+                if (res.config && typeof res.config === 'object') {
+                    const hasLocal = Boolean(localStorage.getItem(STORAGE_KEY_CFG));
+                    const localVer = Number(CONFIG.cfgVer) || 0;
+                    const remoteVer = Number(res.config.cfgVer) || 0;
+                    if (!hasLocal || remoteVer > localVer) {
+                        applyCloudConfigObject(res.config, true);
+                        ServerSync.lastCfgVer = remoteVer;
+                    }
+                }
+                if (res.kujiBackup && Array.isArray(res.kujiBackup.board) && res.kujiBackup.board.length > 0) {
+                    const localKuji = KujiBackup.getValidLocal();
+                    if (!localKuji || (res.kujiBackup.ts || 0) > (localKuji.ts || 0)) {
+                        try { localStorage.setItem(KujiBackup.localKey, JSON.stringify(res.kujiBackup)); } catch (e) {}
+                    }
+                }
+            } catch (e) {}
+        }
+
         function applyBrandLogos() {
             const leftSrc = resolveImgSrc(CONFIG.logoLeft || 'logo_cj.png'), rightSrc = resolveImgSrc(CONFIG.logoRight || 'logo_dxe.png');
             const lSize = Math.max(60, Math.min(320, Number(CONFIG.logoLeftSize) || 170));
@@ -5900,6 +6029,22 @@
                 renderFinaleKujiUI();
                 return;
             }
+            if (!forceRebuild && STATE.finaleBoard.length === 0) {
+                const bk = KujiBackup.getValidLocal();
+                if (bk) {
+                    const openedCnt = bk.board.filter(b => b.opened).length;
+                    const winCnt = (bk.winners || []).length;
+                    if (confirm(`💾 직전에 진행하던 피날레 쿠지 보드(개봉 ${openedCnt}장 / 당첨 ${winCnt}명)가 남아 있습니다.\n이어서 복구하시겠습니까?\n\n[확인] 직전 진행 보드 그대로 복구\n[취소] 새로 쿠지 보드 생성`)) {
+                        KujiBackup.apply(bk);
+                        ensureValidKujiPrizeSelection();
+                        renderFinaleKujiUI();
+                        ServerSync.broadcastState(1);
+                        return;
+                    } else {
+                        KujiBackup.clear();
+                    }
+                }
+            }
             if (STATE.finaleBoard.length === 0) {
                 STATE.finaleBoard = buildKujiPoolFromEmployees();
                 STATE.finaleSelectedNum = 1; STATE.finalePeelOpen = false; STATE.finaleDrawing = false; STATE.kujiPendingDecision = null;
@@ -6364,6 +6509,7 @@
             SoundFX.airShake();
             showToast(`🔥 ${dec.name}님 과감한 GO!! (1장 차감 → 잔여 ${dec.remainOthers}장 생존) 다른 번호를 선택하세요!`, 'super');
             renderFinaleKujiUI();
+            KujiBackup.save(true);
             ServerSync.broadcastState(1);
         }
 
@@ -6422,9 +6568,10 @@
                     : `🏆 경품 수령 확정! 당첨을 진심으로 축하드립니다!`;
             }
 
-            SoundFX.win();
+          SoundFX.win();
             ensureValidKujiPrizeSelection();
             renderFinaleKujiUI();
+            KujiBackup.save(true);
             showToast(
                 voidedCount > 0
                     ? `🏆 ${dec.name}님 [${curPrize.name}] 수령 확정! (잔여 ${voidedCount}장 전량 소멸)`
@@ -6454,6 +6601,7 @@
             SoundFX.fail();
             showToast(`🔄 ${dec.name}님 현장 부재로 재추첨합니다! (#${String(dec.num).padStart(4,'0')} 제외 · 경품 유지)`, 'warn');
             renderFinaleKujiUI();
+            KujiBackup.save(true);
             ServerSync.broadcastState(1);
         }
 
@@ -7458,7 +7606,7 @@
                 ['S1','S2','S3','S4'].forEach(s => { ensurePrizesByGame(draftServerSettings[s]); draftServerSettings[s].prizesByGame[adminEditingGame] = JSON.parse(JSON.stringify(src)); });
                 showToast(`📋 현재 게임 경품을 1~4서버 전체에 복사했습니다!`, 'info');
             });
-            document.getElementById('btn-reset-finale').addEventListener('click', () => { STATE.finaleBoard = []; STATE.finaleWinners = []; initFinaleKujiBoard(true); showToast('피날레 쿠지 보드 리셋 완료!', 'info'); });
+            document.getElementById('btn-reset-finale').addEventListener('click', () => { KujiBackup.clear(); STATE.finaleBoard = []; STATE.finaleWinners = []; initFinaleKujiBoard(true); showToast('피날레 쿠지 보드 리셋 완료!', 'info'); });
             document.getElementById('admin-kuji-preset')?.addEventListener('change', e => {
                 const presets = {
                     retro:    { bg1:'#16143a', bg2:'#0d122e', board:'#ece6a8', t1:'#433a8a', t2:'#251e57', sym:'✦' },
@@ -7475,6 +7623,37 @@
                 document.getElementById('admin-kuji-symbol').value = p.sym;
             });
             document.getElementById('btn-admin-default').addEventListener('click', () => { CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG)); localStorage.removeItem(STORAGE_KEY_CFG); openAdminModal(); renderLobbyFloatingPrizes(); applyBrandLogos(); applyThemeSettings(); showToast('기본값 복원 완료!', 'info'); });
+            document.getElementById('btn-admin-export-cfg')?.addEventListener('click', () => {
+                const blob = new Blob([JSON.stringify({ cfg: CONFIG, gasUrl: SheetAPI.gasUrl }, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `CJ메조미디어_럭키드로우_설정백업_${new Date().toISOString().slice(0,10)}.json`;
+                a.click();
+                showToast('📥 설정 JSON 백업 파일이 저장되었습니다!', 'super');
+            });
+            document.getElementById('btn-admin-import-cfg')?.addEventListener('click', () => { document.getElementById('admin-import-file')?.click(); });
+            document.getElementById('admin-import-file')?.addEventListener('change', e => {
+                const file = e.target.files?.[0]; if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        const cfgData = parsed.cfg || parsed;
+                        if (parsed.gasUrl) SheetAPI.setUrl(parsed.gasUrl);
+                        cfgData.cfgVer = Date.now();
+                        applyCloudConfigObject(cfgData, true);
+                        openAdminModal();
+                        ServerSync.pushLiveServerConfigs();
+                        if (SheetAPI.isLive()) await SheetAPI.saveConfig(CONFIG).catch(() => {});
+                        showToast('📤 설정 백업 파일이 성공적으로 복원되었습니다!', 'super');
+                    } catch (err) {
+                        alert('올바른 설정 백업(.json) 파일이 아닙니다.');
+                    } finally {
+                        e.target.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            });
 
             document.getElementById('admin-cam-fov')?.addEventListener('input', e => { document.getElementById('admin-cam-fov-val').textContent = `${e.target.value}°`; });
             document.getElementById('admin-cam-dist')?.addEventListener('input', e => { document.getElementById('admin-cam-dist-val').textContent = e.target.value; });
@@ -7554,11 +7733,21 @@
                 ServerSync.pushLiveServerConfigs(changedServers);
                 const saveBtn = document.getElementById('btn-admin-save');
                 const origTxt = saveBtn.textContent;
-                saveBtn.textContent = '✅ 저장 및 실시간 반영 완료!';
-                setTimeout(() => { saveBtn.textContent = origTxt; }, 1600);
+                if (SheetAPI.isLive()) {
+                    saveBtn.textContent = '☁️ 구글 시트에 저장 중...';
+                    SheetAPI.saveConfig(CONFIG).then(r => {
+                        saveBtn.textContent = r?.ok ? '✅ 로컬 + 구글 시트 저장 완료!' : '✅ 로컬 저장 완료 (시트 재확인)';
+                        setTimeout(() => { saveBtn.textContent = origTxt; }, 1800);
+                    }).catch(() => {
+                        saveBtn.textContent = '✅ 로컬 저장 완료!';
+                        setTimeout(() => { saveBtn.textContent = origTxt; }, 1600);
+                    });
+                } else {
+                    saveBtn.textContent = '✅ 저장 및 실시간 반영 완료!';
+                    setTimeout(() => { saveBtn.textContent = origTxt; }, 1600);
+                }
                 showToast('⚙️ 관리자 설정이 저장 및 실시간 반영되었습니다!', 'super');
             });
-        }
 
         function onResize() {
             const c = document.getElementById('canvas-container'); if (!c || !renderer || !camera || c.clientWidth === 0) return;
@@ -7688,6 +7877,7 @@
                 document.getElementById('mobile-controller-root')?.remove();
                 hydrateSavedGlobalConfig();
                 applyBrandLogos(); initLobby3D(); renderLobbyFloatingPrizes(); bindDesktopEvents(); ServerSync.initLobbyListener();
+                syncConfigFromSheetOnBoot();
                 const tickClock = () => { const el = document.getElementById('lobby-live-clock'); if (el) el.textContent = new Date().toLocaleTimeString('ko-KR', { hour12: false }); };
                 tickClock(); setInterval(tickClock, 1000);
             }
