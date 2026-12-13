@@ -1276,7 +1276,7 @@
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 items-center">
                             <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>게임명 색</span><input id="admin-title-color" type="color" value="#ffffff" class="w-6 h-5 cursor-pointer"></label>
-                            <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>크기px</span><input id="admin-title-size" type="number" min="16" max="80" value="36" class="w-11 text-center font-black border-0"></label>
+                            <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>크기px</span><input id="admin-title-size" type="number" min="16" max="120" value="36" class="w-14 text-center font-black border-0"></label>
                             <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>회사명 색</span><input id="admin-brand-color" type="color" value="#ffffff" class="w-6 h-5 cursor-pointer"></label>
                             <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>크기px</span><input id="admin-brand-size" type="number" min="12" max="42" value="20" class="w-11 text-center font-black border-0"></label>
                             <label class="flex items-center gap-1.5 bg-white px-2 py-1.5 rounded-lg border text-[10px] font-black cursor-pointer"><input id="admin-bgm-on" type="checkbox" checked class="accent-indigo-600"><span>🎵 BGM 켜기</span></label>
@@ -1375,7 +1375,7 @@
                                     </div>
                                     <div>
                                         <div class="flex justify-between text-[10px] font-bold text-cyan-800"><span>CAM 크기</span><span id="admin-cctv-size-val">160px</span></div>
-                                        <input id="admin-cctv-size" type="range" min="100" max="260" step="4" value="160" class="w-full accent-cyan-600">
+                                        <input id="admin-cctv-size" type="range" min="100" max="300" step="4" value="160" class="w-full accent-cyan-600">
                                     </div>
                                 </div>
                                 <div>
@@ -1596,7 +1596,7 @@
                         </div>
 
                         <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-                            <span class="text-xs font-bold text-slate-200">사용할 행운권 (최대 5회)</span>
+                            <span class="text-xs font-bold text-slate-200">사용할 행운권 (최대 3회)</span>
                             <div class="flex items-center gap-3">
                                 <button id="btn-jp-minus" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black text-lg leading-none">−</button>
                                 <span id="jp-play-count" class="font-black text-xl text-cyan-300 w-6 text-center">1</span>
@@ -2341,7 +2341,7 @@
                     if (!res.ok) { document.getElementById('jp-emp-info').classList.add('hidden'); msgEl.textContent = res.error || '조회 실패'; return; }
                     foundEmp = res.employee;
                     const tCnt = Math.max(0, Number(foundEmp.tickets) || 0);
-                    selectedPlays = tCnt > 0 ? Math.min(Math.max(1, selectedPlays), Math.min(5, tCnt)) : 0;
+                    selectedPlays = tCnt > 0 ? Math.min(Math.max(1, selectedPlays), Math.min(3, tCnt)) : 0;
                     document.getElementById('jp-emp-name').textContent = foundEmp.name;
                     document.getElementById('jp-emp-dept').textContent = `${foundEmp.dept} · 지꾸 아이디 ${foundEmp.empId}`;
                     document.getElementById('jp-emp-tickets').textContent = tCnt;
@@ -2643,7 +2643,7 @@
             document.getElementById('btn-jp-lookup').addEventListener('click', () => lookupEmployeeLive(false));
             document.getElementById('btn-jp-refresh-tickets').addEventListener('click', () => lookupEmployeeLive(false));
             document.getElementById('btn-jp-minus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.max(1, selectedPlays - 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
-            document.getElementById('btn-jp-plus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.min(5, foundEmp.tickets, selectedPlays + 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
+            document.getElementById('btn-jp-plus').addEventListener('click', e => { e.preventDefault(); if (!foundEmp || foundEmp.tickets <= 0) return; selectedPlays = Math.min(3, foundEmp.tickets, selectedPlays + 1); document.getElementById('jp-play-count').textContent = selectedPlays; });
 
             // 1) 참가자: [다음] 클릭 -> 지꾸 아이디 쿨다운 체크 후 [진행 요원 확인 / 대기열] 화면으로 이동!
             document.getElementById('btn-jp-start').addEventListener('click', () => {
@@ -2730,7 +2730,7 @@
                 const updateStick = (clientX, clientY, force = false) => {
                     const rect = jpBase.getBoundingClientRect();
                     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-                    const maxR = Math.max(18, rect.width * 0.34);
+                    const maxR = Math.max(22, rect.width * 0.38);
                     let sx = clientX - cx, sy = clientY - cy;
                     const isRotated = window.innerHeight > window.innerWidth;
                     let lx = isRotated ? sy : sx;
@@ -2739,14 +2739,15 @@
                     if (dist > maxR) { lx = (lx / dist) * maxR; ly = (ly / dist) * maxR; }
                     jpKnob.style.transform = `translate(${lx}px, ${ly}px)`;
 
-                    // ★ 원형 방사형 데드존: X/Z축에 스냅되지 않고 360° 모든 각도로 부드럽게 이동!
-                    const deadR = 5;
+                    // ★ 비선형 정밀 조준 커브: 살짝 움직일 땐 아주 세밀하게, 끝까지 밀면 빠르게 이동
+                    const deadR = 8;
                     if (dist <= deadR) {
                         curVx = 0; curVz = 0;
                     } else {
                         const norm = Math.min(1, (dist - deadR) / (maxR - deadR));
-                        curVx = +((lx / dist) * norm).toFixed(3);
-                        curVz = +((ly / dist) * norm).toFixed(3);
+                        const curved = Math.pow(norm, 1.85) * 0.85;
+                        curVx = +((lx / dist) * curved).toFixed(3);
+                        curVz = +((ly / dist) * curved).toFixed(3);
                     }
                     const now = performance.now();
                     if (force || now - lastSent > 30) { lastSent = now; sendCmd('MOVE_XY', { x: curVx, z: curVz }); }
@@ -3070,7 +3071,7 @@
             }
         };
 
-        async function syncConfigFromSheetOnBoot() {
+        async function syncConfigFromSheetOnBoot(forceApply = false) {
             if (!SheetAPI.isLive()) return;
             try {
                 const res = await Promise.race([
@@ -3082,7 +3083,7 @@
                     const hasLocal = Boolean(localStorage.getItem(STORAGE_KEY_CFG));
                     const localVer = Number(CONFIG.cfgVer) || 0;
                     const remoteVer = Number(res.config.cfgVer) || 0;
-                    if (!hasLocal || remoteVer > localVer) {
+                    if (forceApply || !hasLocal || remoteVer > localVer) {
                         applyCloudConfigObject(res.config, true);
                         ServerSync.lastCfgVer = remoteVer;
                     }
@@ -3287,11 +3288,11 @@
                         return;
                     }
                     if (cm && msg.ver && msg.ver > Math.max(this.lastCfgVer, Number(CONFIG.cfgVer) || 0) && msg.sender !== LOCAL_DEVICE_ID) {
-                        // ★ Zero-Trust 보안: 공용 MQTT 페이로드를 신뢰하지 않고, 인증된 구글 시트(시스템설정)에서만 설정을 Pull!
+                        // ★ Zero-Trust 보안: 구글 시트 저장 완료 후 발송된 신호를 받아 즉시 시트에서 최신 설정 Pull!
                         this.lastCfgVer = msg.ver;
                         if (!msg.stockOnly && SheetAPI.isLive()) {
-                            syncConfigFromSheetOnBoot().then(() => {
-                                if (APP.activeGame) showToast('⚙️ 관리자 설정이 안전하게 동기화되었습니다!', 'super');
+                            syncConfigFromSheetOnBoot(true).then(() => {
+                                if (APP.activeGame) showToast('⚙️ 관리자 설정이 실시간 반영되었습니다!', 'super');
                             });
                         }
                         return;
@@ -3904,13 +3905,13 @@
             if (!APP.activeGame) return;
             const titleTxt = CONFIG.gameTitles[APP.activeGame] || '스크린 랜덤 뽑기';
             const brandTxt = CONFIG.footerBrand || 'CJ MEZZOMEDIA\n× DXE';
-            const tSize = Math.max(16, Math.min(80, Number(CONFIG.titleSize) || 36));
+            const tSize = Math.max(16, Math.min(120, Number(CONFIG.titleSize) || 36));
 
             ['kiosk-main-title', 'kiosk-main-title-p2'].forEach(id => {
                 const el = document.getElementById(id); if (!el) return;
                 el.textContent = titleTxt;
                 el.style.color = CONFIG.titleColor || '#ffffff';
-                el.style.fontSize = `${tSize}px`;
+                el.style.setProperty('font-size', `${tSize}px`, 'important');
                 el.style.lineHeight = '1';
                 el.style.whiteSpace = 'nowrap';
             });
@@ -4149,11 +4150,14 @@
             cctvWideMode = gs.cctvMode === 'wide';
             const lbl = document.getElementById('cctv-mode-label');
             if (lbl) lbl.textContent = cctvWideMode ? 'WIDE CAM' : 'CLAW CAM';
-            const rawSz = Math.max(100, Math.min(260, Number(gs.cctvSize) || 160));
-            const finalSz = window.innerWidth <= 640 ? Math.min(rawSz, 150) : (APP.playerCount === 2 ? Math.min(rawSz, 145) : rawSz);
+            const rawSz = Math.max(100, Math.min(300, Number(gs.cctvSize) || 160));
+            const finalSz = window.innerWidth <= 640 ? Math.min(rawSz, 160) : (APP.playerCount === 2 ? Math.min(rawSz, 240) : rawSz);
             ['claw-cctv-frame', 'claw-cctv-frame-p2'].forEach(id => {
                 const box = document.getElementById(id);
-                if (box) { box.style.width = `${finalSz}px`; box.style.height = `${finalSz}px`; }
+                if (box) {
+                    box.style.setProperty('width', `${finalSz}px`, 'important');
+                    box.style.setProperty('height', `${finalSz}px`, 'important');
+                }
             });
             const c = document.getElementById('canvas-container');
             if (c && camera && STATE.phase !== 'CHUTE_ROLL') updateFixedCamera(c.clientWidth, c.clientHeight);
@@ -4737,14 +4741,19 @@
         function resetTurnTimer() {
             const limit = Math.max(10, Math.min(120, Number(getActiveGameSettings().turnTimeLimit) || 30));
             STATE.turnTimeLeft = limit;
-            STATE.turnTimerActive = STATE.playsLeft > 0;
+            STATE.turnTimerActive = false;
+            STATE.turnTimerWaitingMove = STATE.playsLeft > 0;
             STATE.airShakeUsed = false;
             updateAirShakeBtn(); updateTimerUI();
         }
         function updateTimerUI() {
             const p = document.getElementById('hud-timer-pill'), v = document.getElementById('hud-timer-val'); if (!p || !v) return;
             v.textContent = Math.max(0, STATE.turnTimeLeft).toFixed(1);
-            p.className = (STATE.turnTimeLeft <= 5 && STATE.turnTimerActive) ? 'px-4 py-1 rounded-full bg-rose-600/95 border-2 border-yellow-300 text-white font-mono font-black text-base shadow-lg animate-pulse' : 'px-4 py-1 rounded-full bg-slate-950/85 border-2 border-cyan-400 text-cyan-300 font-mono font-black text-base shadow-lg';
+            if (STATE.turnTimerWaitingMove && !STATE.turnTimerActive) {
+                p.className = 'px-4 py-1 rounded-full bg-slate-950/85 border-2 border-emerald-400 text-emerald-300 font-mono font-black text-base shadow-lg';
+            } else {
+                p.className = (STATE.turnTimeLeft <= 5 && STATE.turnTimerActive) ? 'px-4 py-1 rounded-full bg-rose-600/95 border-2 border-yellow-300 text-white font-mono font-black text-base shadow-lg animate-pulse' : 'px-4 py-1 rounded-full bg-slate-950/85 border-2 border-cyan-400 text-cyan-300 font-mono font-black text-base shadow-lg';
+            }
         }
         function getClawHeadWorldPos() {
             const dd = Math.max(0.05, BOX.height - 0.18 - clawPos.y);
@@ -4983,11 +4992,16 @@
                 }
                 if (STATE.lastRemoteMoveAt && performance.now() - STATE.lastRemoteMoveAt > 650) { STATE.moveX = 0; STATE.moveZ = 0; STATE.lastRemoteMoveAt = 0; }
                 const hasStick1 = (STATE.moveX !== 0 || STATE.moveZ !== 0);
-                const sRate1 = 1 - Math.exp(-(hasStick1 ? 12 : 20) * dt);
+                if (hasStick1 && STATE.turnTimerWaitingMove && STATE.playsLeft > 0 && !STATE.waitingCapsulesSettle && !STATE.introClawActive) {
+                    STATE.turnTimerWaitingMove = false;
+                    STATE.turnTimerActive = true;
+                    updateTimerUI();
+                }
+                const sRate1 = 1 - Math.exp(-(hasStick1 ? 12 : 34) * dt);
                 STATE.smoothMoveX = (STATE.smoothMoveX || 0) + (STATE.moveX - (STATE.smoothMoveX || 0)) * sRate1;
                 STATE.smoothMoveZ = (STATE.smoothMoveZ || 0) + (STATE.moveZ - (STATE.smoothMoveZ || 0)) * sRate1;
-                if (!hasStick1 && Math.abs(STATE.smoothMoveX) < 0.01) STATE.smoothMoveX = 0;
-                if (!hasStick1 && Math.abs(STATE.smoothMoveZ) < 0.01) STATE.smoothMoveZ = 0;
+                if (!hasStick1 && Math.abs(STATE.smoothMoveX) < 0.03) STATE.smoothMoveX = 0;
+                if (!hasStick1 && Math.abs(STATE.smoothMoveZ) < 0.03) STATE.smoothMoveZ = 0;
 
                 if (!STATE.waitingCapsulesSettle && !STATE.introClawActive && (STATE.smoothMoveX !== 0 || STATE.smoothMoveZ !== 0)) {
                     const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4));
@@ -5482,7 +5496,8 @@
             resetTurnTimer() {
                 const limit = Math.max(10, Math.min(120, Number(getActiveGameSettings().turnTimeLimit) || 30));
                 this.state.turnTimeLeft = limit;
-                this.state.turnTimerActive = this.state.playsLeft > 0;
+                this.state.turnTimerActive = false;
+                this.state.turnTimerWaitingMove = this.state.playsLeft > 0;
                 this.state.airShakeUsed = false;
                 this.updateTimerUI();
             },
@@ -5491,9 +5506,13 @@
                 const p = document.getElementById('hud-timer-pill-p2'), v = document.getElementById('hud-timer-val-p2');
                 if (!p || !v) return;
                 v.textContent = Math.max(0, this.state.turnTimeLeft).toFixed(1);
-                p.className = (this.state.turnTimeLeft <= 5 && this.state.turnTimerActive)
-                    ? 'px-4 py-1 rounded-full bg-rose-600/95 border-2 border-yellow-300 text-white font-mono font-black text-base shadow-lg animate-pulse'
-                    : 'px-4 py-1 rounded-full bg-slate-950/85 border-2 border-rose-400 text-rose-300 font-mono font-black text-base shadow-lg';
+                if (this.state.turnTimerWaitingMove && !this.state.turnTimerActive) {
+                    p.className = 'px-4 py-1 rounded-full bg-slate-950/85 border-2 border-emerald-400 text-emerald-300 font-mono font-black text-base shadow-lg';
+                } else {
+                    p.className = (this.state.turnTimeLeft <= 5 && this.state.turnTimerActive)
+                        ? 'px-4 py-1 rounded-full bg-rose-600/95 border-2 border-yellow-300 text-white font-mono font-black text-base shadow-lg animate-pulse'
+                        : 'px-4 py-1 rounded-full bg-slate-950/85 border-2 border-rose-400 text-rose-300 font-mono font-black text-base shadow-lg';
+                }
             },
 
             updateHUD() {
@@ -5776,11 +5795,16 @@
                         }
                         if (this.state.lastRemoteMoveAt && performance.now() - this.state.lastRemoteMoveAt > 650) { this.state.moveX = 0; this.state.moveZ = 0; this.state.lastRemoteMoveAt = 0; }
                         const hasStick2 = (this.state.moveX !== 0 || this.state.moveZ !== 0);
-                        const sRate2 = 1 - Math.exp(-(hasStick2 ? 12 : 20) * dt);
+                        if (hasStick2 && this.state.turnTimerWaitingMove && this.state.playsLeft > 0 && !this.state.waitingCapsulesSettle && !this.state.introClawActive) {
+                            this.state.turnTimerWaitingMove = false;
+                            this.state.turnTimerActive = true;
+                            this.updateTimerUI();
+                        }
+                        const sRate2 = 1 - Math.exp(-(hasStick2 ? 12 : 34) * dt);
                         this.state.smoothMoveX = (this.state.smoothMoveX || 0) + (this.state.moveX - (this.state.smoothMoveX || 0)) * sRate2;
                         this.state.smoothMoveZ = (this.state.smoothMoveZ || 0) + (this.state.moveZ - (this.state.smoothMoveZ || 0)) * sRate2;
-                        if (!hasStick2 && Math.abs(this.state.smoothMoveX) < 0.01) this.state.smoothMoveX = 0;
-                        if (!hasStick2 && Math.abs(this.state.smoothMoveZ) < 0.01) this.state.smoothMoveZ = 0;
+                        if (!hasStick2 && Math.abs(this.state.smoothMoveX) < 0.03) this.state.smoothMoveX = 0;
+                        if (!hasStick2 && Math.abs(this.state.smoothMoveZ) < 0.03) this.state.smoothMoveZ = 0;
 
                         if (!this.state.waitingCapsulesSettle && !this.state.introClawActive && (this.state.smoothMoveX !== 0 || this.state.smoothMoveZ !== 0)) {
                             const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4)), spdZ = spdX * 0.86;
@@ -6825,7 +6849,7 @@
                 camHeight: Math.max(4.5, Math.min(9.5, Number(document.getElementById('admin-cam-height').value) || 6.7)),
                 cctvMode: document.getElementById('admin-cctv-mode').value || 'zoom',
                 cctvZoom: Math.max(0.6, Math.min(2.5, Number(document.getElementById('admin-cctv-zoom').value) || 1.0)),
-                cctvSize: Math.max(100, Math.min(260, Number(document.getElementById('admin-cctv-size').value) || 160)),
+                cctvSize: Math.max(100, Math.min(300, Number(document.getElementById('admin-cctv-size').value) || 160)),
                 frameTheme: document.getElementById('admin-frame-theme').value,
                 frameC1: document.getElementById('admin-frame-c1').value || '#38bdf8',
                 frameC2: document.getElementById('admin-frame-c2').value || '#0369a1',
@@ -7572,6 +7596,27 @@
 
             document.getElementById('btn-clear-all-cooldowns')?.addEventListener('click', () => ServerSync.clearAllCooldowns());
 
+            // ★ 관리자 설정 내 모든 숫자 입력칸(글자 크기, 로고 크기, 제한시간, 속도 등) Max/Min 초과 입력 원천 차단
+            document.querySelectorAll('#admin-modal input[type="number"]').forEach(inp => {
+                inp.addEventListener('input', () => {
+                    if (inp.value === '' || inp.value === '-') return;
+                    const v = Number(inp.value);
+                    const max = inp.max !== '' ? Number(inp.max) : Infinity;
+                    if (!Number.isNaN(v) && v > max) {
+                        inp.value = String(max);
+                    }
+                });
+                inp.addEventListener('blur', () => {
+                    const min = inp.min !== '' ? Number(inp.min) : -Infinity;
+                    const max = inp.max !== '' ? Number(inp.max) : Infinity;
+                    let v = Number(inp.value);
+                    if (inp.value === '' || Number.isNaN(v)) v = Number.isFinite(min) ? min : 0;
+                    if (v < min) v = min;
+                    if (v > max) v = max;
+                    inp.value = String(v);
+                });
+            });
+
             document.querySelectorAll('#admin-srv-selector button').forEach(b => b.addEventListener('click', () => { saveCurrentDraftSrvFromDOM(); loadDraftSrvToDOM(b.dataset.asrv); }));
             document.querySelectorAll('#admin-game-selector button').forEach(b => b.addEventListener('click', () => { saveCurrentDraftSrvFromDOM(); adminEditingGame = b.dataset.agame; loadDraftSrvToDOM(adminEditingSrv); }));
             document.getElementById('btn-admin-open-cur-qr')?.addEventListener('click', () => {
@@ -7666,13 +7711,24 @@
                 if (lbl) lbl.textContent = DualSlot2P.cctvWide ? '2P WIDE' : '2P CAM';
             });
 
-            document.getElementById('btn-admin-save').addEventListener('click', () => {
+            // ★ 같은 PC의 다른 탭(로비 ↔ 게임 화면)에서도 저장 즉시 0.01초 실시간 반영!
+            window.addEventListener('storage', e => {
+                if (e.key === STORAGE_KEY_CFG && e.newValue) {
+                    try {
+                        const nextCfg = JSON.parse(e.newValue);
+                        applyCloudConfigObject(nextCfg, false);
+                        if (APP.activeGame) showToast('⚙️ 관리자 설정이 즉시 반영되었습니다!', 'super');
+                    } catch (err) {}
+                }
+            });
+
+            document.getElementById('btn-admin-save').addEventListener('click', async () => {
                 saveCurrentDraftSrvFromDOM();
                 const prevSettings = JSON.parse(JSON.stringify(CONFIG.serverSettings));
                 CONFIG.eventTitle = document.getElementById('admin-title').value.trim() || DEFAULT_CONFIG.eventTitle;
                 CONFIG.footerBrand = document.getElementById('admin-footer-brand').value.trim() || 'CJ MEZZOMEDIA\n× DXE';
                 CONFIG.titleColor = document.getElementById('admin-title-color').value || '#ffffff';
-                CONFIG.titleSize = Math.max(16, Math.min(80, Number(document.getElementById('admin-title-size').value) || 36));
+                CONFIG.titleSize = Math.max(16, Math.min(120, Number(document.getElementById('admin-title-size').value) || 36));
                 CONFIG.brandColor = document.getElementById('admin-brand-color').value || '#ffffff';
                 CONFIG.brandSize = Math.max(12, Math.min(42, Number(document.getElementById('admin-brand-size').value) || 20));
                 CONFIG.bgmOn = document.getElementById('admin-bgm-on').checked;
@@ -7684,15 +7740,14 @@
                     claw: document.getElementById('admin-title-claw').value.trim() || '스크린 랜덤 뽑기',
                     kuji: document.getElementById('admin-title-kuji').value.trim() || '피날레 이치방 쿠지'
                 };
-                const newPin = document.getElementById('admin-pin-new').value.trim(); if (newPin) CONFIG.adminPin = newPin;
                 CONFIG.kujiFormula = document.getElementById('admin-kuji-formula').value;
                 if (document.getElementById('admin-hidden-title')) CONFIG.hiddenTitle = document.getElementById('admin-hidden-title').value.trim() || DEFAULT_CONFIG.hiddenTitle;
                 if (document.getElementById('admin-hidden-image')) CONFIG.hiddenImage = document.getElementById('admin-hidden-image').value.trim();
                 if (document.getElementById('admin-hidden-msg')) CONFIG.hiddenMessage = document.getElementById('admin-hidden-msg').value.trim() || DEFAULT_CONFIG.hiddenMessage;
                 CONFIG.logoLeft = document.getElementById('admin-logo-left').value.trim() || 'logo_cj.png';
-                CONFIG.logoLeftSize = Number(document.getElementById('admin-logo-left-sz').value) || 170;
+                CONFIG.logoLeftSize = Math.max(60, Math.min(320, Number(document.getElementById('admin-logo-left-sz').value) || 170));
                 CONFIG.logoRight = document.getElementById('admin-logo-right').value.trim() || 'logo_dxe.png';
-                CONFIG.logoRightSize = Number(document.getElementById('admin-logo-right-sz').value) || 170;
+                CONFIG.logoRightSize = Math.max(60, Math.min(320, Number(document.getElementById('admin-logo-right-sz').value) || 170));
                 CONFIG.lobbyLogoLeftSize = Math.max(18, Math.min(96, Number(document.getElementById('admin-lobby-logo-left-sz').value) || 36));
                 CONFIG.lobbyLogoRightSize = Math.max(18, Math.min(96, Number(document.getElementById('admin-lobby-logo-right-sz').value) || 36));
 
@@ -7710,6 +7765,7 @@
                     };
                 });
 
+                CONFIG.cfgVer = Date.now();
                 CONFIG.serverSettings = JSON.parse(JSON.stringify(draftServerSettings));
                 localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
                 hydrateSavedGlobalConfig(); applyBrandLogos(); renderLobbyFloatingPrizes(); renderEntryServers(); applyThemeSettings(); updateStageTitles(); applyCameraSettingsFromConfig();
@@ -7725,19 +7781,22 @@
                 }
                 if (APP.activeGame === 'kuji') { _kujiBoardBuildSig = ''; renderFinaleKujiUI(); }
 
-                ServerSync.pushLiveServerConfigs(changedServers);
                 const saveBtn = document.getElementById('btn-admin-save');
                 const origTxt = saveBtn.textContent;
                 if (SheetAPI.isLive()) {
-                    saveBtn.textContent = '☁️ 구글 시트에 저장 중...';
-                    SheetAPI.saveConfig(CONFIG).then(r => {
-                        saveBtn.textContent = r?.ok ? '✅ 로컬 + 구글 시트 저장 완료!' : '✅ 로컬 저장 완료 (시트 재확인)';
-                        setTimeout(() => { saveBtn.textContent = origTxt; }, 1800);
-                    }).catch(() => {
+                    saveBtn.textContent = '☁️ 구글 시트 저장 후 실시간 전파 중...';
+                    try {
+                        const r = await SheetAPI.saveConfig(CONFIG);
+                        // ★ 반드시 시트 저장이 완전히 끝난 뒤에 MQTT 신호를 쏴야 다른 PC가 최신 값을 받아옴!
+                        ServerSync.pushLiveServerConfigs(changedServers);
+                        saveBtn.textContent = r?.ok ? '✅ 저장 및 전 기기 실시간 반영 완료!' : '✅ 로컬 저장 완료 (시트 재확인)';
+                    } catch (err) {
+                        ServerSync.pushLiveServerConfigs(changedServers);
                         saveBtn.textContent = '✅ 로컬 저장 완료!';
-                        setTimeout(() => { saveBtn.textContent = origTxt; }, 1600);
-                    });
+                    }
+                    setTimeout(() => { saveBtn.textContent = origTxt; }, 1800);
                 } else {
+                    ServerSync.pushLiveServerConfigs(changedServers);
                     saveBtn.textContent = '✅ 저장 및 실시간 반영 완료!';
                     setTimeout(() => { saveBtn.textContent = origTxt; }, 1600);
                 }
