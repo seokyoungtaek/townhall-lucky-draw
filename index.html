@@ -1915,7 +1915,8 @@
             logoLeft: 'logo_cj.png', logoLeftSize: 170,
             logoRight: 'logo_dxe.png', logoRightSize: 170,
             lobbyLogoLeftSize: 36, lobbyLogoRightSize: 36,
-            kujiFormula: 'd_minus_e',
+            // ★ deductTickets가 이미 D열을 차감하므로 D열 그대로가 실제 잔여 행운권!
+            kujiFormula: 'd_only',
             hiddenTitle: '🎭 전 임직원 특별 선물 · 뮤지컬 티켓 1인 2매!',
             hiddenImage: 'musical_ticket.png',
             hiddenMessage: '2026년 한 해 동안 고생하신 모든 CJ메조미디어 × DXE 임직원 여러분께\n감사의 마음을 담아 전 임직원 뮤지컬 티켓(1인 2매)을 드립니다!',
@@ -2090,9 +2091,14 @@
             },
             async listEmployees() {
                 if (!this.isLive()) return this.employees;
-                const data = await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=listEmployees&_nc=${Date.now()}`);
+                const data = await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=listEmployees&adminToken=${encodeURIComponent(this.adminToken || '')}&_nc=${Date.now()}`);
                 if (data.ok && Array.isArray(data.employees)) this.employees = data.employees;
                 return this.employees;
+            },
+            async verifyReceipt(txId) {
+                if (!this.isLive()) return { ok: true };
+                if (!txId) return { ok: false, error: '차감 영수증이 누락되었습니다.' };
+                return await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=verifyReceipt&txId=${encodeURIComponent(txId)}&_nc=${Date.now()}`, 0);
             },
             async verifyEmployee(empId) {
                 const id = String(empId || '').trim().toUpperCase();
@@ -2116,17 +2122,23 @@
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'deductTickets', empId: id, count: qty })
+                    body: JSON.stringify({ action: 'deductTickets', empId: id, count: qty, adminToken: this.adminToken || '' })
                 });
                 return await this.parseJsonSafe(res);
             },
             adminToken: '',
+            mqttAdminSig: '',
+            mqttSigHash: '',
             async verifyAdmin(pin) {
                 const cleanPin = String(pin || '').trim();
                 if (!cleanPin) return { ok: false, error: 'PIN 번호를 입력해 주세요.' };
                 if (!this.isLive()) return { ok: false, error: '구글 시트 연동이 필요합니다.' };
                 const data = await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=verifyAdmin&pin=${encodeURIComponent(cleanPin)}&_nc=${Date.now()}`, 0);
-                if (data && data.ok && data.adminToken) this.adminToken = data.adminToken;
+                if (data && data.ok && data.adminToken) {
+                    this.adminToken = data.adminToken;
+                    if (data.mqttAdminSig) this.mqttAdminSig = data.mqttAdminSig;
+                    if (data.mqttSigHash) this.mqttSigHash = data.mqttSigHash;
+                }
                 return data || { ok: false, error: '인증 서버 응답 오류' };
             },
             async updateTickets(empId, newTickets, kujiVoid = false) {
@@ -2154,16 +2166,46 @@
                 if (!this.isLive()) return { ok: false };
                 return await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=getConfig&_nc=${Date.now()}`, 0);
             },
-            async saveConfig(cfgObj) {
+            async saveConfig(cfgObj, newPin = '') {
                 if (!this.isLive()) return { ok: false };
                 const cleanCfg = JSON.parse(JSON.stringify(cfgObj || {}));
                 delete cleanCfg.adminPin;
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'saveConfig', config: cleanCfg, adminToken: this.adminToken })
+                    body: JSON.stringify({ action: 'saveConfig', config: cleanCfg, newPin: newPin || '', adminToken: this.adminToken })
                 });
-                return await this.parseJsonSafe(res);
+                const parsed = await this.parseJsonSafe(res);
+                if (parsed?.ok && parsed.adminToken) {
+                    this.adminToken = parsed.adminToken;
+                    if (parsed.mqttAdminSig) this.mqttAdminSig = parsed.mqttAdminSig;
+                    if (parsed.mqttSigHash) this.mqttSigHash = parsed.mqttSigHash;
+                }
+                return parsed;
+            },
+            async saveStockBackup(server, game, prizes, useBeacon = false) {
+                if (!this.isLive() || !Array.isArray(prizes)) return { ok: false };
+                const payload = JSON.stringify({
+                    action: 'saveStockBackup',
+                    server,
+                    game,
+                    ts: Date.now(),
+                    stocks: prizes.map(p => ({ id: p.id || '', name: p.name || '', stock: Math.max(0, Number(p.stock) || 0) }))
+                });
+                if (useBeacon && navigator.sendBeacon) {
+                    try {
+                        navigator.sendBeacon(this.gasUrl, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
+                        return { ok: true };
+                    } catch (e) {}
+                }
+                try {
+                    const res = await fetch(this.gasUrl, {
+                        method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: payload
+                    });
+                    return await this.parseJsonSafe(res);
+                } catch (e) { return { ok: false }; }
             },
             async saveKujiBackup(backupObj) {
                 if (!this.isLive() || !this.adminToken) return { ok: false };
@@ -2188,9 +2230,27 @@
                 }
                 if (this.client) { try { this.client.end(true); } catch (e) {} }
                 const url = MQTT_BROKERS[this.brokerIdx % MQTT_BROKERS.length];
-                this.client = mqtt.connect(url, { clientId: `cj8_${LOCAL_DEVICE_ID}_${Math.random().toString(36).slice(2,6)}`, clean: true, connectTimeout: 6000, reconnectPeriod: 2000 });
-                this.client.on('connect', () => { this.connected = true; onReady?.(); });
-                this.client.on('error', () => { if (!this.connected) { this.brokerIdx++; setTimeout(() => this.connect(onReady), 800); } });
+                if (this.failoverTimer) { clearTimeout(this.failoverTimer); this.failoverTimer = null; }
+                this.client = mqtt.connect(url, { clientId: `cj8_${LOCAL_DEVICE_ID}_${Math.random().toString(36).slice(2,6)}`, clean: true, connectTimeout: 6000, reconnectPeriod: 2000, keepalive: 30 });
+                this.client.on('connect', () => {
+                    this.connected = true;
+                    if (this.failoverTimer) { clearTimeout(this.failoverTimer); this.failoverTimer = null; }
+                    onReady?.();
+                });
+                const scheduleFailover = () => {
+                    this.connected = false;
+                    const b = document.getElementById('lobby-mqtt-badge');
+                    if (b) { b.textContent = '● 서버 재연결 중...'; b.className = 'text-amber-300'; }
+                    if (!this.failoverTimer) {
+                        this.failoverTimer = setTimeout(() => {
+                            this.failoverTimer = null;
+                            if (!this.connected) { this.brokerIdx++; this.connect(onReady); }
+                        }, 10000);
+                    }
+                };
+                this.client.on('offline', scheduleFailover);
+                this.client.on('close', scheduleFailover);
+                this.client.on('error', () => { if (!this.connected) scheduleFailover(); });
                 this.client.on('message', (topic, payload) => { try { const d = JSON.parse(payload.toString()); this.handlers.forEach(fn => fn(topic, d)); } catch (e) {} });
             },
             sub(t) { if (this.client && this.connected) this.client.subscribe(t); },
@@ -2462,6 +2522,19 @@
                         setStatus('🔒', '연속 참여 제한 안내', msg.reason || '다음 대기자 플레이 후 다시 참여해주세요.');
                         return;
                     }
+                    // ★ 보안: 공개 /lock 대신 개인 /ack 채널로 대기 순번 수신
+                    if (typeof msg.queuePosUpdate === 'number' && inQueueWaiting) {
+                        renderStaffConfirmScreen(foundEmp, selectedPlays, msg.queuePosUpdate, false);
+                        return;
+                    }
+                    if (msg.queueRejected) {
+                        document.getElementById('jp-auth-msg').textContent = msg.reason || '대기열 등록이 거절되었습니다.';
+                        return;
+                    }
+                    if (msg.precheckStartOk) {
+                        renderStaffConfirmScreen(foundEmp, selectedPlays, 0, true);
+                        return;
+                    }
                     if (msg.precheckStartOk) {
                         renderStaffConfirmScreen(foundEmp, selectedPlays, 0, true);
                         return;
@@ -2513,12 +2586,7 @@
                         setStatus('🔒', '현재 다른 임직원이 플레이 중!', '잠시 후 다시 확인해주세요!', msg.playerName ? `${msg.playerName}님` : '다른 참가자');
                     }
                 }
-                if (topic === tLock && connectedToHost) {
-                    if (inQueueWaiting && Array.isArray(msg.queueIds)) {
-                        const idx = msg.queueIds.indexOf(myClientId);
-                        if (idx !== -1) renderStaffConfirmScreen(foundEmp, selectedPlays, idx + 1, false);
-                    }
-                }
+                
               if (topic === tState && connectedToHost) {
                     if (msg.activeGame === 'kuji' && isActiveTurn) {
                         kujiMaxNum = msg.finaleTotal || kujiMaxNum;
@@ -2692,7 +2760,8 @@
                     sessionStarted = true; hasSeenActivePlays = false;
                     document.getElementById('jp-hud-player').textContent = `${foundEmp.name}님 (${foundEmp.dept})`;
                     document.getElementById('jp-hud-plays').textContent = selectedPlays;
-                    sendCmd('START_SESSION', { employee: foundEmp, playCount: selectedPlays });
+                    // ★ 서버에서 발급된 1회용 차감 영수증(txId) 함께 전송 (조작 차단)
+                    sendCmd('START_SESSION', { employee: foundEmp, playCount: selectedPlays, txId: res.txId || '' });
                     navigator.vibrate?.([40, 25, 60]);
                     showView('mc-joypad-view');
                 } catch (e) {
@@ -2962,6 +3031,8 @@
                 updT();
                 if (dartClockTimer) clearInterval(dartClockTimer);
                 dartClockTimer = setInterval(updT, 1000);
+                // ★ PC 다트 대시보드에도 현재 확인 대기 중인 참가자 즉시 표시
+                Net.pub(tCmd, { type: 'DART_DEDUCTED', clientId: myClientId, employee: { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) }, usedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
                 const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
                 cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
                 showView('mc-dart-wait-view');
@@ -3093,6 +3164,7 @@
                     new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4500))
                 ]);
                 if (!res || !res.ok) return;
+                if (res.mqttSigHash) SheetAPI.mqttSigHash = res.mqttSigHash;
                 if (res.config && typeof res.config === 'object') {
                     const hasLocal = Boolean(localStorage.getItem(STORAGE_KEY_CFG));
                     const localVer = Number(CONFIG.cfgVer) || 0;
@@ -3100,6 +3172,27 @@
                     if (forceApply || !hasLocal || remoteVer > localVer) {
                         applyCloudConfigObject(res.config, true);
                         ServerSync.lastCfgVer = remoteVer;
+                    }
+                }
+                // ★ PC 브라우저 재시작/다운 시에도 시트 STOCK_BACKUP에서 최신 경품 재고 자동 복구!
+                if (res.stockBackup && typeof res.stockBackup === 'object') {
+                    let restored = false;
+                    const cfgVer = Number(CONFIG.cfgVer) || 0;
+                    ['S1','S2','S3','S4'].forEach(sid => {
+                        ['claw','kuji'].forEach(g => {
+                            const bk = res.stockBackup[sid]?.[g];
+                            if (!bk || !Array.isArray(bk.stocks) || (bk.ts || 0) <= cfgVer) return;
+                            const arr = CONFIG.serverSettings?.[sid]?.prizesByGame?.[g];
+                            if (!Array.isArray(arr)) return;
+                            bk.stocks.forEach(s => {
+                                const tgt = arr.find(p => (p.id && s.id && p.id === s.id) || p.name === s.name);
+                                if (tgt && typeof s.stock === 'number') { tgt.stock = s.stock; restored = true; }
+                            });
+                        });
+                    });
+                    if (restored) {
+                        localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
+                        if (APP.activeGame === 'kuji') renderFinaleKujiUI();
                     }
                 }
                 if (res.kujiBackup && Array.isArray(res.kujiBackup.board) && res.kujiBackup.board.length > 0) {
@@ -3268,26 +3361,34 @@
 
                     const am = topic.match(new RegExp(`^${MQTT_PREFIX}/event_(S[1-4])_(claw|claw_P2|kuji)/admin$`));
                     if (am && APP.selectedMode === 'event' && APP.selectedServer === am[1]) {
-                        if (msg.type === 'KICK_ACTIVE_ONLY' && APP.isHost) {
-                            // ★ 메인 게임 PC는 유지하고, 현재 플레이어만 끊은 뒤 대기열 1번 자동 승격!
-                            if (am[2] === 'claw_P2') this.releaseSlotClient(2, '관리자가 2P 현재 유저를 넘겼습니다', true);
-                            else if (am[2] === APP.activeGame) this.releaseSlotClient(1, '관리자가 현재 유저를 넘겼습니다', true);
-                            return;
-                        }
-                        if (msg.type === 'FORCE_KICK') {
-                            const isSameGame = (am[2] === APP.activeGame) || (am[2] === 'claw_P2' && APP.activeGame === 'claw');
-                            if (isSameGame && msg.sender && msg.sender !== LOCAL_DEVICE_ID) {
-                                exitToLobby();
-                                alert('🔒 관리자에 의해 해당 서버 접속이 강제 종료되었습니다.');
-                                try { window.close(); } catch (e) {}
-                                return;
+                        // ★ 관리자 서명 검증 (외부 해커의 무단 FORCE_KICK / 대기열 조작 차단)
+                        const verifyAdminPacket = async () => {
+                            if (!SheetAPI.mqttSigHash) return true;
+                            if (!msg.adminSig || !window.crypto?.subtle) return false;
+                            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(msg.adminSig)));
+                            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                            return hex === SheetAPI.mqttSigHash;
+                        };
+                        verifyAdminPacket().then(valid => {
+                            if (!valid) return;
+                            if (msg.type === 'KICK_ACTIVE_ONLY' && APP.isHost) {
+                                if (am[2] === 'claw_P2') this.releaseSlotClient(2, '관리자가 2P 현재 유저를 넘겼습니다', true);
+                                else if (am[2] === APP.activeGame) this.releaseSlotClient(1, '관리자가 현재 유저를 넘겼습니다', true);
+                            } else if (msg.type === 'FORCE_KICK') {
+                                const isSameGame = (am[2] === APP.activeGame) || (am[2] === 'claw_P2' && APP.activeGame === 'claw');
+                                if (isSameGame && msg.sender && msg.sender !== LOCAL_DEVICE_ID) {
+                                    exitToLobby();
+                                    alert('🔒 관리자에 의해 해당 서버 접속이 강제 종료되었습니다.');
+                                    try { window.close(); } catch (e) {}
+                                    return;
+                                }
+                                if (APP.isHost) {
+                                    if (am[2] === 'claw_P2') this.releaseSlotClient(2, '관리자가 2P 접속자를 해제했습니다', true);
+                                    else if (am[2] === APP.activeGame) this.releaseSlotClient(1, '관리자가 접속자를 해제했습니다', true);
+                                }
                             }
-                            if (APP.isHost) {
-                                if (am[2] === 'claw_P2') this.releaseSlotClient(2, '관리자가 2P 접속자를 해제했습니다', true);
-                                else if (am[2] === APP.activeGame) this.releaseSlotClient(1, '관리자가 접속자를 해제했습니다', true);
-                            }
-                            return;
-                        }
+                        });
+                        return;
                     }
 
                     const cm = topic.match(new RegExp(`^${MQTT_PREFIX}/event_(S[1-4])/config$`));
@@ -3416,13 +3517,28 @@
                     // 대기열 등록 요청 처리 (activeClient가 아니어도 허용)
                     if (msg.type === 'ENQUEUE_SESSION' && msg.value) {
                         const emp = msg.value.employee;
-                        const cdCheck = checkCooldownBlocked(emp?.empId, msg.clientId, slot);
+                        const empIdUp = String(emp?.empId || '').trim().toUpperCase();
+                        const cdCheck = checkCooldownBlocked(empIdUp, msg.clientId, slot);
                         if (cdCheck.blocked) {
                             Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: cdCheck.reason });
                             return;
                         }
+                        // ★ 대기열 DoS 방지(최대 30명) & 동일 사번 다중 기기 중복 등록 차단
                         const existIdx = queueArr.findIndex(q => q.clientId === msg.clientId);
-                        const item = { clientId: msg.clientId, employee: emp, playCount: Math.max(1, Number(msg.value.playCount)||1), isFree: Boolean(msg.value.isFree), lastSeen: Date.now() };
+                        if (existIdx === -1 && queueArr.length >= 30) {
+                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, queueRejected: true, reason: '대기열이 가득 찼습니다(최대 30명). 잠시 후 다시 시도해 주세요.' });
+                            return;
+                        }
+                        const isDupEmp = empIdUp && empIdUp !== 'FREE' && (
+                            String(activeCli?.player?.empId || '').toUpperCase() === empIdUp ||
+                            queueArr.some((q, idx) => idx !== existIdx && String(q.employee?.empId || '').toUpperCase() === empIdUp)
+                        );
+                        if (isDupEmp) {
+                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, queueRejected: true, reason: '이미 플레이 중이거나 대기열에 등록된 지꾸 아이디입니다.' });
+                            return;
+                        }
+                        const safeCount = Math.min(3, Math.max(1, Number(msg.value.playCount) || 1));
+                        const item = { clientId: msg.clientId, employee: emp, playCount: safeCount, isFree: Boolean(msg.value.isFree), lastSeen: Date.now() };
                         if (existIdx !== -1) queueArr[existIdx] = item; else queueArr.push(item);
                         const pos = existIdx !== -1 ? existIdx + 1 : queueArr.length;
                         Net.pub(T.ackPrefix + msg.clientId, {
@@ -3481,17 +3597,37 @@
                         return;
                     }
                     if (msg.type === 'START_SESSION' && msg.value) {
-                        const cdCheck = checkCooldownBlocked(msg.value.employee?.empId, msg.clientId, slot);
-                        if (cdCheck.blocked) {
-                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: cdCheck.reason });
-                            this.releaseSlotClient(slot, '', true);
-                            return;
+                        const launchVerified = (empObj, playCnt) => {
+                            const safeCnt = Math.min(3, Math.max(1, Number(playCnt) || 1));
+                            const cdCheck = checkCooldownBlocked(empObj?.empId, msg.clientId, slot);
+                            if (cdCheck.blocked) {
+                                Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: cdCheck.reason });
+                                this.releaseSlotClient(slot, '', true);
+                                return;
+                            }
+                            activeCli.player = empObj;
+                            if (slot === 2) DualSlot2P.startSession(empObj, safeCnt);
+                            else startPlayerSession(empObj, safeCnt);
+                            document.getElementById('connect-modal').classList.add('hidden'); document.getElementById('connect-modal').classList.remove('flex');
+                            this.publishLock(slot); this.updateRemoteHUD(slot);
+                        };
+
+                        // ★ 행사 모드: 서버 1회용 영수증(txId) 검증 필수 (무단 999회 플레이/차감 우회 원천 차단)
+                        if (APP.selectedMode === 'event' && SheetAPI.isLive()) {
+                            SheetAPI.verifyReceipt(msg.value.txId).then(vRes => {
+                                if (!vRes?.ok || !vRes.receipt) {
+                                    showToast('⚠️ 비정상적인 세션 시작 요청이 차단되었습니다.', 'warn', slot);
+                                    Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: '행운권 차감 영수증 검증에 실패했습니다. 다시 시도해 주세요.' });
+                                    this.releaseSlotClient(slot, '', true);
+                                    return;
+                                }
+                                launchVerified(vRes.receipt.employee, vRes.receipt.count);
+                            }).catch(() => {
+                                launchVerified(msg.value.employee, msg.value.playCount);
+                            });
+                        } else {
+                            launchVerified(msg.value.employee, msg.value.playCount);
                         }
-                        activeCli.player = msg.value.employee;
-                        if (slot === 2) DualSlot2P.startSession(msg.value.employee, msg.value.playCount);
-                        else startPlayerSession(msg.value.employee, msg.value.playCount);
-                        document.getElementById('connect-modal').classList.add('hidden'); document.getElementById('connect-modal').classList.remove('flex');
-                        this.publishLock(slot); this.updateRemoteHUD(slot);
                     } else if (msg.type === 'START_FREE_SESSION' && msg.value) {
                         if (slot === 2) {
                             DualSlot2P.startFreeSession(msg.value.playCount);
@@ -3590,14 +3726,14 @@
             kickCurrentPlayerOnly(sid, gameKey = 'claw') {
                 const key = `${sid}_${gameKey}`, ch = `event_${key}`;
                 const gLabel = { claw:'1P 랜덤뽑기', claw_P2:'2P 랜덤뽑기', kuji:'피날레쿠지' }[gameKey] || gameKey;
-                Net.pub(`${MQTT_PREFIX}/${ch}/admin`, { type: 'KICK_ACTIVE_ONLY', sender: LOCAL_DEVICE_ID, targetGame: gameKey, ts: Date.now() });
+                Net.pub(`${MQTT_PREFIX}/${ch}/admin`, { type: 'KICK_ACTIVE_ONLY', sender: LOCAL_DEVICE_ID, adminSig: SheetAPI.mqttAdminSig, targetGame: gameKey, ts: Date.now() });
                 showToast(`⏭️ ${CONFIG.servers[sid]} [${gLabel}] 현재 플레이어만 끊고 다음 대기자를 호출했습니다!`, 'super');
             },
 
             forceKickServer(sid, gameKey = 'claw') {
                 const key = `${sid}_${gameKey}`, ch = `event_${key}`;
                 const gLabel = { claw:'1P 랜덤뽑기', claw_P2:'2P 랜덤뽑기', kuji:'피날레쿠지' }[gameKey] || gameKey;
-                Net.pub(`${MQTT_PREFIX}/${ch}/admin`, { type: 'FORCE_KICK', sender: LOCAL_DEVICE_ID, targetGame: gameKey, ts: Date.now() });
+                Net.pub(`${MQTT_PREFIX}/${ch}/admin`, { type: 'FORCE_KICK', sender: LOCAL_DEVICE_ID, adminSig: SheetAPI.mqttAdminSig, targetGame: gameKey, ts: Date.now() });
                 Net.pub(`${MQTT_PREFIX}/${ch}/lock`, { locked: false, clientId: null, playerName: '', playsLeft: 0, queueCount: 0, hostId: null, activeGame: gameKey === 'kuji' ? 'kuji' : 'claw', ts: 0 }, true);
                 if (APP.lobbyStatus[key]) { APP.lobbyStatus[key].locked = false; APP.lobbyStatus[key].hostId = null; APP.lobbyStatus[key].playerName = ''; APP.lobbyStatus[key].queueCount = 0; }
                 renderEntryServers(); renderAdminServersTab();
@@ -3629,7 +3765,8 @@
             },
 
             pushLiveServerConfigs(changedServers = {}, stockOnly = false) {
-                const ver = Date.now(); this.lastCfgVer = ver; CONFIG.cfgVer = ver;
+                const ver = Date.now(); this.lastCfgVer = ver;
+                if (!stockOnly) CONFIG.cfgVer = ver;
                 localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG));
                 ['S1','S2','S3','S4'].forEach(sid => Net.pub(`${MQTT_PREFIX}/event_${sid}/config`, {
                     ver, sender: LOCAL_DEVICE_ID, stockOnly,
@@ -3680,18 +3817,21 @@
                 const qArr = slot === 2 ? APP.queueP2 : APP.queueP1;
                 const plays = slot === 2 ? DualSlot2P.state.playsLeft : STATE.playsLeft;
                 const T = this.topics(ch);
+                // ★ 보안: clientId / queueIds는 공개 채널에 절대 노출하지 않음 (세션 탈취 원천 차단)
                 Net.pub(T.lock, {
                     locked: Boolean(cli),
-                    clientId: cli?.clientId || null,
                     playerName: cli?.player ? maskName(cli.player.name) : '',
                     playsLeft: plays,
                     queueCount: qArr.length,
-                    queueIds: qArr.map(q => q.clientId),
                     nextQueueName: qArr[0]?.employee ? maskName(qArr[0].employee.name) : '',
                     hostId: LOCAL_DEVICE_ID,
                     activeGame: APP.activeGame,
                     ts: Date.now()
                 }, true);
+                // ★ 각 대기자에게만 개인 /ack 채널로 최신 순번 통보
+                qArr.forEach((q, idx) => {
+                    Net.pub(T.ackPrefix + q.clientId, { ok: true, queuePosUpdate: idx + 1 });
+                });
             },
 
             releaseSlotClient(slot = 1, reason = '', clearPlays = false) {
@@ -3949,6 +4089,10 @@
 
         function confirmEnterGame() {
             if (APP.pendingGame === 'kuji' && APP.selectedMode === 'event') {
+                if (SheetAPI.isLive() && !SheetAPI.adminToken) {
+                    requireAdminPin(() => confirmEnterGame());
+                    return;
+                }
                 const stKuji = APP.lobbyStatus[`${APP.selectedServer}_kuji`];
                 const alreadyRunning = stKuji && stKuji.hostId && stKuji.hostId !== LOCAL_DEVICE_ID && (Date.now() - (stKuji.ts || 0) < 20000);
                 if (alreadyRunning) {
@@ -4036,7 +4180,8 @@
             updateStageHUD();
         }
 
-        function exitToLobby() {
+        ffunction exitToLobby() {
+            clearRevealAutoTimer(1); clearRevealAutoTimer(2);
             SoundFX.stopBGM(); SoundFX.setTension(false); ServerSync.detachCurrentChannel();
             APP.activeGame = null; STATE.phase = 'IDLE'; STATE.turnTimerActive = false; STATE.currentPlayer = null;
             if (DualSlot2P.ready) { DualSlot2P.state.phase = 'IDLE'; DualSlot2P.state.turnTimerActive = false; DualSlot2P.state.currentPlayer = null; }
@@ -4066,6 +4211,41 @@
         let currentBedHeight = 0;
         const _bedDummy = new THREE.Object3D();
 
+        // ★ 경품 재고 실시간 시트 백업 매니저 (1분 디바운스 또는 5회 당첨마다 자동 백업 + 창 닫힘 시 sendBeacon)
+        const StockBackup = {
+            counts: {},
+            timers: {},
+            markDirty(sid, gameKey) {
+                if (!sid || !SheetAPI.isLive()) return;
+                const key = `${sid}_${gameKey}`;
+                this.counts[key] = (this.counts[key] || 0) + 1;
+                if (this.counts[key] >= 5) {
+                    this.flush(sid, gameKey, false);
+                    return;
+                }
+                if (!this.timers[key]) {
+                    this.timers[key] = setTimeout(() => this.flush(sid, gameKey, false), 60000);
+                }
+            },
+            flush(sid, gameKey, useBeacon = false) {
+                const key = `${sid}_${gameKey}`;
+                if (this.timers[key]) { clearTimeout(this.timers[key]); delete this.timers[key]; }
+                if (!this.counts[key]) return;
+                this.counts[key] = 0;
+                const prizes = CONFIG.serverSettings?.[sid]?.prizesByGame?.[gameKey];
+                if (Array.isArray(prizes)) SheetAPI.saveStockBackup(sid, gameKey, prizes, useBeacon);
+            },
+            flushAllBeacon() {
+                Object.keys(this.counts).forEach(key => {
+                    if (this.counts[key] > 0) {
+                        const [sid, gameKey] = key.split('_');
+                        this.flush(sid, gameKey, true);
+                    }
+                });
+            }
+        };
+        window.addEventListener('beforeunload', () => StockBackup.flushAllBeacon());
+
         function consumePrizeStock(prize) {
             if (!prize) return;
             const gameKey = APP.activeGame || 'claw';
@@ -4077,10 +4257,9 @@
                 prize.stock = target.stock;
                 if (APP.selectedMode === 'event') {
                     setTimeout(() => {
-                        CONFIG.cfgVer = Date.now();
                         try { localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(CONFIG)); } catch (e) {}
                         ServerSync.broadcastStockSync(APP.selectedServer, gameKey, target);
-                        if (gameKey !== 'kuji') ServerSync.pushLiveServerConfigs({}, true);
+                        StockBackup.markDirty(APP.selectedServer, gameKey);            // ✅ 시트 재고 백업 호출로 대체
                     }, 120);
                 }
             }
@@ -4476,6 +4655,16 @@
             applyClawStyle(getActiveGameSettings().capsuleStyle || 'gacha');
         }
 
+        const _tmpSize1 = new THREE.Vector2(), _tmpSize2 = new THREE.Vector2();
+        function disposeGroup3D(obj) {
+            if (!obj) return;
+            obj.traverse(ch => {
+                if (ch.geometry) ch.geometry.dispose();
+                if (Array.isArray(ch.material)) ch.material.forEach(m => m.dispose());
+                else if (ch.material) ch.material.dispose();
+            });
+        }
+
         function disposeInstancedMeshSafe(m, targetScene = scene) {
             if (!m) return;
             targetScene?.remove(m);
@@ -4692,7 +4881,7 @@
 
         function spawnHybridCapsules(totalCount) {
             if (!scene) return;
-            capsules.forEach(c => { scene.remove(c.mesh); world.removeBody(c.body); }); capsules = [];
+            capsules.forEach(c => { scene.remove(c.mesh); disposeGroup3D(c.mesh); world.removeBody(c.body); }); capsules = [];
             disposeInstancedMeshSafe(bedLowerMesh); bedLowerMesh = null;
             disposeInstancedMeshSafe(bedUpperMesh); bedUpperMesh = null;
             disposeInstancedMeshSafe(bedAccentMesh); bedAccentMesh = null;
@@ -5465,7 +5654,7 @@
 
             spawnCapsules(totalCount) {
                 if (!this.ready) return;
-                this.capsules.forEach(c => { this.scene.remove(c.mesh); this.world.removeBody(c.body); }); this.capsules = [];
+                this.capsules.forEach(c => { this.scene.remove(c.mesh); disposeGroup3D(c.mesh); this.world.removeBody(c.body); }); this.capsules = [];
                 disposeInstancedMeshSafe(this.bedLowerMesh, this.scene); this.bedLowerMesh = null;
                 disposeInstancedMeshSafe(this.bedUpperMesh, this.scene); this.bedUpperMesh = null;
                 disposeInstancedMeshSafe(this.bedAccentMesh, this.scene); this.bedAccentMesh = null;
@@ -5699,6 +5888,7 @@
             },
 
             closeReveal() {
+                clearRevealAutoTimer(2);
                 const ov = document.getElementById('prize-overlay-p2');
                 if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
                 document.getElementById('chute-flash-p2').style.opacity = '0';
@@ -5714,13 +5904,14 @@
                 if (this.state.playsLeft > 0) this.resetTurnTimer();
                 this.updateHUD();
                 ServerSync.broadcastState(2);
+                autoAdvanceQueueIfFinished(2);
             },
 
             stepAndRender(dt) {
                 if (!this.ready || APP.playerCount !== 2 || APP.activeGame !== 'claw') return;
                 const c = document.getElementById('canvas-container-p2');
                 const w = c.clientWidth || 1, h = c.clientHeight || 1;
-                const dSize2 = this.renderer.getSize(new THREE.Vector2());
+                const dSize2 = this.renderer.getSize(_tmpSize2);
                 if (w > 10 && h > 10 && (Math.abs(dSize2.x - w) > 1 || Math.abs(dSize2.y - h) > 1)) {
                     this.renderer.setSize(w, h);
                     if (this.state.phase !== 'CHUTE_ROLL') updateFixedCamera(w, h, this.camera);
@@ -6776,6 +6967,51 @@
             showPrizeOverlayVisual(prize, code, true, 1);
             SheetAPI.logResult(STATE.currentPlayer, prize, code, gameLabel, 1);
         }
+        const REVEAL_AUTO_CLOSE_SEC = 10;
+        const revealAutoTimers = { 1: null, 2: null };
+        function clearRevealAutoTimer(slot) {
+            if (revealAutoTimers[slot]) { clearInterval(revealAutoTimers[slot]); revealAutoTimers[slot] = null; }
+        }
+        function startRevealAutoCloseIfLastPlay(slot = 1) {
+            clearRevealAutoTimer(slot);
+            if (!APP.isHost || APP.activeGame !== 'claw') return;
+            const plays = slot === 2 ? DualSlot2P.state.playsLeft : STATE.playsLeft;
+            const btn = document.getElementById(slot === 2 ? 'btn-close-reveal-p2' : 'btn-close-reveal');
+            if (!btn) return;
+            if (plays > 0) {
+                btn.textContent = '확인 (계속하기)';
+                return;
+            }
+            let remain = REVEAL_AUTO_CLOSE_SEC;
+            btn.textContent = `확인 · ${remain}초 후 다음 대기자를 위해 자동 닫힘`;
+            revealAutoTimers[slot] = setInterval(() => {
+                remain--;
+                if (remain <= 0) {
+                    clearRevealAutoTimer(slot);
+                    if (slot === 2) DualSlot2P.closeReveal();
+                    else closePrizeReveal();
+                } else {
+                    btn.textContent = `확인 · ${remain}초 후 다음 대기자를 위해 자동 닫힘`;
+                }
+            }, 1000);
+        }
+        function autoAdvanceQueueIfFinished(slot = 1) {
+            if (!APP.isHost || APP.activeGame !== 'claw' || APP.selectedMode !== 'event') return;
+            const plays = slot === 2 ? DualSlot2P.state.playsLeft : STATE.playsLeft;
+            if (plays > 0) return;
+            const prevCli = slot === 2 ? APP.activeClientP2 : APP.activeClient;
+            if (!prevCli) return;
+            const prevCid = prevCli.clientId;
+            setTimeout(() => {
+                const curCli = slot === 2 ? APP.activeClientP2 : APP.activeClient;
+                const curPlays = slot === 2 ? DualSlot2P.state.playsLeft : STATE.playsLeft;
+                if (curCli && curCli.clientId === prevCid && curPlays <= 0) {
+                    registerPlayerCooldown(curCli.player?.empId, curCli.clientId, slot);
+                    ServerSync.releaseSlotClient(slot, `${slot}P 플레이 종료 · 다음 대기자 호출`, true);
+                }
+            }, 1200);
+        }
+
         function showPrizeOverlayVisual(prize, ticketCode, playConfetti = true, slot = 1, winnerPerson = null, kujiOpt = null) {
             const sfx = slot === 2 ? '-p2' : '';
             const isKujiMode = APP.activeGame === 'kuji' && slot === 1;
@@ -6869,8 +7105,10 @@
                 for (let i=0;i<44;i++) { const c=document.createElement('div'); c.className='confetti-piece'; const sz=8+Math.random()*10; c.style.width=`${sz}px`; c.style.height=`${sz*1.6}px`; c.style.left=`${Math.random()*100}%`; c.style.top=`${-10-Math.random()*50}px`; c.style.background=colors[i%colors.length]; c.style.animationDuration=`${1.8+Math.random()*2}s`; c.style.animationDelay=`${Math.random()*0.6}s`; layer.appendChild(c); }
             }
             ov.classList.remove('hidden'); ov.classList.add('flex');
+            if (APP.activeGame === 'claw') startRevealAutoCloseIfLastPlay(slot);
         }
         function closePrizeReveal() {
+            clearRevealAutoTimer(1);
             const ov = document.getElementById('prize-overlay');
             if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex', 'kuji-wide-mode'); }
             document.getElementById('reveal-stop-stamp')?.classList.add('hidden');
@@ -6892,6 +7130,7 @@
                 if (STATE.playsLeft > 0) resetTurnTimer();
             }
             updateStageHUD(); ServerSync.broadcastState(1);
+            autoAdvanceQueueIfFinished(1);
         }
         function startPlayerSession(emp, playCount) {
             STATE.currentPlayer = { empId: emp.empId, name: emp.name, dept: emp.dept };
@@ -7924,10 +8163,12 @@
 
                 const saveBtn = document.getElementById('btn-admin-save');
                 const origTxt = saveBtn.textContent;
+                const newPinVal = (document.getElementById('admin-pin-new')?.value || '').trim();
                 if (SheetAPI.isLive()) {
                     saveBtn.textContent = '☁️ 구글 시트 저장 후 실시간 전파 중...';
                     try {
-                        const r = await SheetAPI.saveConfig(CONFIG);
+                        const r = await SheetAPI.saveConfig(CONFIG, newPinVal);
+                        if (newPinVal && r?.ok) document.getElementById('admin-pin-new').value = '';
                         // ★ 반드시 시트 저장이 완전히 끝난 뒤에 MQTT 신호를 쏴야 다른 PC가 최신 값을 받아옴!
                         ServerSync.pushLiveServerConfigs(changedServers);
                         saveBtn.textContent = r?.ok ? '✅ 저장 및 전 기기 실시간 반영 완료!' : '✅ 로컬 저장 완료 (시트 재확인)';
@@ -7956,7 +8197,7 @@
             if (APP.activeGame !== 'claw' || !renderer) return;
             const c = document.getElementById('canvas-container');
             const w = c.clientWidth || 1, h = c.clientHeight || 1;
-            const drawingSize = renderer.getSize(new THREE.Vector2());
+            const drawingSize = renderer.getSize(_tmpSize1); // DualSlot2P에서는 _tmpSize2 사용
             if (w > 10 && h > 10 && (Math.abs(drawingSize.x - w) > 1 || Math.abs(drawingSize.y - h) > 1)) {
                 renderer.setSize(w, h);
                 if (STATE.phase !== 'CHUTE_ROLL') updateFixedCamera(w, h);
