@@ -1133,7 +1133,7 @@
                     <!-- 차감 완료 상태: 관리자 확인 카드 -->
                     <div id="dart-active-M" class="hidden flex-1 flex flex-col justify-between bg-slate-950/80 border-2 border-emerald-400 rounded-2xl p-5 gap-4 animate-pulse-once">
                         <div class="text-center space-y-1">
-                            <span class="inline-block px-4 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow">✅ 행운권 1장 차감 완료!</span>
+                            <span class="inline-block px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow">⏳ 확인 대기 중 (확인 시 1장 차감)</span>
                             <div id="dart-name-M" class="title-font text-4xl text-white pt-2">홍길동님</div>
                             <div id="dart-meta-M" class="text-sm font-bold text-cyan-200">인사팀 · 지꾸 아이디 E000768</div>
                         </div>
@@ -1178,7 +1178,7 @@
                     <!-- 차감 완료 상태: 관리자 확인 카드 -->
                     <div id="dart-active-F" class="hidden flex-1 flex flex-col justify-between bg-slate-950/80 border-2 border-emerald-400 rounded-2xl p-5 gap-4">
                         <div class="text-center space-y-1">
-                            <span class="inline-block px-4 py-1 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow">✅ 행운권 1장 차감 완료!</span>
+                            <span class="inline-block px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow">⏳ 확인 대기 중 (확인 시 1장 차감)</span>
                             <div id="dart-name-F" class="title-font text-4xl text-white pt-2">이서연님</div>
                             <div id="dart-meta-F" class="text-sm font-bold text-rose-200">프로덕트팀 · 지꾸 아이디 2024002</div>
                         </div>
@@ -2340,7 +2340,7 @@
                     if (!pendingTx) return;
                     Net.pub(tCmd, {
                         clientId: myClientId,
-                        cmdId: `ST_${pendingTx.txId || pendingTx.ts}`,
+                        cmdId: `ST_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
                         type: 'START_SESSION',
                         value: { employee: pendingTx.employee, playCount: pendingTx.playCount, txId: pendingTx.txId || '' }
                     });
@@ -2564,6 +2564,7 @@
                 if (topic === tAck) {
                     clearTimeout(claimTimeout);
                     if (msg.cooldownBlocked) {
+                        clearPendingTx();
                         setStatus('🔒', '연속 참여 제한 안내', msg.reason || '다음 대기자 플레이 후 다시 참여해주세요.');
                         return;
                     }
@@ -2602,6 +2603,11 @@
 
                         document.getElementById('mc-queue-mode-banner').classList.toggle('hidden', !isQueueMode);
 
+                        if (pendingTx && !isQueueMode && currentHostGame === 'claw' && !msg.resumedSession) {
+                            sendStartWithRetry(pendingTx);
+                            showView('mc-joypad-view');
+                            return;
+                        }
                         if (msg.resumedSession && currentHostGame !== 'kuji') {
                             isActiveTurn = true; sessionStarted = true; hasSeenActivePlays = (msg.playsLeft ?? 0) > 0;
                             document.getElementById('jp-hud-player').textContent = msg.player ? `${msg.player.name}님 (${msg.player.dept})` : '🎮 자율 플레이';
