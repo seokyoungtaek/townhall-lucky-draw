@@ -3290,7 +3290,6 @@
                             return;
                         }
                     }
-                    }
 
                     const cm = topic.match(new RegExp(`^${MQTT_PREFIX}/event_(S[1-4])/config$`));
                     if (cm && msg.type === 'STOCK_SYNC' && msg.sender !== LOCAL_DEVICE_ID) {
