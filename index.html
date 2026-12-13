@@ -420,6 +420,7 @@
 
         /* 4. PIXEL-EXACT FULLSCREEN SWITCH JOY-CON */
         .mobile-controller-root { position: fixed; inset: 0; z-index: 60; color: #fff; overflow: hidden; background: #080b14; }
+        .switch-stage-wrap, .switch-console, .switch-body, .joycon-left, .joycon-right, .switch-oled-bezel, .switch-oled-screen { touch-action: none; }
         .switch-stage-wrap { position: fixed; inset: 0; overflow: hidden; background: #080b14; }
         .switch-console { position: fixed; top: 0; left: 0; padding: 0; display: flex; overflow: hidden; }
         .switch-body { flex: 1; display: grid; grid-template-columns: 30% 42% 28%; grid-template-rows: minmax(0, 1fr); width: 100%; height: 100%; min-height: 0; overflow: hidden; }
@@ -2304,7 +2305,16 @@
             syncSwitchViewport();
             window.addEventListener('resize', syncSwitchViewport);
             window.addEventListener('orientationchange', () => setTimeout(syncSwitchViewport, 120));
-
+            // ★ 모바일 연타 시 더블탭 확대 / 두 손가락 핀치줌 완전 차단 (iOS Safari 포함)
+            document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+            document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+            document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+            document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+            document.querySelectorAll('.joycon-left, .joycon-right').forEach(el => {
+                el.addEventListener('touchstart', e => {
+                    if (!e.target.closest('#mc-kuji-prize-list') && !e.target.closest('button')) e.preventDefault();
+                }, { passive: false });
+            });
             const cidKey = 'cj_claw_cid_' + channelKey;
             const localCooldownKey = 'cj_claw_cd_' + channelKey;
             let myClientId = localStorage.getItem(cidKey);
@@ -2525,6 +2535,8 @@
                 const remainCdSec = checkLocalCooldown();
                 if (remainCdSec) {
                     setStatus('🔒', '연속 참여 제한 안내', `방금 플레이를 마쳤습니다!<br>다음 대기자를 위해 <b>약 ${remainCdSec}초 뒤</b>(또는 다음 대기자 2팀 진행 후) 다시 참여하실 수 있습니다.`);
+                    // ★ 관리자가 쿨다운을 해제했거나 2팀이 지났는지 PC 호스트에 확인 요청!
+                    if (Net.connected) Net.pub(tReq, { type: 'HELLO', clientId: myClientId, checkCdOnly: true, ts: Date.now() });
                     return;
                 }
                 connectedToHost = false; isActiveTurn = false; inQueueWaiting = false; sessionStarted = false;
@@ -2539,7 +2551,12 @@
 
             Net.onMessage((topic, msg) => {
                 if (topic === tAdmin) {
-                    if (msg.type === 'CLEAR_COOLDOWN') localStorage.removeItem(localCooldownKey);
+                    if (msg.type === 'CLEAR_COOLDOWN') {
+                        localStorage.removeItem(localCooldownKey);
+                        const onBlockedOrDone = !document.getElementById('mc-status-view').classList.contains('hidden') || !document.getElementById('mc-done-view').classList.contains('hidden');
+                        if (onBlockedOrDone) requestClaimOrQueue();
+                        return;
+                    }
                     if (msg.type === 'KICK_ACTIVE_ONLY') {
                         // ★ 대기열 대기자는 건드리지 않고, 현재 플레이 중인 참가자만 종료!
                         if (isActiveTurn && !inQueueWaiting) {
@@ -2566,6 +2583,11 @@
                     if (msg.cooldownBlocked) {
                         clearPendingTx();
                         setStatus('🔒', '연속 참여 제한 안내', msg.reason || '다음 대기자 플레이 후 다시 참여해주세요.');
+                        return;
+                    }
+                    if (msg.cooldownCleared) {
+                        localStorage.removeItem(localCooldownKey);
+                        requestClaimOrQueue();
                         return;
                     }
                     // ★ 보안: 공개 /lock 대신 개인 /ack 채널로 대기 순번 수신
@@ -2883,18 +2905,18 @@
                     if (dist > maxR) { lx = (lx / dist) * maxR; ly = (ly / dist) * maxR; }
                     jpKnob.style.transform = `translate(${lx}px, ${ly}px)`;
 
-                    // ★ 비선형 정밀 조준 커브: 살짝 움직일 땐 아주 세밀하게, 끝까지 밀면 빠르게 이동
-                    const deadR = 8;
+                    // ★ 초정밀 미세 조준 커브 (안쪽 50% = 아주 천천히 세밀 이동, 끝까지 밀면 빠르게 이동)
+                    const deadR = 12;
                     if (dist <= deadR) {
                         curVx = 0; curVz = 0;
                     } else {
                         const norm = Math.min(1, (dist - deadR) / (maxR - deadR));
-                        const curved = Math.pow(norm, 1.85) * 0.85;
+                        const curved = Math.pow(norm, 2.35) * 0.72;
                         curVx = +((lx / dist) * curved).toFixed(3);
                         curVz = +((ly / dist) * curved).toFixed(3);
                     }
                     const now = performance.now();
-                    if (force || now - lastSent > 30) { lastSent = now; sendCmd('MOVE_XY', { x: curVx, z: curVz }); }
+                    if (force || now - lastSent > 55) { lastSent = now; sendCmd('MOVE_XY', { x: curVx, z: curVz }); }
                 };
                 const resetStick = () => {
                     if (!dragging && curVx === 0 && curVz === 0) return;
@@ -2923,8 +2945,26 @@
             }
 
             document.getElementById('btn-jp-air-shake').addEventListener('click', () => { navigator.vibrate?.([35,20,35]); sendCmd('AIR_SHAKE', 1); });
+            let actionRetryTimer = null;
             const grabEl = document.getElementById('joypad-grab');
-            grabEl.addEventListener('pointerdown', e => { e.preventDefault(); grabEl.classList.add('pressed'); navigator.vibrate?.([25,20,25]); sendCmd('ACTION', 1); });
+            grabEl.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                grabEl.classList.add('pressed');
+                navigator.vibrate?.([25, 20, 25]);
+                const gLbl = document.getElementById('joypad-grab-label');
+                const isConfirmBtn = gLbl && gLbl.textContent === '확인';
+                sendCmd('ACTION', 1);
+                if (isConfirmBtn) {
+                    gLbl.textContent = '이동중';
+                    clearTimeout(actionRetryTimer);
+                    // ★ 0.65초 후에도 당첨 화면이 안 닫혔으면 패킷 유실 대비 1회 자동 재전송!
+                    actionRetryTimer = setTimeout(() => {
+                        if (document.getElementById('switch-oled-screen')?.classList.contains('win-glow')) {
+                            sendCmd('ACTION', 1);
+                        }
+                    }, 650);
+                }
+            });
             ['pointerup','pointercancel','pointerleave'].forEach(ev => grabEl.addEventListener(ev, () => grabEl.classList.remove('pressed')));
 
             document.querySelectorAll('[data-knum]').forEach(btn => btn.addEventListener('click', () => {
@@ -3443,6 +3483,11 @@
                         };
                         verifyAdminPacket().then(valid => {
                             if (!valid) return;
+                            if (msg.type === 'CLEAR_COOLDOWN') {
+                                APP.cooldownMap = {};
+                                showToast('♻️ 관리자가 재참여 쿨다운 제한을 전체 해제했습니다!', 'super');
+                                return;
+                            }
                             if (msg.type === 'KICK_ACTIVE_ONLY' && APP.isHost) {
                                 if (am[2] === 'claw_P2') this.releaseSlotClient(2, '관리자가 2P 현재 유저를 넘겼습니다', true);
                                 else if (am[2] === APP.activeGame) this.releaseSlotClient(1, '관리자가 현재 유저를 넘겼습니다', true);
@@ -3528,6 +3573,10 @@
                     const cdCheck = checkCooldownBlocked(null, msg.clientId, slot);
                     if (cdCheck.blocked) {
                         Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: cdCheck.reason });
+                        return;
+                    }
+                    if (msg.checkCdOnly) {
+                        Net.pub(T.ackPrefix + msg.clientId, { ok: true, cooldownCleared: true });
                         return;
                     }
                     const lastPaidCid = slot === 2 ? APP.lastPaidCidP2 : APP.lastPaidCidP1;
@@ -3849,7 +3898,7 @@
                 APP.cooldownMap = {};
                 ['S1','S2','S3','S4'].forEach(sid => {
                     ['claw','claw_P2','kuji'].forEach(g => {
-                        Net.pub(`${MQTT_PREFIX}/event_${sid}_${g}/admin`, { type: 'CLEAR_COOLDOWN', ts: Date.now() });
+                        Net.pub(`${MQTT_PREFIX}/event_${sid}_${g}/admin`, { type: 'CLEAR_COOLDOWN', adminSig: SheetAPI.mqttAdminSig, ts: Date.now() });
                     });
                 });
                 showToast('♻️ 모든 서버의 재참여 쿨다운 제한이 해제되었습니다!', 'super');
@@ -4286,6 +4335,7 @@
         }
 
         function exitToLobby() {
+            StockBackup.flushAllBeacon();
             clearRevealAutoTimer(1); clearRevealAutoTimer(2);
             SoundFX.stopBGM(); SoundFX.setTension(false); ServerSync.detachCurrentChannel();
             APP.activeGame = null; STATE.phase = 'IDLE'; STATE.turnTimerActive = false; STATE.currentPlayer = null;
@@ -4324,12 +4374,12 @@
                 if (!sid || !SheetAPI.isLive()) return;
                 const key = `${sid}_${gameKey}`;
                 this.counts[key] = (this.counts[key] || 0) + 1;
-                if (this.counts[key] >= 5) {
+                if (this.counts[key] >= 3) {
                     this.flush(sid, gameKey, false);
                     return;
                 }
                 if (!this.timers[key]) {
-                    this.timers[key] = setTimeout(() => this.flush(sid, gameKey, false), 60000);
+                    this.timers[key] = setTimeout(() => this.flush(sid, gameKey, false), 15000);
                 }
             },
             flush(sid, gameKey, useBeacon = false) {
@@ -5091,8 +5141,10 @@
             const dd = Math.max(0.05, rawDd);
             const stiff = 20/Math.max(0.9, Math.sqrt(dd*0.55)), damp = (STATE.phase==='DROPPING'||STATE.phase==='LIFTING')?4.4:2.2;
             const impX = Math.max(-34, Math.min(34, ax))*0.04, impZ = Math.max(-34, Math.min(34, az))*0.04;
-            swayVelX += (-stiff*(swayX + vx*0.05) - damp*swayVelX - impX)*sDt; swayX = Math.max(-0.28, Math.min(0.28, swayX + swayVelX*sDt));
-            swayVelZ += (-stiff*(swayZ + vz*0.05) - damp*swayVelZ - impZ)*sDt; swayZ = Math.max(-0.28, Math.min(0.28, swayZ + swayVelZ*sDt));
+            const maxSway = (STATE.phase === 'IDLE') ? 0.12 : 0.26;
+            const swayDamp = (STATE.phase === 'IDLE') ? 5.2 : damp;
+            swayVelX += (-stiff*(swayX + vx*0.03) - swayDamp*swayVelX - impX*0.6)*sDt; swayX = Math.max(-maxSway, Math.min(maxSway, swayX + swayVelX*sDt));
+            swayVelZ += (-stiff*(swayZ + vz*0.03) - swayDamp*swayVelZ - impZ*0.6)*sDt; swayZ = Math.max(-maxSway, Math.min(maxSway, swayZ + swayVelZ*sDt));
             prongJigVel += (-36*prongJig - 2.6*prongJigVel + (swayVelX + swayVelZ)*1.1)*sDt; prongJig = Math.max(-0.2, Math.min(0.2, prongJig + prongJigVel*sDt));
 
             if (gantryBeamMesh) gantryBeamMesh.position.z = clawPos.z;
@@ -5316,14 +5368,12 @@
                     STATE.turnTimerActive = true;
                     updateTimerUI();
                 }
-                const sRate1 = 1 - Math.exp(-(hasStick1 ? 12 : 34) * dt);
-                STATE.smoothMoveX = (STATE.smoothMoveX || 0) + (STATE.moveX - (STATE.smoothMoveX || 0)) * sRate1;
-                STATE.smoothMoveZ = (STATE.smoothMoveZ || 0) + (STATE.moveZ - (STATE.smoothMoveZ || 0)) * sRate1;
-                if (!hasStick1 && Math.abs(STATE.smoothMoveX) < 0.03) STATE.smoothMoveX = 0;
-                if (!hasStick1 && Math.abs(STATE.smoothMoveZ) < 0.03) STATE.smoothMoveZ = 0;
+                const sRate1 = 1 - Math.exp(-(hasStick1 ? 16 : 60) * dt);
+                STATE.smoothMoveX = hasStick1 ? ((STATE.smoothMoveX || 0) + (STATE.moveX - (STATE.smoothMoveX || 0)) * sRate1) : 0;
+                STATE.smoothMoveZ = hasStick1 ? ((STATE.smoothMoveZ || 0) + (STATE.moveZ - (STATE.smoothMoveZ || 0)) * sRate1) : 0;
 
                 if (!STATE.waitingCapsulesSettle && !STATE.introClawActive && (STATE.smoothMoveX !== 0 || STATE.smoothMoveZ !== 0)) {
-                    const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4));
+                    const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4)) * 0.78;
                     const spdZ = spdX * 0.86;
                     const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, clawPos.x + STATE.smoothMoveX * spdX * dt));
                     const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, clawPos.z + STATE.smoothMoveZ * spdZ * dt));
@@ -6123,14 +6173,12 @@
                             this.state.turnTimerActive = true;
                             this.updateTimerUI();
                         }
-                        const sRate2 = 1 - Math.exp(-(hasStick2 ? 12 : 34) * dt);
-                        this.state.smoothMoveX = (this.state.smoothMoveX || 0) + (this.state.moveX - (this.state.smoothMoveX || 0)) * sRate2;
-                        this.state.smoothMoveZ = (this.state.smoothMoveZ || 0) + (this.state.moveZ - (this.state.smoothMoveZ || 0)) * sRate2;
-                        if (!hasStick2 && Math.abs(this.state.smoothMoveX) < 0.03) this.state.smoothMoveX = 0;
-                        if (!hasStick2 && Math.abs(this.state.smoothMoveZ) < 0.03) this.state.smoothMoveZ = 0;
+                        const sRate2 = 1 - Math.exp(-(hasStick2 ? 16 : 60) * dt);
+                        this.state.smoothMoveX = hasStick2 ? ((this.state.smoothMoveX || 0) + (this.state.moveX - (this.state.smoothMoveX || 0)) * sRate2) : 0;
+                        this.state.smoothMoveZ = hasStick2 ? ((this.state.smoothMoveZ || 0) + (this.state.moveZ - (this.state.smoothMoveZ || 0)) * sRate2) : 0;
 
                         if (!this.state.waitingCapsulesSettle && !this.state.introClawActive && (this.state.smoothMoveX !== 0 || this.state.smoothMoveZ !== 0)) {
-                            const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4)), spdZ = spdX * 0.86;
+                            const spdX = Math.max(2, Math.min(8, Number(getActiveGameSettings().clawSpeed) || 4.4)) * 0.78, spdZ = spdX * 0.86;
                             const nx = Math.max(BOX.clawMinX, Math.min(BOX.clawMaxX, this.clawPos.x + this.state.smoothMoveX * spdX * dt));
                             const nz = Math.max(BOX.clawMinZ, Math.min(BOX.clawMaxZ, this.clawPos.z + this.state.smoothMoveZ * spdZ * dt));
                             const isInChuteZone = (x, z) => (x < BOX.chuteX + 1.55 && z > BOX.chuteZ - 1.65);
