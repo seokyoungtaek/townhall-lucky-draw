@@ -2603,6 +2603,11 @@
                         requestClaimOrQueue();
                         return;
                     }
+                    if (msg.sessionExpired && !pendingTx) {
+                        connectedToHost = false; isActiveTurn = false; sessionStarted = false;
+                        requestClaimOrQueue();
+                        return;
+                    }
                     // ★ 보안: 공개 /lock 대신 개인 /ack 채널로 대기 순번 수신
                     if (typeof msg.queuePosUpdate === 'number' && inQueueWaiting) {
                         renderStaffConfirmScreen(foundEmp, selectedPlays, msg.queuePosUpdate, false);
@@ -2852,15 +2857,19 @@
                 }
 
                 if (!foundEmp || selectedPlays < 1) { staffBtn.disabled = false; return; }
+                const cancelQBtn = document.getElementById('btn-mc-cancel-queue');
+                if (cancelQBtn) cancelQBtn.disabled = true;
                 staffBtn.textContent = '⚡ 행운권 차감 및 조이패드 시작 중...';
                 try {
                     const res = await SheetAPI.deductTickets(foundEmp.empId, selectedPlays);
                     if (!res.ok) {
                         errEl.textContent = res.error || '행운권이 부족합니다!';
                         staffBtn.disabled = false;
+                        if (cancelQBtn) cancelQBtn.disabled = false;
                         staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
                         return;
                     }
+                    if (cancelQBtn) cancelQBtn.disabled = false;
                     if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
                     foundEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - selectedPlays) };
                     sessionStarted = true; hasSeenActivePlays = false;
@@ -2870,12 +2879,12 @@
                     sendStartWithRetry({ employee: foundEmp, playCount: selectedPlays, txId: res.txId || '', ts: Date.now() });
                     navigator.vibrate?.([40, 25, 60]);
                     showView('mc-joypad-view');
-                } catch (e) {
+               } catch (e) {
                     errEl.textContent = e?.message || '구글 시트 차감 오류! 다시 눌러주세요.';
                     staffBtn.disabled = false;
+                    if (cancelQBtn) cancelQBtn.disabled = false;
                     staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
                 }
-            });
 
             let freeSelectedPlays = 3;
             document.querySelectorAll('[data-free-plays]').forEach(btn => {
@@ -3044,7 +3053,12 @@
             // ★ 플레이 중 스마트폰 화면 자동 꺼짐(30초 절전) 방지
             let wakeLockObj = null;
             const keepScreenAwake = async () => {
-                try { if ('wakeLock' in navigator && !wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen'); } catch (e) {}
+                try {
+                    if ('wakeLock' in navigator && !wakeLockObj) {
+                        wakeLockObj = await navigator.wakeLock.request('screen');
+                        wakeLockObj.addEventListener('release', () => { wakeLockObj = null; });
+                    }
+                } catch (e) {}
             };
             document.addEventListener('pointerdown', keepScreenAwake, { once: true });
 
@@ -3576,8 +3590,8 @@
                     if (!APP.activeGame || !APP.isHost) return;
                     const now = Date.now();
                     // ★ 잔여 횟수가 남아있는 유료 플레이 중에는 90초까지 연결 보호 (화면 잠깐 꺼짐 방어)
-                    const timeout1 = (APP.activeGame === 'kuji') ? 1800000 : (STATE.playsLeft > 0 ? 90000 : 45000);
-                    const timeout2 = (DualSlot2P.state.playsLeft > 0) ? 90000 : 45000;
+                    const timeout1 = (APP.activeGame === 'kuji') ? 1800000 : (STATE.playsLeft > 0 ? 90000 : (APP.queueP1.length > 0 ? 20000 : 45000));
+                    const timeout2 = (DualSlot2P.state.playsLeft > 0) ? 90000 : (APP.queueP2.length > 0 ? 20000 : 45000);
                     if (APP.activeClient && now - APP.activeClient.lastSeen > timeout1) this.releaseSlotClient(1, '응답 시간 초과 자동 해제');
                     if (APP.playerCount === 2 && APP.activeClientP2 && now - APP.activeClientP2.lastSeen > timeout2) this.releaseSlotClient(2, '2P 응답 시간 초과 자동 해제');
                     this.publishLock(1); this.broadcastState(1);
@@ -3720,12 +3734,20 @@
                     }
 
                     let curActiveCli = activeCli;
-                    // ★ 행운권 차감 직후 타임아웃으로 슬롯이 비었을 때, 다른 사람이 아직 없으면 자동 복구!
-                    if (!curActiveCli && msg.type === 'START_SESSION' && msg.value?.txId && queueArr.length === 0) {
-                        curActiveCli = { clientId: msg.clientId, player: msg.value.employee || null, lastSeen: Date.now() };
+                    const lastPaidCidCmd = slot === 2 ? APP.lastPaidCidP2 : APP.lastPaidCidP1;
+                    // ★ 유료 플레이 중 일시 끊겼던 유저 or 차감 직후 유저가 돌아왔고 슬롯이 비어 있으면 즉시 자동 복구!
+                    if (!curActiveCli && ((msg.type === 'START_SESSION' && msg.value?.txId && queueArr.length === 0) || (lastPaidCidCmd === msg.clientId && playsLeftVal > 0))) {
+                        curActiveCli = { clientId: msg.clientId, player: curPlayerVal || msg.value?.employee || null, lastSeen: Date.now() };
                         if (slot === 2) APP.activeClientP2 = curActiveCli; else APP.activeClient = curActiveCli;
+                        this.publishLock(slot); this.updateRemoteHUD(slot);
                     }
-                    if (!curActiveCli || curActiveCli.clientId !== msg.clientId) return;
+                    if (!curActiveCli || curActiveCli.clientId !== msg.clientId) {
+                        // ★ 만료된 유령 연결이면 폰에 알려줘서 먹통 대신 즉시 재접속 유도!
+                        if (msg.type === 'HEARTBEAT' || msg.type === 'ACTION') {
+                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, sessionExpired: true });
+                        }
+                        return;
+                    }
                     curActiveCli.lastSeen = Date.now();
                     if (msg.type === 'HEARTBEAT') { this.publishLock(slot); return; }
                     if (msg.type === 'COMPLETE_SESSION') {
@@ -6475,16 +6497,20 @@
             }
             if (SheetAPI.isLive()) {
                 try {
+                    showToast('☁️ 구글 시트에서 실제 임직원 행운권 명단을 불러오는 중...', 'info');
                     await Promise.race([
                         SheetAPI.listEmployees(),
-                        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))
+                        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))
                     ]);
                     if (forceRebuild || STATE.finaleWinners.length === 0) {
                         STATE.finaleBoard = buildKujiPoolFromEmployees();
                         STATE.finaleSelectedNum = 1; STATE.finalePeelOpen = false; STATE.finaleDrawing = false; STATE.kujiPendingDecision = null;
                         _kujiBoardBuildSig = '';
                     }
-                } catch (e) {}
+                    showToast(`✅ 임직원 ${SheetAPI.employees.length}명 · 총 ${STATE.finaleBoard.length}장 쿠지 로드 완료!`, 'super');
+                } catch (e) {
+                    showToast('⚠️ 시트 명단 로딩 지연! 상단 [🔄 시트] 버튼을 다시 눌러주세요!', 'warn');
+                }
             }
             ensureValidKujiPrizeSelection();
             renderFinaleKujiUI();
