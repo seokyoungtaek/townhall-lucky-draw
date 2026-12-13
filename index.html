@@ -2535,10 +2535,6 @@
                         renderStaffConfirmScreen(foundEmp, selectedPlays, 0, true);
                         return;
                     }
-                    if (msg.precheckStartOk) {
-                        renderStaffConfirmScreen(foundEmp, selectedPlays, 0, true);
-                        return;
-                    }
                     if (msg.ok) {
                         connectedToHost = true;
                         currentHostGame = msg.activeGame || 'claw';
@@ -2988,6 +2984,7 @@
                         return;
                     }
                     if (msg.cooldownBlocked) { setStatus('🔒', '연속 참여 제한 안내', msg.reason || '잠시 후 다시 참여해 주세요.'); return; }
+                    if (msg.triggerMobileConfirm) { document.getElementById('btn-mc-dart-admin-confirm')?.click(); return; }
                 }
             });
 
@@ -4180,7 +4177,7 @@
             updateStageHUD();
         }
 
-        ffunction exitToLobby() {
+        function exitToLobby() {
             clearRevealAutoTimer(1); clearRevealAutoTimer(2);
             SoundFX.stopBGM(); SoundFX.setTension(false); ServerSync.detachCurrentChannel();
             APP.activeGame = null; STATE.phase = 'IDLE'; STATE.turnTimerActive = false; STATE.currentPlayer = null;
@@ -6222,7 +6219,7 @@
         let _kujiBoardBuildSig = '', _lastKujiCarouselSig = '', _lastFocusedNum = 0, _kujiScrambleTimer = null;
 
         function buildKujiPoolFromEmployees() {
-            const pool = [], useMinus = (CONFIG.kujiFormula || 'd_minus_e') === 'd_minus_e';
+            const pool = [], useMinus = (CONFIG.kujiFormula || 'd_only') === 'd_minus_e';
             SheetAPI.employees.forEach(emp => {
                 const cnt = Math.max(0, useMinus ? (Number(emp.tickets||0) - Number(emp.used||0)) : Number(emp.tickets||0));
                 for (let k=0;k<cnt;k++) if (pool.length < 2000) pool.push({ empId:String(emp.empId), name:emp.name, dept:emp.dept||'-' });
@@ -7366,7 +7363,7 @@
             document.getElementById('admin-bgm-on').checked = STATE.bgmEnabled;
             document.getElementById('admin-sfx-on').checked = STATE.soundEnabled;
             document.getElementById('admin-title-claw').value = CONFIG.gameTitles.claw; document.getElementById('admin-title-kuji').value = CONFIG.gameTitles.kuji;
-            document.getElementById('admin-pin-new').value = ''; document.getElementById('admin-kuji-formula').value = CONFIG.kujiFormula || 'd_minus_e';
+            document.getElementById('admin-pin-new').value = ''; document.getElementById('admin-kuji-formula').value = CONFIG.kujiFormula || 'd_only';
             if (document.getElementById('admin-hidden-title')) document.getElementById('admin-hidden-title').value = CONFIG.hiddenTitle || DEFAULT_CONFIG.hiddenTitle;
             if (document.getElementById('admin-hidden-image')) document.getElementById('admin-hidden-image').value = CONFIG.hiddenImage ?? 'musical_ticket.png';
             if (document.getElementById('admin-hidden-msg')) document.getElementById('admin-hidden-msg').value = CONFIG.hiddenMessage || DEFAULT_CONFIG.hiddenMessage;
@@ -7605,25 +7602,14 @@
 
             confirmZone(z) {
                 const p = this.pending[z]; if (!p) return;
-                this.turnCount[z]++;
-                const now = Date.now(), turn = this.turnCount[z];
-                if (p.employee?.empId) this.cooldowns[`E_${String(p.employee.empId).toUpperCase()}`] = { turn, ts: now };
-                if (p.clientId) this.cooldowns[`C_${p.clientId}`] = { turn, ts: now };
-
-                const label = z === 'M' ? '다트챌린지(남자)' : '다트챌린지(여자)';
-                SheetAPI.logResult(p.employee, { name: '행운권 1장 사용 확인' }, `DART-${z}`, label, 1);
-                Net.pub(`${MQTT_PREFIX}/event_DART_${z}/ack/${p.clientId}`, { ok: true, dartConfirmed: true });
-
-                this.logs.unshift({ z, name: p.employee.name, dept: p.employee.dept, usedAt: p.usedAt, remain: p.employee.tickets });
-                const strip = document.getElementById('dart-log-strip');
-                if (strip) {
-                    strip.innerHTML = this.logs.slice(0, 15).map(l =>
-                        `<span class="px-2.5 py-1 rounded-full ${l.z === 'M' ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200' : 'bg-rose-500/20 border-rose-400/40 text-rose-200'} border font-bold">[${l.usedAt}] ${l.z === 'M' ? '👨' : '👩'} ${l.name}님 (잔여 ${l.remain}장)</span>`
-                    ).join('');
+                // ★ 모바일에 차감 실행 신호를 보내 단일 경로(차감+로그+쿨다운)로 정확히 1회 처리!
+                Net.pub(`${MQTT_PREFIX}/event_DART_${z}/ack/${p.clientId}`, { ok: true, triggerMobileConfirm: true });
+                const btn = document.getElementById(`btn-dart-confirm-${z}`);
+                if (btn) {
+                    const prevTxt = btn.textContent;
+                    btn.disabled = true; btn.textContent = '⚡ 참가자 모바일에서 1장 차감 처리 중...';
+                    setTimeout(() => { btn.disabled = false; btn.textContent = prevTxt; }, 3000);
                 }
-                this.pending[z] = null;
-                SoundFX.tick();
-                this.renderZone(z);
             },
 
             clearCooldowns() {
