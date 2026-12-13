@@ -820,7 +820,7 @@
                                 </h2>
 
                                 <div class="w-full max-w-[780px] max-h-[38vh] min-h-[200px] flex items-center justify-center my-1">
-                                    <img id="hidden-finale-img" src="./musical_ticket.png" alt="뮤지컬 티켓" class="max-w-full max-h-[38vh] w-auto h-auto object-contain rounded-3xl drop-shadow-[0_22px_45px_rgba(251,191,36,0.4)]" style="animation: gentleFloat 3.4s ease-in-out infinite;">
+                                    <img id="hidden-finale-img" alt="뮤지컬 티켓" class="hidden max-w-full max-h-[38vh] w-auto h-auto object-contain rounded-3xl drop-shadow-[0_22px_45px_rgba(251,191,36,0.4)]" style="animation: gentleFloat 3.4s ease-in-out infinite;">
                                     <div id="hidden-finale-img-fb" class="hidden text-[140px] leading-none drop-shadow-2xl" style="animation: gentleFloat 3.4s ease-in-out infinite;">🎭🎟️</div>
                                 </div>
 
@@ -7748,6 +7748,7 @@
                 }
                 showToast('⚙️ 관리자 설정이 저장 및 실시간 반영되었습니다!', 'super');
             });
+        }
 
         function onResize() {
             const c = document.getElementById('canvas-container'); if (!c || !renderer || !camera || c.clientWidth === 0) return;
