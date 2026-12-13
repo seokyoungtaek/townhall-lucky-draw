@@ -225,12 +225,11 @@
         .kuji-full-mode #kuji-panel-logo-cj,
         .kuji-full-mode #kuji-panel-logo-dxe { max-width: 45%; max-height: 110px; object-fit: contain; }
 
-        /* ★ 우측: 추억의 문방구 종이 뽑기판 (1,500장 초고속 스크롤 최적화) */
+        /* ★ 우측: 추억의 문방구 종이 뽑기판 (1,500장 버터 스크롤 최적화) */
         .retro-kuji-board {
             position: relative; z-index: 1; isolation: isolate; contain: strict;
+            will-change: scroll-position;
             background-color: var(--k-board, #ece6a8);
-            background-image: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.08) 100%);
-            box-shadow: inset 0 8px 26px rgba(0, 0, 0, 0.24), 0 18px 42px rgba(0, 0, 0, 0.55);
             border: 4px solid rgba(255, 255, 255, 0.45);
             display: grid;
             grid-template-columns: repeat(var(--kuji-cols, 18), minmax(0, 1fr));
@@ -6130,11 +6129,28 @@
             ServerSync.broadcastState(1);
         }
 
+       let _kujiCellEls = [], _kujiScrollRaf = null;
         function scrollKujiBoardToNum(num) {
             const boardEl = document.getElementById('finale-kuji-board');
-            if (!boardEl || !num) return;
-            const targetCell = boardEl.querySelector(`[data-knum="${num}"]`);
-            if (targetCell) targetCell.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            const targetCell = _kujiCellEls[num] || boardEl?.querySelector(`[data-knum="${num}"]`);
+            if (!boardEl || !targetCell) return;
+            const maxScroll = Math.max(0, boardEl.scrollHeight - boardEl.clientHeight);
+            const targetTop = Math.max(0, Math.min(maxScroll, targetCell.offsetTop - (boardEl.clientHeight / 2) + (targetCell.offsetHeight / 2)));
+            const startTop = boardEl.scrollTop;
+            const diff = targetTop - startTop;
+            if (Math.abs(diff) < 4) return;
+
+            if (_kujiScrollRaf) cancelAnimationFrame(_kujiScrollRaf);
+            const startTime = performance.now();
+            const duration = 320;
+            const step = (now) => {
+                const t = Math.min(1, (now - startTime) / duration);
+                const ease = 1 - Math.pow(1 - t, 3);
+                boardEl.scrollTop = startTop + diff * ease;
+                if (t < 1) _kujiScrollRaf = requestAnimationFrame(step);
+                else _kujiScrollRaf = null;
+            };
+            _kujiScrollRaf = requestAnimationFrame(step);
         }
 
         let _kujiRandomSpinning = false;
@@ -6188,11 +6204,13 @@
         }
 
         function updateSingleKujiCellDOM(boardEl, item) {
-            const cell = boardEl.querySelector(`[data-knum="${item.num}"]`);
+            const cell = _kujiCellEls[item.num] || boardEl?.querySelector(`[data-knum="${item.num}"]`);
             if (cell) renderKujiCellInner(cell, item);
         }
 
         function isKujiTopTierPrize(prize) {
+            if (prize?.peelMode === 'cinematic') return true;
+            if (prize?.peelMode === 'speed') return false;
             const t = String(prize?.tier || '').trim();
             if (/^[123]등/.test(t) || /^(1|2|3|S|A|대상|특상|1st|2nd|3rd)/i.test(t)) return true;
             if (/^[4-9]|^\d{2,}등/.test(t)) return false;
@@ -6308,6 +6326,7 @@
                 const buildSig = `${total}_${STATE.finaleBoard[0]?.empId || ''}`;
                 if (_kujiBoardBuildSig !== buildSig || boardEl.children.length !== total) {
                     _kujiBoardBuildSig = buildSig;
+                    _kujiCellEls = [];
                     boardEl.innerHTML = '';
                     const frag = document.createDocumentFragment();
                     STATE.finaleBoard.forEach(item => {
@@ -6315,6 +6334,7 @@
                         cell.type = 'button';
                         cell.className = `kuji-cell ${cellHeight}`;
                         cell.dataset.knum = item.num;
+                        _kujiCellEls[item.num] = cell;
                         renderKujiCellInner(cell, item);
                         frag.appendChild(cell);
                     });
@@ -6670,8 +6690,8 @@
                 'super'
             );
 
-            // 2) 뒷배경 보드 셀 소멸 갱신·시트 저장·백업은 다음 프레임에 비동기 처리
-            requestAnimationFrame(() => {
+            // 2) 스탬프 애니메이션(520ms)이 완전히 끝난 뒤 뒷배경 보드·시트·백업 비동기 처리 (클릭 랙 0ms!)
+            setTimeout(() => {
                 refreshEmployeeCellsOnBoard(dec.empId);
                 consumePrizeStock(curPrize);
                 ensureValidKujiPrizeSelection();
@@ -6680,7 +6700,7 @@
                 ServerSync.broadcastState(1, `${dec.name}님 · ${curPrize.name}`);
                 SheetAPI.logResult(target || dec, curPrize, dec.ticketCode, '피날레쿠지(STOP확정)', 1);
                 SheetAPI.updateTickets(dec.empId, 0, true).catch(() => {});
-            });
+            }, 520);
         }
 
         // ★ 현장 부재자 재추첨: 잔여 행운권이 1장뿐이어도 가능! 현재 티켓만 제외(🚫부재) · 경품 재고 유지 · 즉시 재추첨!
@@ -7035,29 +7055,47 @@
 
         function renderPrizeEditor(containerId, listArr) {
             const listEl = document.getElementById(containerId); if (!listEl) return; listEl.innerHTML = '';
+            const isKujiEditor = (containerId === 'admin-prize-list' && adminEditingGame === 'kuji') || (containerId === 'free-prize-list' && APP.activeGame === 'kuji');
             const header = document.createElement('div');
             header.className = 'hidden sm:grid grid-cols-12 gap-1.5 px-2 py-1.5 rounded-lg bg-slate-200/75 text-[10px] font-black text-slate-600 text-center';
-            header.innerHTML = `
-                <div class="col-span-1">등급</div>
-                <div class="col-span-3 text-left pl-1">상품명</div>
-                <div class="col-span-3 text-left pl-1">이미지 파일/URL</div>
-                <div class="col-span-2 text-left pl-1">당첨 문구</div>
-                <div class="col-span-1">재고</div>
-                <div class="col-span-1">가중치</div>
-                <div class="col-span-1">비율 / 삭제</div>`;
+            header.innerHTML = isKujiEditor
+                ? `
+                    <div class="col-span-1">등급</div>
+                    <div class="col-span-1">연출</div>
+                    <div class="col-span-2 text-left pl-1">상품명</div>
+                    <div class="col-span-3 text-left pl-1">이미지 파일/URL</div>
+                    <div class="col-span-2 text-left pl-1">당첨 문구</div>
+                    <div class="col-span-1">재고</div>
+                    <div class="col-span-1">가중치</div>
+                    <div class="col-span-1">비율 / 삭제</div>`
+                : `
+                    <div class="col-span-1">등급</div>
+                    <div class="col-span-3 text-left pl-1">상품명</div>
+                    <div class="col-span-3 text-left pl-1">이미지 파일/URL</div>
+                    <div class="col-span-2 text-left pl-1">당첨 문구</div>
+                    <div class="col-span-1">재고</div>
+                    <div class="col-span-1">가중치</div>
+                    <div class="col-span-1">비율 / 삭제</div>`;
             listEl.appendChild(header);
             listArr.forEach((p, i) => {
                 if (typeof p.stock !== 'number') p.stock = 10;
+                const defaultMode = p.peelMode || (/^[123]등|대상|특상/i.test(String(p.tier||'')) || i <= 2 ? 'cinematic' : 'speed');
+                p.peelMode = defaultMode;
                 const row = document.createElement('div'); row.className = 'grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200';
                 row.innerHTML = `
                     <input data-f="tier" value="${p.tier||'1등'}" title="등급" class="col-span-2 sm:col-span-1 px-1 py-1 rounded-lg border text-xs font-black text-center bg-white">
-                    <input data-f="name" value="${p.name||''}" placeholder="상품명" class="col-span-10 sm:col-span-3 px-2 py-1 rounded-lg border text-xs font-bold bg-white">
+                    ${isKujiEditor ? `
+                    <select data-f="peelMode" title="개봉 연출 방식" class="col-span-3 sm:col-span-1 px-0.5 py-1 rounded-lg border border-amber-300 text-[10px] font-black bg-amber-50 text-amber-900">
+                        <option value="cinematic" ${defaultMode==='cinematic'?'selected':''}>🎬 시네마틱</option>
+                        <option value="speed" ${defaultMode==='speed'?'selected':''}>⚡ 스피드</option>
+                    </select>` : ''}
+                    <input data-f="name" value="${p.name||''}" placeholder="상품명" class="${isKujiEditor ? 'col-span-7 sm:col-span-2' : 'col-span-10 sm:col-span-3'} px-2 py-1 rounded-lg border text-xs font-bold bg-white">
                     <input data-f="image" value="${p.image||''}" placeholder="이미지 파일/URL (예: ipad.png)" class="col-span-12 sm:col-span-3 px-2 py-1 rounded-lg border border-sky-200 text-xs font-mono bg-white">
                     <input data-f="desc" value="${p.desc||''}" placeholder="당첨 문구" class="col-span-5 sm:col-span-2 px-2 py-1 rounded-lg border text-xs bg-white">
                     <input type="number" min="0" data-f="stock" value="${p.stock}" title="경품 수량(재고)" placeholder="수량" class="col-span-3 sm:col-span-1 px-1 py-1 rounded-lg border border-emerald-300 text-xs font-black text-center bg-white">
                     <input type="number" min="0" data-f="weight" value="${p.weight}" title="확률 가중치" placeholder="가중치" class="col-span-2 sm:col-span-1 px-1 py-1 rounded-lg border border-indigo-300 text-xs font-black text-center bg-white">
                     <button data-pct-btn type="button" class="col-span-2 sm:col-span-1 py-1 rounded-lg bg-rose-100 text-rose-600 text-[10px] font-black">0.0% ✕</button>`;
-                row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', e => {
+                row.querySelectorAll('input, select').forEach(inp => inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', e => {
                     const f = e.target.dataset.f;
                     listArr[i][f] = (f === 'weight' || f === 'stock') ? Math.max(0, Number(e.target.value) || 0) : e.target.value;
                     if (f === 'weight' || f === 'stock') updatePrizeMetrics(containerId, listArr);
