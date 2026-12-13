@@ -423,13 +423,15 @@
         .mobile-controller-root { position: fixed; inset: 0; z-index: 60; color: #fff; overflow: hidden; background: #080b14; }
         .switch-stage-wrap { position: fixed; inset: 0; overflow: hidden; background: #080b14; }
         .switch-console { position: fixed; top: 0; left: 0; padding: 0; display: flex; overflow: hidden; }
-        .switch-body { flex: 1; display: grid; grid-template-columns: 30% 42% 28%; width: 100%; height: 100%; }
-        .joycon-left { position: relative; background: linear-gradient(160deg, #18c8ff, #00a2e8 55%, #0077b6); border-right: 4px solid #090c14; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; gap: 8px; }
+        .switch-body { flex: 1; display: grid; grid-template-columns: 30% 42% 28%; grid-template-rows: minmax(0, 1fr); width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+        .joycon-left { position: relative; min-height: 0; overflow: hidden; background: linear-gradient(160deg, #18c8ff, #00a2e8 55%, #0077b6); border-right: 4px solid #090c14; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; gap: 8px; }
+        #mc-kuji-prize-list { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+        #mc-kuji-prize-list button { touch-action: pan-y; }
         .joycon-minus { position: absolute; top: 10px; right: 12px; width: 18px; height: 5px; border-radius: 99px; background: #1e293b; }
-        .switch-oled-bezel { background: linear-gradient(180deg, #161a24, #090c12); padding: 8px 10px; display: flex; flex-direction: column; min-width: 0; }
+        .switch-oled-bezel { background: linear-gradient(180deg, #161a24, #090c12); padding: 8px 10px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
         .switch-oled-screen { flex: 1; min-height: 0; border-radius: 16px; background: radial-gradient(circle at 50% 0%, #1e293b, #0f172a 65%, #080c18); border: 2px solid rgba(56,189,248,0.4); display: flex; flex-direction: column; justify-content: space-between; padding: 10px 12px; overflow: hidden; }
         .switch-oled-screen.win-glow { border-color: #facc15; background: radial-gradient(circle at 50% 30%, rgba(236,72,153,0.48), #1e1b4b 65%, #0f172a); }
-        .joycon-right { position: relative; background: linear-gradient(200deg, #ff6370, #ff3b52 55%, #d61c38); border-left: 4px solid #090c14; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; gap: 8px; }
+        .joycon-right { position: relative; min-height: 0; overflow: hidden; background: linear-gradient(200deg, #ff6370, #ff3b52 55%, #d61c38); border-left: 4px solid #090c14; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; gap: 8px; }
         .joycon-plus { position: absolute; top: 10px; left: 12px; width: 18px; height: 18px; }
         .joycon-plus::before, .joycon-plus::after { content: ''; position: absolute; background: #1e293b; border-radius: 99px; }
         .joycon-plus::before { top: 6.5px; left: 0; width: 18px; height: 5px; }
@@ -3512,14 +3514,7 @@
                         renderFinaleKujiUI(true);
                         this.broadcastState(1);
                     } else if (slot === 1 && msg.type === 'KUJI_RANDOM') {
-                        const u = STATE.finaleBoard.filter(x=>!x.opened);
-                        if (u.length) {
-                            STATE.finaleSelectedNum = u[Math.floor(Math.random()*u.length)].num;
-                            STATE.finaleLiveInputStr = String(STATE.finaleSelectedNum);
-                            SoundFX.tick();
-                            renderFinaleKujiUI(true);
-                            this.broadcastState(1);
-                        }
+                        runKujiRandomSpin();
                     } else if (slot === 1 && msg.type === 'KUJI_PEEL') {
                         if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
                         else if (STATE.phase === 'KUJI_DECISION') showToast('🔥 묻고 더블로! 또는 🏆 경품 확정! 버튼을 선택해 주세요!', 'warn');
@@ -6102,6 +6097,35 @@
             ServerSync.broadcastState(1);
         }
 
+        let _kujiRandomSpinning = false;
+        function runKujiRandomSpin() {
+            if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION' || _kujiRandomSpinning) return;
+            const avail = STATE.finaleBoard.filter(x => !x.opened);
+            if (!avail.length) { showToast('⚠️ 남은 미개봉 쿠지가 없습니다!', 'warn'); return; }
+
+            SoundFX.init();
+            _kujiRandomSpinning = true;
+            const finalPick = avail[Math.floor(Math.random() * avail.length)].num;
+            const steps = [0, 55, 115, 180, 255, 340, 440, 560];
+            steps.forEach((ms, idx) => {
+                setTimeout(() => {
+                    const isLast = idx === steps.length - 1;
+                    const pickNum = isLast ? finalPick : avail[Math.floor(Math.random() * avail.length)].num;
+                    STATE.finaleSelectedNum = pickNum;
+                    STATE.finaleLiveInputStr = String(pickNum);
+                    if (isLast) {
+                        _kujiRandomSpinning = false;
+                        SoundFX.mono('A5', '16n');
+                        renderFinaleKujiUI(true);
+                        ServerSync.broadcastState(1);
+                    } else {
+                        SoundFX.tick();
+                        renderFinaleKujiUI(true);
+                    }
+                }, ms);
+            });
+        }
+
         function renderKujiCellInner(cell, item) {
             const sym = getActiveGameSettings().kujiTicketSymbol || '✦';
             cell.classList.toggle('opened', Boolean(item.opened));
@@ -7454,16 +7478,7 @@
             document.getElementById('btn-kuji-slide-prev')?.addEventListener('click', () => slideKujiPrize(-1));
             document.getElementById('btn-kuji-slide-next')?.addEventListener('click', () => slideKujiPrize(1));
             document.getElementById('btn-finale-sync-sheet').addEventListener('click', () => { initFinaleKujiBoard(true); showToast('🔄 구글 시트 잔여 행운권으로 쿠지 보드를 재구성했습니다!', 'info'); });
-            document.getElementById('btn-finale-random-pick')?.addEventListener('click', () => {
-                if (!APP.isHost || STATE.finaleDrawing) return;
-                const u = STATE.finaleBoard.filter(x => !x.opened);
-                if (u.length) {
-                    STATE.finaleSelectedNum = u[Math.floor(Math.random() * u.length)].num;
-                    SoundFX.tick();
-                    renderFinaleKujiUI();
-                    ServerSync.broadcastState(1);
-                }
-            });
+            document.getElementById('btn-finale-random-pick')?.addEventListener('click', runKujiRandomSpin);
             document.getElementById('btn-finale-peel-now')?.addEventListener('click', triggerFinalePeelSelected);
             document.getElementById('btn-close-finale-peel')?.addEventListener('click', closeFinalePeelModal);
             document.getElementById('btn-kuji-decision-go')?.addEventListener('click', handleKujiDecisionGo);
