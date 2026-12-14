@@ -958,9 +958,34 @@
                             </div>
 
                             <!-- 스크린 랜덤 뽑기 전용 하단 확인 버튼 -->
+                            <<!-- 스크린 랜덤 뽑기 전용 하단 확인 버튼 -->
                             <button id="btn-close-reveal" type="button" class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 hover:brightness-110 active:scale-95 text-white font-black text-base shadow-xl">
                                 확인 (계속하기)
                             </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ★ 피날레 쿠지: 묻고 더블로! / 경품 확정! 최종 확인 모달 -->
+                <div id="kuji-confirm-overlay" class="hidden absolute inset-0 z-[58] items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+                    <div class="w-full max-w-lg rounded-[32px] p-[4px] bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400 shadow-[0_30px_80px_rgba(0,0,0,0.85)]" style="animation: jellyBounce 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards;">
+                        <div class="rounded-[28px] bg-slate-900 px-7 py-7 text-center text-white space-y-5">
+                            <div id="kuji-confirm-icon" class="text-6xl leading-none">⚠️</div>
+                            <div class="space-y-2">
+                                <div id="kuji-confirm-badge" class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-200 text-xs font-black tracking-widest">FINAL CONFIRM</div>
+                                <h3 id="kuji-confirm-title" class="title-font text-3xl sm:text-4xl text-white leading-tight">정말 확정하시겠습니까?</h3>
+                            </div>
+                            <div id="kuji-confirm-desc" class="rounded-2xl bg-slate-950/80 border border-white/15 px-5 py-4 text-base sm:text-lg font-bold text-slate-200 leading-relaxed break-keep">
+                                선택 후에는 되돌릴 수 없습니다.
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 pt-1">
+                                <button id="btn-kuji-confirm-cancel" type="button" class="py-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-slate-200 font-black text-lg transition">
+                                    취소 (다시 선택)
+                                </button>
+                                <button id="btn-kuji-confirm-ok" type="button" class="py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-lg shadow-xl border-2 border-yellow-200 transition">
+                                    네, 최종 확정!
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -3120,12 +3145,18 @@
                 sendCmd('KUJI_PEEL', 1);
             });
             document.getElementById('btn-mc-kuji-go')?.addEventListener('click', () => {
+                const wTxt = document.getElementById('mc-kuji-dec-winner')?.textContent || '당첨자';
+                const pTxt = document.getElementById('mc-kuji-dec-prize')?.textContent || '경품';
+                if (!window.confirm(`🔥 [묻고 더블로!] 최종 확인\n\n${wTxt}님의 [${pTxt}]을(를) 포기하고\n남은 행운권으로 재도전하시겠습니까?`)) return;
                 navigator.vibrate?.([35, 25, 35]);
                 kujiNumStr = ''; kujiFreshEntry = false;
                 syncKujiNumDisplay();
                 sendCmd('KUJI_GO', 1);
             });
             document.getElementById('btn-mc-kuji-stop')?.addEventListener('click', () => {
+                const wTxt = document.getElementById('mc-kuji-dec-winner')?.textContent || '당첨자';
+                const pTxt = document.getElementById('mc-kuji-dec-prize')?.textContent || '경품';
+                if (!window.confirm(`🏆 [경품 확정!] 최종 확인\n\n${wTxt}님의 [${pTxt}] 수령을 최종 확정할까요?\n(확정 시 남은 행운권은 전량 소멸됩니다)`)) return;
                 navigator.vibrate?.([60, 30, 120]);
                 sendCmd('KUJI_STOP', 1);
             });
@@ -8663,8 +8694,70 @@
             document.getElementById('btn-finale-random-pick')?.addEventListener('click', runKujiRandomSpin);
             document.getElementById('btn-finale-peel-now')?.addEventListener('click', triggerFinalePeelSelected);
             document.getElementById('btn-close-finale-peel')?.addEventListener('click', closeFinalePeelModal);
-            document.getElementById('btn-kuji-decision-go')?.addEventListener('click', handleKujiDecisionGo);
-            document.getElementById('btn-kuji-decision-stop')?.addEventListener('click', handleKujiDecisionStop);
+            let pendingKujiConfirmAction = null;
+            const closeKujiDecisionConfirm = () => {
+                pendingKujiConfirmAction = null;
+                const ov = document.getElementById('kuji-confirm-overlay');
+                if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+            };
+            const openKujiDecisionConfirm = (actionType) => {
+                if (!APP.isHost || STATE.phase !== 'KUJI_DECISION' || !STATE.kujiPendingDecision) return;
+                const dec = STATE.kujiPendingDecision;
+                if (actionType === 'go' && dec.remainOthers <= 0) {
+                    showToast('⚠️ 마지막 1장 행운권입니다! 경품 확정으로 수령해 주세요!', 'warn');
+                    return;
+                }
+                pendingKujiConfirmAction = actionType;
+                const iconEl = document.getElementById('kuji-confirm-icon');
+                const badgeEl = document.getElementById('kuji-confirm-badge');
+                const titleEl = document.getElementById('kuji-confirm-title');
+                const descEl = document.getElementById('kuji-confirm-desc');
+                const okBtn = document.getElementById('btn-kuji-confirm-ok');
+
+                if (actionType === 'go') {
+                    if (iconEl) iconEl.textContent = '🔥';
+                    if (badgeEl) {
+                        badgeEl.textContent = '🔥 묻고 더블로! 최종 확인';
+                        badgeEl.className = 'inline-block px-4 py-1 rounded-full bg-sky-500/20 border border-sky-300 text-sky-200 text-xs font-black tracking-widest';
+                    }
+                    if (titleEl) titleEl.textContent = '정말 경품을 포기하고 재도전할까요?';
+                    if (descEl) {
+                        descEl.innerHTML = `<span class="text-yellow-300">${dec.name}님 (${dec.dept})</span>의 <span class="text-white">[${dec.prizeName}]</span>을(를) 포기하고,<br>방금 뽑힌 1장만 차감 후 <span class="text-sky-300">남은 행운권 ${dec.remainOthers}장</span>을 유지합니다.`;
+                    }
+                    if (okBtn) {
+                        okBtn.textContent = '🔥 네, 묻고 더블로!';
+                        okBtn.className = 'py-4 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white font-black text-lg shadow-xl border-2 border-sky-200 transition';
+                    }
+                } else {
+                    if (iconEl) iconEl.textContent = '🏆';
+                    if (badgeEl) {
+                        badgeEl.textContent = '🏆 경품 수령 최종 확인';
+                        badgeEl.className = 'inline-block px-4 py-1 rounded-full bg-rose-500/20 border border-rose-300 text-rose-200 text-xs font-black tracking-widest';
+                    }
+                    if (titleEl) titleEl.textContent = '경품 수령을 최종 확정할까요?';
+                    if (descEl) {
+                        descEl.innerHTML = `<span class="text-yellow-300">${dec.name}님 (${dec.dept})</span>에게 <span class="text-amber-300">[${dec.prizeName}]</span> 당첨을 확정합니다.<br>${dec.remainOthers > 0 ? `<span class="text-rose-300">확정 시 남은 행운권 ${dec.remainOthers}장은 전량 소멸</span>됩니다.` : '<span class="text-emerald-300">마지막 1장으로 당첨을 확정</span>합니다.'}`;
+                    }
+                    if (okBtn) {
+                        okBtn.textContent = '🏆 네, 경품 확정!';
+                        okBtn.className = 'py-4 rounded-2xl bg-gradient-to-r from-rose-500 via-red-600 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-lg shadow-xl border-2 border-yellow-200 transition';
+                    }
+                }
+
+                SoundFX.tick();
+                const ov = document.getElementById('kuji-confirm-overlay');
+                if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+            };
+
+            document.getElementById('btn-kuji-decision-go')?.addEventListener('click', () => openKujiDecisionConfirm('go'));
+            document.getElementById('btn-kuji-decision-stop')?.addEventListener('click', () => openKujiDecisionConfirm('stop'));
+            document.getElementById('btn-kuji-confirm-cancel')?.addEventListener('click', closeKujiDecisionConfirm);
+            document.getElementById('btn-kuji-confirm-ok')?.addEventListener('click', () => {
+                const act = pendingKujiConfirmAction;
+                closeKujiDecisionConfirm();
+                if (act === 'go') handleKujiDecisionGo();
+                else if (act === 'stop') handleKujiDecisionStop();
+            });
             document.getElementById('btn-kuji-decision-redraw')?.addEventListener('click', handleKujiDecisionRedraw);
             document.getElementById('btn-kuji-close-done')?.addEventListener('click', closePrizeReveal);
             document.getElementById('btn-close-hidden-finale')?.addEventListener('click', closeHiddenFinale2027);
