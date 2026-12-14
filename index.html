@@ -2131,8 +2131,8 @@
                 if (data && typeof data.ok === 'boolean') return data;
                 return { ok: false, error: '등록되지 않은 지꾸 아이디입니다.' };
             },
-            async deductTickets(empId, count) {
-                const id = String(empId || '').trim().toUpperCase(), qty = Math.max(1, Number(count) || 1);
+            async deductTickets(empId, count, logMeta = null) {
+                const id = String(empId || '').trim().toUpperCase(), qty = Math.max(1, Math.floor(Number(count) || 1));
                 if (!this.isLive()) {
                     const f = this.employees.find(e => String(e.empId).trim().toUpperCase() === id);
                     if (!f) return { ok: false, error: '지꾸 아이디를 찾을 수 없습니다.' };
@@ -2142,7 +2142,7 @@
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'deductTickets', empId: id, count: qty, adminToken: this.adminToken || '' })
+                    body: JSON.stringify({ action: 'deductTickets', empId: id, count: qty, logMeta, adminToken: this.adminToken || '' })
                 });
                 return await this.parseJsonSafe(res);
             },
@@ -3207,7 +3207,10 @@
                 const errEl = document.getElementById('mc-dart-confirm-err');
                 cBtn.disabled = true; cBtn.textContent = '⚡ 행운권 1장 차감 중...'; errEl.textContent = '';
                 try {
-                    const res = await SheetAPI.deductTickets(foundEmp.empId, 1);
+                    const res = await SheetAPI.deductTickets(foundEmp.empId, 1, {
+                        gameLabel: isMale ? '다트챌린지(남자)' : '다트챌린지(여자)',
+                        ticketCode: `DART-${zoneCode}`
+                    });
                     if (!res.ok) {
                         dartDeductingLock = false;
                         errEl.textContent = res.error || '행운권이 부족하여 참여할 수 없습니다.';
@@ -3219,7 +3222,6 @@
                     const usedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
                     localStorage.setItem(cdKey, JSON.stringify({ ts: Date.now(), empId: updatedEmp.empId }));
                     Net.pub(tCmd, { type: 'DART_STAFF_CONFIRMED', clientId: myClientId, employee: updatedEmp, usedAt });
-                    SheetAPI.logResult(updatedEmp, { name: '행운권 1장 사용 확인' }, `DART-${zoneCode}`, isMale ? '다트챌린지(남자)' : '다트챌린지(여자)', 1);
                     navigator.vibrate?.([40, 25, 60]);
                     showView('mc-done-view');
                 } catch (e) {
