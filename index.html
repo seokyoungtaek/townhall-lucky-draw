@@ -447,6 +447,17 @@
         @keyframes partnerSlideIn { 0% { opacity: 0; transform: translateY(22px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
         .partner-slide-anim { animation: partnerSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         .kakao-crown-glow { box-shadow: 0 0 36px rgba(254, 229, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.8); }
+        @keyframes goldSweep { 0% { transform: translateX(-140%) skewX(-24deg); } 55%, 100% { transform: translateX(260%) skewX(-24deg); } }
+        .kakao-champ-banner {
+            position: relative; overflow: hidden;
+            background: linear-gradient(110deg, #78350f 0%, #eab308 28%, #fef08a 50%, #f59e0b 72%, #78350f 100%);
+            box-shadow: 0 0 48px rgba(250, 204, 21, 0.55), 0 12px 32px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.85);
+        }
+        .kakao-champ-banner::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 38%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent);
+            animation: goldSweep 2.6s ease-in-out infinite; pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -840,16 +851,16 @@
                     </div>
 
                     <!-- ★ 히든 번호 #2026 전용: 파트너스(토스·네이버·카카오) 감사 & 스페셜 보너스 뽑기 쇼케이스 모달 -->
-                    <div id="partner-finale-overlay" class="hidden absolute inset-0 z-[56] flex-col items-center justify-center p-4 sm:p-6 overflow-hidden" style="background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.28), rgba(10,12,32,0.96) 58%, #050714 100%);">
+                    <div id="partner-finale-overlay" class="hidden absolute inset-0 z-[56] flex-col items-center justify-center p-2 sm:p-4 overflow-hidden" style="background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.28), rgba(10,12,32,0.96) 58%, #050714 100%);">
                         <div class="sunburst-spin"></div>
                         <div class="stage-spotlight-a"></div>
                         <div class="stage-spotlight-b"></div>
-                        <div id="partner-confetti-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
+                        <div id="partner-confetti-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden transition-opacity duration-700"></div>
 
-                        <div id="partner-finale-frame" class="relative z-10 w-[min(95vw,1440px)] max-h-[92dvh] rounded-[38px] p-[5px] bg-gradient-to-r from-sky-400 via-emerald-400 to-yellow-300 shadow-[0_35px_95px_rgba(0,0,0,0.88)] flex flex-col">
-                            <div class="rounded-[33px] px-6 sm:px-10 py-5 sm:py-7 bg-gradient-to-b from-slate-900 via-[#0d122b] to-slate-950 text-white flex flex-col gap-4 max-h-[90dvh] overflow-hidden">
-                                <!-- 상단 스텝 인디케이터 & 닫기 -->
-                                <div class="shrink-0 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/15">
+                        <div id="partner-finale-frame" class="relative z-10 w-[min(97vw,1720px)] h-[94dvh] rounded-[34px] p-[5px] bg-gradient-to-r from-sky-400 via-emerald-400 to-yellow-300 shadow-[0_35px_95px_rgba(0,0,0,0.88)] flex flex-col">
+                            <div class="rounded-[29px] px-5 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-b from-slate-900 via-[#0d122b] to-slate-950 text-white flex flex-col gap-3 h-full overflow-hidden">
+                                <!-- 상단 슬림 스텝 인디케이터 & 닫기 -->
+                                <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/15">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <button data-pslide="0" type="button" class="partner-step-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-black transition">01 · TOSS</button>
                                         <button data-pslide="1" type="button" class="partner-step-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-black transition">02 · NAVER</button>
@@ -859,14 +870,14 @@
                                     <button id="btn-close-partner-finale" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 border border-white/20 text-white text-xs font-black transition">✕ 닫기</button>
                                 </div>
 
-                                <!-- 중앙 동적 슬라이드 무대 -->
-                                <div id="partner-slide-body" class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col items-center justify-center py-1"></div>
+                                <!-- 중앙 와이드 동적 슬라이드 무대 (사진 면적 최대화) -->
+                                <div id="partner-slide-body" class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col items-center justify-center px-1"></div>
 
-                                <!-- 하단 이전 / 다음 / 보너스 뽑기 시작 네비게이션 -->
-                                <div class="shrink-0 flex items-center justify-between gap-3 pt-3 border-t border-white/15">
-                                    <button id="btn-partner-prev" type="button" class="px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black text-sm sm:text-base transition">◀ 이전</button>
+                                <!-- 하단 슬림 이전 / 다음 / 보너스 뽑기 시작 네비게이션 -->
+                                <div class="shrink-0 flex items-center justify-between gap-3 pt-2.5 border-t border-white/15">
+                                    <button id="btn-partner-prev" type="button" class="px-6 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black text-sm sm:text-base transition">◀ 이전</button>
                                     <div id="partner-slide-counter" class="text-xs sm:text-sm font-black text-slate-400 tracking-widest">1 / 4 · 키보드 ← → 또는 Enter</div>
-                                    <button id="btn-partner-next" type="button" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm sm:text-base shadow-xl transition">다음 파트너스 ▶</button>
+                                    <button id="btn-partner-next" type="button" class="px-8 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm sm:text-base shadow-xl transition">다음 파트너스 ▶</button>
                                 </div>
                             </div>
                         </div>
@@ -1397,7 +1408,8 @@
                                         <div class="grid grid-cols-2 gap-1.5">
                                             <input id="admin-p26-toss-snack" type="text" placeholder="토스 간식배포 사진 (예: toss_snack.png)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-[11px] font-mono bg-white">
                                             <input id="admin-p26-toss-dyson" type="text" placeholder="토스 다이슨 사진 (예: toss_dyson.png)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-[11px] font-mono bg-white">
-                                            <input id="admin-p26-naver" type="text" placeholder="네이버 경품 사진 (예: naver_prize.png)" class="col-span-2 w-full px-2 py-1 rounded-lg border border-emerald-300 text-[11px] font-mono bg-white">
+                                            <input id="admin-p26-naver" type="text" placeholder="네이버 수상 사진 (예: naver_prize.png)" class="w-full px-2 py-1 rounded-lg border border-emerald-300 text-[11px] font-mono bg-white">
+                                            <input id="admin-p26-naver-goods" type="text" placeholder="네이버 가방·우산 사진 (예: naver_goods.png)" class="w-full px-2 py-1 rounded-lg border border-emerald-300 text-[11px] font-mono bg-white">
                                             <input id="admin-p26-kakao-a1" type="text" placeholder="카카오 수상 사진1 (예: kakao_award1.png)" class="w-full px-2 py-1 rounded-lg border border-amber-300 text-[11px] font-mono bg-white">
                                             <input id="admin-p26-kakao-a2" type="text" placeholder="카카오 수상 사진2 (예: kakao_award2.png)" class="w-full px-2 py-1 rounded-lg border border-amber-300 text-[11px] font-mono bg-white">
                                             <input id="admin-p26-kakao-dyson" type="text" placeholder="카카오 다이슨3종 사진 (예: kakao_dyson.png)" class="col-span-2 w-full px-2 py-1 rounded-lg border border-amber-300 text-[11px] font-mono bg-white">
@@ -1991,6 +2003,7 @@
                 tossSnackImg: 'toss_snack.png',
                 tossDysonImg: 'toss_dyson.png',
                 naverPrizeImg: 'naver_prize.png',
+                naverGoodsImg: 'naver_goods.png',
                 kakaoAward1Img: 'kakao_award1.png',
                 kakaoAward2Img: 'kakao_award2.png',
                 kakaoDysonImg: 'kakao_dyson.png'
@@ -7133,18 +7146,19 @@
             return { ...DEFAULT_CONFIG.partner2026, ...(CONFIG.partner2026 || {}) };
         }
 
-        function buildPartnerPhotoCard(imgVal, caption, fallbackEmoji, borderClass = 'border-white/25', tall = false) {
+        let _partnerConfettiFadeTimer = null, _partnerConfettiClearTimer = null;
+
+        function buildPartnerPhotoCard(imgVal, caption, fallbackEmoji, borderClass = 'border-white/25', heightClass = 'h-[48vh] min-h-[300px] max-h-[540px]') {
             const src = resolveImgSrc(imgVal);
-            const hClass = tall ? 'h-[32vh] min-h-[210px] max-h-[340px]' : 'h-[28vh] min-h-[185px] max-h-[300px]';
             const inner = src
-                ? `<img src="${src}" alt="${caption}" class="w-full h-full object-contain rounded-2xl drop-shadow-xl" onerror="this.outerHTML='<div class=\\'flex flex-col items-center justify-center h-full text-slate-400 gap-2\\'><span class=\\'text-6xl\\'>${fallbackEmoji}</span><span class=\\'text-xs font-mono\\'>${imgVal || '이미지 파일 없음'}</span></div>'">`
-                : `<div class="flex flex-col items-center justify-center h-full text-slate-400 gap-2"><span class="text-6xl">${fallbackEmoji}</span></div>`;
+                ? `<img src="${src}" alt="${caption}" class="w-full h-full object-contain rounded-xl drop-shadow-2xl" onerror="this.outerHTML='<div class=\\'flex flex-col items-center justify-center h-full text-slate-400 gap-2\\'><span class=\\'text-7xl\\'>${fallbackEmoji}</span><span class=\\'text-xs font-mono\\'>${imgVal || '이미지 파일 없음'}</span></div>'">`
+                : `<div class="flex flex-col items-center justify-center h-full text-slate-400 gap-2"><span class="text-7xl">${fallbackEmoji}</span></div>`;
             return `
-                <div class="rounded-3xl bg-slate-950/75 border-2 ${borderClass} p-3 flex flex-col gap-2.5 shadow-2xl overflow-hidden">
-                    <div class="${hClass} w-full rounded-2xl bg-black/40 flex items-center justify-center overflow-hidden p-2">
+                <div class="rounded-3xl bg-slate-950/80 border-2 ${borderClass} p-2 flex flex-col gap-2 shadow-2xl overflow-hidden">
+                    <div class="${heightClass} w-full rounded-2xl bg-black/45 flex items-center justify-center overflow-hidden p-1.5">
                         ${inner}
                     </div>
-                    <div class="text-center text-sm sm:text-base font-black text-white px-2 pb-1 truncate">${caption}</div>
+                    <div class="text-center text-sm sm:text-lg font-black text-white px-2 pb-1 truncate">${caption}</div>
                 </div>`;
         }
 
@@ -7165,7 +7179,7 @@
                 'from-rose-500 via-amber-300 to-purple-500'
             ];
             if (frame) {
-                frame.className = `relative z-10 w-[min(95vw,1440px)] max-h-[92dvh] rounded-[38px] p-[5px] bg-gradient-to-r ${frameGradients[safeIdx]} shadow-[0_35px_95px_rgba(0,0,0,0.88)] flex flex-col`;
+                frame.className = `relative z-10 w-[min(97vw,1720px)] h-[94dvh] rounded-[34px] p-[5px] bg-gradient-to-r ${frameGradients[safeIdx]} shadow-[0_35px_95px_rgba(0,0,0,0.88)] flex flex-col`;
             }
 
             document.querySelectorAll('.partner-step-tab').forEach(btn => {
@@ -7184,75 +7198,73 @@
 
             let html = '';
             if (safeIdx === 0) {
-                // Slide 1: TOSS
+                // Slide 1: TOSS (대형 2열 쇼케이스)
                 if (nextBtn) nextBtn.textContent = '다음: NAVER ▶';
                 html = `
-                    <div class="partner-slide-anim w-full space-y-5 text-center">
-                        <div class="space-y-2">
-                            <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#0064FF] text-white font-black text-sm sm:text-base tracking-widest shadow-lg">
+                    <div class="partner-slide-anim w-full space-y-3 text-center">
+                        <div class="space-y-1.5">
+                            <div class="inline-flex items-center gap-2 px-5 py-1 rounded-full bg-[#0064FF] text-white font-black text-xs sm:text-sm tracking-widest shadow-lg">
                                 <span>💙</span><span>SPECIAL PARTNER 01 · TOSS (토스)</span>
                             </div>
                             <h2 class="title-font text-3xl sm:text-5xl text-white leading-tight drop-shadow">
                                 토스 <span class="text-sky-300">연말 기업행사 특별 지원!</span>
                             </h2>
-                            <p class="text-base sm:text-xl font-bold text-sky-100/90 max-w-4xl mx-auto break-keep">
-                                올해 임직원 여러분의 당 충전을 책임져준 <span class="text-yellow-300">간식 배포 지원</span>에 이어,<br class="hidden sm:inline">
-                                연말 타운홀을 빛내줄 <span class="text-cyan-300">다이슨 스페셜 경품</span>까지 아낌없이 지원해 주셨습니다!
+                            <p class="text-sm sm:text-lg font-bold text-sky-100/90 break-keep">
+                                올해 임직원 <span class="text-yellow-300">간식 배포 지원</span>에 이어, 연말 타운홀을 빛내줄 <span class="text-cyan-300">다이슨 스페셜 경품</span>까지 지원해 주셨습니다!
                             </p>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-5xl mx-auto">
-                            ${buildPartnerPhotoCard(pCfg.tossSnackImg, '🍪 올해 임직원 간식 배포 지원', '🍪', 'border-sky-400/70', true)}
-                            ${buildPartnerPhotoCard(pCfg.tossDysonImg, '🎁 연말 럭키드로우 · 다이슨 경품 지원', '💨', 'border-cyan-300/70', true)}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                            ${buildPartnerPhotoCard(pCfg.tossSnackImg, '🍪 올해 임직원 간식 배포 지원', '🍪', 'border-sky-400/75', 'h-[50vh] min-h-[300px] max-h-[560px]')}
+                            ${buildPartnerPhotoCard(pCfg.tossDysonImg, '🎁 연말 럭키드로우 · 다이슨 경품 지원', '💨', 'border-cyan-300/75', 'h-[50vh] min-h-[300px] max-h-[560px]')}
                         </div>
                     </div>`;
             } else if (safeIdx === 1) {
-                // Slide 2: NAVER
+                // Slide 2: NAVER (수상 사진 + 노트북 가방·우산 경품 초대형 2열 쇼케이스)
                 if (nextBtn) nextBtn.textContent = '다음: KAKAO 🏆 ▶';
                 html = `
-                    <div class="partner-slide-anim w-full space-y-5 text-center">
-                        <div class="space-y-2">
-                            <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#03C75A] text-slate-950 font-black text-sm sm:text-base tracking-widest shadow-lg">
+                    <div class="partner-slide-anim w-full space-y-3 text-center">
+                        <div class="space-y-1.5">
+                            <div class="inline-flex items-center gap-2 px-5 py-1 rounded-full bg-[#03C75A] text-slate-950 font-black text-xs sm:text-sm tracking-widest shadow-lg">
                                 <span>💚</span><span>SPECIAL PARTNER 02 · NAVER (네이버)</span>
                             </div>
                             <h2 class="title-font text-3xl sm:text-5xl text-white leading-tight drop-shadow">
                                 2026 네이버 <span class="text-emerald-300">아웃스탠딩 파트너스 부문 시상!</span>
                             </h2>
-                            <p class="text-base sm:text-xl font-bold text-emerald-100/90 max-w-4xl mx-auto break-keep">
-                                2026년 아웃스탠딩 파트너스 부문 수상에 따른 <span class="text-yellow-300">수상금</span>과 함께,<br class="hidden sm:inline">
-                                임직원 여러분을 위한 <span class="text-emerald-300">노트북 가방 · 우산 경품(랜덤 뽑기 지원)</span>으로 함께해 주셨습니다!
+                            <p class="text-sm sm:text-lg font-bold text-emerald-100/90 break-keep">
+                                2026년 아웃스탠딩 파트너스 부문 수상에 따른 <span class="text-yellow-300">수상금</span>과 <span class="text-emerald-300">노트북 가방 · 우산 경품(랜덤 뽑기)</span>으로 함께해 주셨습니다!
                             </p>
                         </div>
-                        <div class="max-w-3xl mx-auto">
-                            ${buildPartnerPhotoCard(pCfg.naverPrizeImg, '🏆 아웃스탠딩 파트너스 수상금 & 경품(노트북가방 · 우산) 지원', '🎒', 'border-emerald-400/80', true)}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                            ${buildPartnerPhotoCard(pCfg.naverPrizeImg, '🏆 아웃스탠딩 파트너스 부문 시상 & 수상금', '🏆', 'border-emerald-400/80', 'h-[50vh] min-h-[300px] max-h-[560px]')}
+                            ${buildPartnerPhotoCard(pCfg.naverGoodsImg, '🎒 랜덤 뽑기 경품 지원 · 노트북 가방 & 우산', '🎒', 'border-lime-300/80', 'h-[50vh] min-h-[300px] max-h-[560px]')}
                         </div>
                     </div>`;
             } else if (safeIdx === 2) {
-                // Slide 3: KAKAO (2년 연속 프리미어 파트너 1등상 강력 강조!)
+                // Slide 3: KAKAO (2년 연속 프리미어 파트너 1등상 초강력 임팩트 배너 + 대형 3열 사진!)
                 if (nextBtn) nextBtn.textContent = '✨ 스페셜 보너스 라인업 공개! ▶';
                 html = `
-                    <div class="partner-slide-anim w-full space-y-4 text-center">
-                        <div class="space-y-2">
-                            <div class="inline-flex flex-wrap items-center justify-center gap-2">
-                                <span class="px-5 py-1.5 rounded-full bg-[#FEE500] text-slate-950 font-black text-sm sm:text-base tracking-widest kakao-crown-glow">
-                                    💛 SPECIAL PARTNER 03 · KAKAO (카카오)
-                                </span>
-                                <span class="px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 font-black text-sm sm:text-base tracking-wider shadow-xl animate-bounce">
-                                    👑 2년 연속 1등상 수상!!
+                    <div class="partner-slide-anim w-full space-y-3 text-center">
+                        <!-- ★ 2년 연속 1등상 초대형 메탈릭 골드 챔피언 배너 (상단 가림 0%, 압도적 시인성!) -->
+                        <div class="kakao-champ-banner w-full rounded-3xl px-5 py-3 sm:py-3.5 border-2 border-yellow-100 flex flex-col lg:flex-row items-center justify-between gap-2 text-slate-950">
+                            <div class="flex items-center gap-3 z-10">
+                                <span class="px-4 py-1.5 rounded-2xl bg-slate-950 text-[#FEE500] font-black text-sm sm:text-base tracking-widest shadow-lg whitespace-nowrap">💛 KAKAO PARTNERS</span>
+                                <span class="title-font text-2xl sm:text-4xl tracking-tight text-slate-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.75)]">
+                                    2026 카카오 파트너스 어워즈
                                 </span>
                             </div>
-                            <h2 class="title-font text-3xl sm:text-5xl text-white leading-tight drop-shadow">
-                                2026 카카오 파트너스 어워즈<br>
-                                <span class="bg-gradient-to-r from-yellow-200 via-amber-300 to-yellow-400 bg-clip-text text-transparent">🏆 2년 연속 프리미어 파트너 1등상!</span>
-                            </h2>
-                            <p class="text-base sm:text-lg font-bold text-amber-100/95 max-w-4xl mx-auto break-keep">
-                                작년에 이어 올해도 당당히 <span class="text-yellow-300 underline decoration-wavy underline-offset-4">2년 연속 1등상</span>의 영예를 안았습니다! 👏<br class="hidden sm:inline">
-                                뜻깊은 수상과 함께 스페셜 경품 <span class="text-amber-300">다이슨 3종 세트</span>를 지원해 주셨습니다!
-                            </p>
+                            <div class="flex items-center gap-2.5 z-10">
+                                <span class="px-5 py-1.5 rounded-2xl bg-slate-950 text-yellow-300 title-font text-xl sm:text-3xl tracking-wide shadow-2xl border-2 border-yellow-300 whitespace-nowrap">
+                                    🏆 2025 → 2026 · 2년 연속 프리미어 파트너 1등상!! 🏆
+                                </span>
+                            </div>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-6xl mx-auto">
-                            ${buildPartnerPhotoCard(pCfg.kakaoAward1Img, '🏆 2년 연속 프리미어 파트너 1등상 (1)', '🏆', 'border-yellow-300/80', false)}
-                            ${buildPartnerPhotoCard(pCfg.kakaoAward2Img, '👑 2년 연속 프리미어 파트너 1등상 (2)', '👑', 'border-amber-400/80', false)}
-                            ${buildPartnerPhotoCard(pCfg.kakaoDysonImg, '✨ 스페셜 경품 지원 · 다이슨 3종 세트', '🎁', 'border-rose-400/80', false)}
+                        <p class="text-sm sm:text-lg font-bold text-amber-100/95 break-keep">
+                            작년에 이어 올해도 영예의 <span class="text-yellow-300 font-black">2년 연속 1등상</span> 달성! 👏 뜻깊은 수상과 함께 스페셜 경품 <span class="text-amber-300 font-black">다이슨 3종 세트</span>를 지원해 주셨습니다!
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                            ${buildPartnerPhotoCard(pCfg.kakaoAward1Img, '🏆 2년 연속 프리미어 파트너 1등상 수상 (1)', '🏆', 'border-yellow-300/85', 'h-[46vh] min-h-[270px] max-h-[520px]')}
+                            ${buildPartnerPhotoCard(pCfg.kakaoAward2Img, '👑 2년 연속 프리미어 파트너 1등상 수상 (2)', '👑', 'border-amber-400/85', 'h-[46vh] min-h-[270px] max-h-[520px]')}
+                            ${buildPartnerPhotoCard(pCfg.kakaoDysonImg, '✨ 스페셜 경품 지원 · 다이슨 3종 세트', '🎁', 'border-rose-400/85', 'h-[46vh] min-h-[270px] max-h-[520px]')}
                         </div>
                     </div>`;
             } else {
@@ -7269,8 +7281,8 @@
                     { emoji: '✨', name: '다이슨 에어랩', qty: '2명', sub: '모두가 꿈꾸는 워너비 스타일러', img: findBonusImg('에어랩'), grad: 'from-fuchsia-500/30 to-amber-500/20 border-fuchsia-300/75' }
                 ];
                 html = `
-                    <div class="partner-slide-anim w-full space-y-6 text-center">
-                        <div class="space-y-2">
+                    <div class="partner-slide-anim w-full space-y-5 text-center">
+                        <div class="space-y-1.5">
                             <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 font-black text-sm sm:text-base tracking-widest shadow-xl">
                                 <span>🎉</span><span>THANKS TO TOSS · NAVER · KAKAO</span><span>🎉</span>
                             </div>
@@ -7282,17 +7294,17 @@
                                 지금 바로 피날레 쿠지 <span class="text-amber-300">[🎁 보너스]</span> 무대에서 행운의 주인공을 추첨합니다!
                             </p>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 w-full max-w-6xl mx-auto">
                             ${bonusCards.map(c => `
                                 <div class="rounded-3xl bg-gradient-to-b ${c.grad} border-2 p-5 flex flex-col items-center justify-between gap-3 shadow-2xl">
-                                    <span class="px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-sm shadow">SPECIAL BONUS · ${c.qty}</span>
-                                    <div class="h-36 sm:h-44 w-full flex items-center justify-center my-1">
+                                    <span class="px-5 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-base shadow">SPECIAL BONUS · ${c.qty}</span>
+                                    <div class="h-48 sm:h-56 w-full flex items-center justify-center my-1">
                                         ${c.img
-                                            ? `<img src="${c.img}" alt="${c.name}" class="max-h-full max-w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]" style="animation: gentleFloat 3.4s ease-in-out infinite;" onerror="this.outerHTML='<span class=\\'text-7xl\\'>${c.emoji}</span>'">`
-                                            : `<span class="text-7xl sm:text-8xl drop-shadow-2xl" style="animation: gentleFloat 3.4s ease-in-out infinite;">${c.emoji}</span>`}
+                                            ? `<img src="${c.img}" alt="${c.name}" class="max-h-full max-w-full object-contain drop-shadow-[0_16px_28px_rgba(0,0,0,0.7)]" style="animation: gentleFloat 3.4s ease-in-out infinite;" onerror="this.outerHTML='<span class=\\'text-8xl\\'>${c.emoji}</span>'">`
+                                            : `<span class="text-8xl drop-shadow-2xl" style="animation: gentleFloat 3.4s ease-in-out infinite;">${c.emoji}</span>`}
                                     </div>
                                     <div>
-                                        <div class="title-font text-2xl sm:text-3xl text-white">${c.name}</div>
+                                        <div class="title-font text-3xl sm:text-4xl text-white">${c.name}</div>
                                         <div class="text-xs sm:text-sm font-bold text-slate-300 mt-1">${c.sub}</div>
                                     </div>
                                 </div>
@@ -7304,23 +7316,40 @@
             if (body) body.innerHTML = html;
         }
 
+        function clearPartnerConfetti2026() {
+            clearTimeout(_partnerConfettiFadeTimer);
+            clearTimeout(_partnerConfettiClearTimer);
+            const layer = document.getElementById('partner-confetti-layer');
+            if (layer) { layer.style.opacity = '0'; layer.innerHTML = ''; }
+        }
+
         function spawnPartnerConfetti2026() {
+            clearTimeout(_partnerConfettiFadeTimer);
+            clearTimeout(_partnerConfettiClearTimer);
             const layer = document.getElementById('partner-confetti-layer');
             if (!layer) return;
+            layer.style.opacity = '1';
             layer.innerHTML = '';
             const colors = ['#0064FF','#03C75A','#FEE500','#f43f5e','#38bdf8','#ffffff'];
-            for (let i = 0; i < 64; i++) {
+            for (let i = 0; i < 56; i++) {
                 const c = document.createElement('div');
                 c.className = 'confetti-piece';
-                const sz = 9 + Math.random() * 11;
+                const sz = 9 + Math.random() * 10;
                 c.style.width = `${sz}px`; c.style.height = `${sz * 1.7}px`;
                 c.style.left = `${Math.random() * 100}%`;
                 c.style.top = `${-10 - Math.random() * 60}px`;
                 c.style.background = colors[i % colors.length];
-                c.style.animationDuration = `${1.8 + Math.random() * 2.0}s`;
-                c.style.animationDelay = `${Math.random() * 0.8}s`;
+                c.style.animationDuration = `${1.8 + Math.random() * 1.8}s`;
+                c.style.animationDelay = `${Math.random() * 0.6}s`;
                 layer.appendChild(c);
             }
+            // ★ 초반 5초간만 화려하게 뿌리고 자연스럽게 페이드아웃 종료 (글자·사진 시인성 100% 확보!)
+            _partnerConfettiFadeTimer = setTimeout(() => {
+                if (layer) layer.style.opacity = '0';
+            }, 4300);
+            _partnerConfettiClearTimer = setTimeout(() => {
+                if (layer) layer.innerHTML = '';
+            }, 5000);
         }
 
         function triggerPartnerShowcase2026() {
@@ -7329,7 +7358,7 @@
             STATE.finaleDrawing = true;
             STATE.finalePeelOpen = true;
 
-            // 파트너스 이미지 6장 백그라운드 프리로드
+            // 파트너스 이미지 8장 백그라운드 프리로드
             const pCfg = getPartner2026Config();
             Object.values(pCfg).forEach(v => { if (v) preloadImageAsset(v); });
 
@@ -7402,7 +7431,6 @@
                 renderPartnerSlide2026(nextIdx);
                 if (nextIdx === 2 || nextIdx === 3) {
                     SoundFX.win();
-                    spawnPartnerConfetti2026();
                 }
             } else {
                 closePartnerShowcase2026(true);
@@ -7410,6 +7438,7 @@
         }
 
         function closePartnerShowcase2026(activateBonusMode = false) {
+            clearPartnerConfetti2026();
             const pov = document.getElementById('partner-finale-overlay');
             if (pov) { pov.classList.add('hidden'); pov.classList.remove('flex'); }
             STATE.finalePartnerOpen = false;
@@ -8120,6 +8149,7 @@
             if (document.getElementById('admin-p26-toss-snack')) document.getElementById('admin-p26-toss-snack').value = p26.tossSnackImg || '';
             if (document.getElementById('admin-p26-toss-dyson')) document.getElementById('admin-p26-toss-dyson').value = p26.tossDysonImg || '';
             if (document.getElementById('admin-p26-naver')) document.getElementById('admin-p26-naver').value = p26.naverPrizeImg || '';
+            if (document.getElementById('admin-p26-naver-goods')) document.getElementById('admin-p26-naver-goods').value = p26.naverGoodsImg || '';
             if (document.getElementById('admin-p26-kakao-a1')) document.getElementById('admin-p26-kakao-a1').value = p26.kakaoAward1Img || '';
             if (document.getElementById('admin-p26-kakao-a2')) document.getElementById('admin-p26-kakao-a2').value = p26.kakaoAward2Img || '';
             if (document.getElementById('admin-p26-kakao-dyson')) document.getElementById('admin-p26-kakao-dyson').value = p26.kakaoDysonImg || '';
@@ -8971,6 +9001,7 @@
                     tossSnackImg: (document.getElementById('admin-p26-toss-snack')?.value || '').trim(),
                     tossDysonImg: (document.getElementById('admin-p26-toss-dyson')?.value || '').trim(),
                     naverPrizeImg: (document.getElementById('admin-p26-naver')?.value || '').trim(),
+                    naverGoodsImg: (document.getElementById('admin-p26-naver-goods')?.value || '').trim(),
                     kakaoAward1Img: (document.getElementById('admin-p26-kakao-a1')?.value || '').trim(),
                     kakaoAward2Img: (document.getElementById('admin-p26-kakao-a2')?.value || '').trim(),
                     kakaoDysonImg: (document.getElementById('admin-p26-kakao-dyson')?.value || '').trim()
