@@ -1932,11 +1932,38 @@
                 </div>
                 <div class="bg-amber-500/20 border border-amber-300/60 rounded-2xl p-3 text-xs text-amber-100 font-bold leading-relaxed">
                     진행 요원에게 이 화면을 보여주세요!<br>
-                    <b>진행 요원이 아래 확인 버튼을 누르면 행운권 1장이 차감됩니다.</b>
+                    <b>진행 요원이 비밀번호를 입력해야 행운권 1장이 차감됩니다.</b>
                 </div>
                 <button id="btn-mc-dart-admin-confirm" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-95 text-slate-950 font-black text-base shadow-xl border-2 border-white/60">
-                    👮 관리자 확인 완료 (행운권 1장 차감)
+                    👮 관리자 확인
                 </button>
+                <!-- ★ 관리자 전용 4자리 숫자 키패드 PIN 입력창 (1216 입력 시 즉시 차감!) -->
+                <div id="mc-dart-pin-box" class="hidden bg-slate-950/90 border-2 border-cyan-400/70 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-cyan-300">🔐 관리자 비밀번호 (4자리)</span>
+                        <button id="btn-mc-dart-pin-cancel" type="button" class="text-[11px] font-bold text-slate-400 underline">닫기</button>
+                    </div>
+                    <div id="mc-dart-pin-dots" class="flex items-center justify-center gap-3 py-1.5">
+                        <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
+                        <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
+                        <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
+                        <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-dpin="1" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">1</button>
+                        <button data-dpin="2" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">2</button>
+                        <button data-dpin="3" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">3</button>
+                        <button data-dpin="4" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">4</button>
+                        <button data-dpin="5" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">5</button>
+                        <button data-dpin="6" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">6</button>
+                        <button data-dpin="7" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">7</button>
+                        <button data-dpin="8" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">8</button>
+                        <button data-dpin="9" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">9</button>
+                        <button data-dpin="CLR" type="button" class="py-3 rounded-xl bg-slate-700 text-slate-200 font-black text-xs border border-white/15">초기화</button>
+                        <button data-dpin="0" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">0</button>
+                        <button data-dpin="DEL" type="button" class="py-3 rounded-xl bg-rose-600/80 text-white font-black text-base border border-white/15">⌫</button>
+                    </div>
+                </div>
                 <div id="mc-dart-confirm-err" class="text-xs font-bold text-rose-300 min-h-[14px]"></div>
             </div>
         </div>
@@ -2442,7 +2469,7 @@
             }
             const tLock = `${MQTT_PREFIX}/${channelKey}/lock`, tReq = `${MQTT_PREFIX}/${channelKey}/req`, tAck = `${MQTT_PREFIX}/${channelKey}/ack/${myClientId}`, tCmd = `${MQTT_PREFIX}/${channelKey}/cmd`, tState = `${MQTT_PREFIX}/${channelKey}/state`, tAdmin = `${MQTT_PREFIX}/${channelKey}/admin`;
 
-            let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, hasSeenActivePlays = false, currentHostGame = 'claw', hostPlayMode = 'event';
+            let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, hasSeenActivePlays = false, sessionCompletedDone = false, currentHostGame = 'claw', hostPlayMode = 'event';
             let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '', kujiMaxNum = 2000, kujiPeelOpen = false, kujiOpenedSet = new Set(), kujiAlertTimer = null;
             let kujiFreshEntry = true, kujiLastTypedAt = 0, kujiExpectingRandom = false;
             let hbTimer = null, claimTimeout = null, lastWinVibeCode = '', qClockTimer = null;
@@ -2493,6 +2520,7 @@
                 if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
                 if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
                 if (markCompleted) {
+                    sessionCompletedDone = true;
                     localStorage.setItem(localCooldownKey, JSON.stringify({ ts: Date.now(), empId: foundEmp?.empId || '' }));
                 }
                 if (connectedToHost) {
@@ -2698,6 +2726,15 @@
                 }
                 if (topic === tAck) {
                     clearTimeout(claimTimeout);
+                    // ★ 이미 게임이 정상 종료되어 창 닫기 화면(mc-done-view)에 있는 경우 뒤늦은 만료/쿨다운 패킷 무시!
+                    if (sessionCompletedDone) {
+                        if (msg.cooldownCleared) {
+                            sessionCompletedDone = false;
+                            localStorage.removeItem(localCooldownKey);
+                            requestClaimOrQueue();
+                        }
+                        return;
+                    }
                     if (msg.cooldownBlocked) {
                         clearPendingTx();
                         setStatus('🔒', '연속 참여 제한 안내', msg.reason || '다음 대기자 플레이 후 다시 참여해주세요.');
@@ -2709,6 +2746,12 @@
                         return;
                     }
                     if (msg.sessionExpired && !pendingTx) {
+                        // ★ 플레이 진행 중 마지막 판 종료로 PC가 세션을 닫은 경우 재접속 창 대신 감사/창닫기 화면 표시!
+                        if (sessionStarted && hasSeenActivePlays) {
+                            releaseAndLeave(true);
+                            showView('mc-done-view');
+                            return;
+                        }
                         connectedToHost = false; isActiveTurn = false; sessionStarted = false;
                         requestClaimOrQueue();
                         return;
@@ -3255,7 +3298,7 @@
                         return;
                     }
                     if (msg.cooldownBlocked) { setStatus('🔒', '연속 참여 제한 안내', msg.reason || '잠시 후 다시 참여해 주세요.'); return; }
-                    if (msg.triggerMobileConfirm) { document.getElementById('btn-mc-dart-admin-confirm')?.click(); return; }
+                    if (msg.triggerMobileConfirm) { executeDartDeduct(); return; }
                 }
             });
 
@@ -3289,8 +3332,64 @@
                 }
             });
 
+            const DART_STAFF_PIN = '1216';
             let currentDartReqId = '';
             let dartDeductingLock = false;
+            let dartPinBuf = '';
+
+            const renderDartPinDots = () => {
+                const dots = document.querySelectorAll('#mc-dart-pin-dots span');
+                dots.forEach((dot, idx) => {
+                    const filled = idx < dartPinBuf.length;
+                    dot.className = filled
+                        ? 'w-4 h-4 rounded-full border-2 border-cyan-300 bg-cyan-300 shadow-[0_0_10px_#22d3ee]'
+                        : 'w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent';
+                });
+            };
+
+            const resetDartPinUI = () => {
+                dartPinBuf = '';
+                renderDartPinDots();
+                document.getElementById('mc-dart-pin-box')?.classList.add('hidden');
+                const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
+                if (cBtn) { cBtn.classList.remove('hidden'); cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인'; }
+            };
+
+            const executeDartDeduct = async () => {
+                if (dartDeductingLock || !foundEmp || Number(foundEmp.tickets) < 1) return;
+                dartDeductingLock = true;
+                const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
+                const errEl = document.getElementById('mc-dart-confirm-err');
+                document.getElementById('mc-dart-pin-box')?.classList.add('hidden');
+                if (cBtn) { cBtn.classList.remove('hidden'); cBtn.disabled = true; cBtn.textContent = '⚡ 행운권 1장 차감 중...'; }
+                errEl.textContent = '';
+                if (!currentDartReqId) currentDartReqId = `DART_${zoneCode}_${foundEmp.empId}_${Date.now()}`;
+                try {
+                    const res = await SheetAPI.deductTickets(foundEmp.empId, 1, {
+                        gameLabel: isMale ? '다트챌린지(남자)' : '다트챌린지(여자)',
+                        ticketCode: `DART-${zoneCode}`
+                    }, currentDartReqId);
+                    if (!res.ok) {
+                        dartDeductingLock = false;
+                        currentDartReqId = '';
+                        errEl.textContent = res.error || '행운권이 부족하여 참여할 수 없습니다.';
+                        resetDartPinUI();
+                        return;
+                    }
+                    currentDartReqId = '';
+                    if (dartClockTimer) { clearInterval(dartClockTimer); dartClockTimer = null; }
+                    const updatedEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) };
+                    const usedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+                    localStorage.setItem(cdKey, JSON.stringify({ ts: Date.now(), empId: updatedEmp.empId }));
+                    Net.pub(tCmd, { type: 'DART_STAFF_CONFIRMED', clientId: myClientId, employee: updatedEmp, usedAt });
+                    navigator.vibrate?.([40, 25, 60]);
+                    showView('mc-done-view');
+                } catch (e) {
+                    dartDeductingLock = false;
+                    errEl.textContent = '통신 오류가 발생했습니다. 다시 시도해 주세요.';
+                    resetDartPinUI();
+                }
+            };
 
             // 1) 참가자: [다음] 클릭 -> 아직 차감하지 않고 소속·시간·예상 잔여 확인 화면으로 이동!
             document.getElementById('btn-mc-dart-use').addEventListener('click', () => {
@@ -3306,44 +3405,53 @@
                 dartClockTimer = setInterval(updT, 1000);
                 // ★ PC 다트 대시보드에도 현재 확인 대기 중인 참가자 + 동일 reqId 즉시 전달
                 Net.pub(tCmd, { type: 'DART_DEDUCTED', clientId: myClientId, reqId: currentDartReqId, employee: { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) }, usedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
-                const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
-                cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
+                resetDartPinUI();
                 showView('mc-dart-wait-view');
             });
 
-            // 2) 진행 요원(관리자): 확인 버튼 터치 시 비로소 행운권 1장 실제 차감 & 쿨다운 적용! (따닥 2중 차감 방지 락 + reqId 멱등성)
-            document.getElementById('btn-mc-dart-admin-confirm').addEventListener('click', async () => {
+            // 2) 진행 요원(관리자): [👮 관리자 확인] 클릭 -> 숫자 키패드 오픈 -> 4자리(1216) 입력 시 즉시 1장 차감!
+            document.getElementById('btn-mc-dart-admin-confirm').addEventListener('click', () => {
                 if (dartDeductingLock || !foundEmp || Number(foundEmp.tickets) < 1) return;
-                dartDeductingLock = true;
-                const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
-                const errEl = document.getElementById('mc-dart-confirm-err');
-                cBtn.disabled = true; cBtn.textContent = '⚡ 행운권 1장 차감 중...'; errEl.textContent = '';
-                if (!currentDartReqId) currentDartReqId = `DART_${zoneCode}_${foundEmp.empId}_${Date.now()}`;
-                try {
-                    const res = await SheetAPI.deductTickets(foundEmp.empId, 1, {
-                        gameLabel: isMale ? '다트챌린지(남자)' : '다트챌린지(여자)',
-                        ticketCode: `DART-${zoneCode}`
-                    }, currentDartReqId);
-                    if (!res.ok) {
-                        dartDeductingLock = false;
-                        currentDartReqId = '';
-                        errEl.textContent = res.error || '행운권이 부족하여 참여할 수 없습니다.';
-                        cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
-                        return;
+                dartPinBuf = '';
+                renderDartPinDots();
+                document.getElementById('mc-dart-confirm-err').textContent = '';
+                document.getElementById('btn-mc-dart-admin-confirm').classList.add('hidden');
+                document.getElementById('mc-dart-pin-box')?.classList.remove('hidden');
+            });
+
+            document.getElementById('btn-mc-dart-pin-cancel')?.addEventListener('click', () => {
+                document.getElementById('mc-dart-confirm-err').textContent = '';
+                resetDartPinUI();
+            });
+
+            document.querySelectorAll('[data-dpin]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (dartDeductingLock) return;
+                    const key = btn.dataset.dpin;
+                    const errEl = document.getElementById('mc-dart-confirm-err');
+                    navigator.vibrate?.(12);
+                    if (key === 'CLR') {
+                        dartPinBuf = '';
+                        errEl.textContent = '';
+                    } else if (key === 'DEL') {
+                        dartPinBuf = dartPinBuf.slice(0, -1);
+                        errEl.textContent = '';
+                    } else if (dartPinBuf.length < 4) {
+                        dartPinBuf += key;
+                        errEl.textContent = '';
                     }
-                    currentDartReqId = '';
-                    if (dartClockTimer) { clearInterval(dartClockTimer); dartClockTimer = null; }
-                    const updatedEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) };
-                    const usedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
-                    localStorage.setItem(cdKey, JSON.stringify({ ts: Date.now(), empId: updatedEmp.empId }));
-                    Net.pub(tCmd, { type: 'DART_STAFF_CONFIRMED', clientId: myClientId, employee: updatedEmp, usedAt });
-                    navigator.vibrate?.([40, 25, 60]);
-                    showView('mc-done-view');
-                } catch (e) {
-                    dartDeductingLock = false;
-                    errEl.textContent = '통신 오류가 발생했습니다. 다시 눌러주세요.';
-                    cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
-                }
+                    renderDartPinDots();
+                    if (dartPinBuf.length === 4) {
+                        if (dartPinBuf === DART_STAFF_PIN) {
+                            executeDartDeduct();
+                        } else {
+                            navigator.vibrate?.([50, 30, 50]);
+                            errEl.textContent = '❌ 관리자 비밀번호가 일치하지 않습니다.';
+                            dartPinBuf = '';
+                            setTimeout(renderDartPinDots, 180);
+                        }
+                    }
+                });
             });
 
             document.getElementById('btn-mc-retry').addEventListener('click', bootCheck);
@@ -3718,9 +3826,9 @@
                 setInterval(() => {
                     if (!APP.activeGame || !APP.isHost) return;
                     const now = Date.now();
-                    // ★ 잔여 횟수가 남아있는 유료 플레이 중에는 90초까지 연결 보호 (화면 잠깐 꺼짐 방어)
-                    const timeout1 = (APP.activeGame === 'kuji') ? 1800000 : (STATE.playsLeft > 0 ? 90000 : (APP.queueP1.length > 0 ? 20000 : 45000));
-                    const timeout2 = (DualSlot2P.state.playsLeft > 0) ? 90000 : (APP.queueP2.length > 0 ? 20000 : 45000);
+                    // ★ 유료 플레이 중 90초 보호 / 대기열에서 내 차례로 승격된 직후 화면 켜는 시간 60초 보장!
+                    const timeout1 = (APP.activeGame === 'kuji') ? 1800000 : (STATE.playsLeft > 0 ? 90000 : 60000);
+                    const timeout2 = (DualSlot2P.state.playsLeft > 0) ? 90000 : 60000;
                     if (APP.activeClient && now - APP.activeClient.lastSeen > timeout1) this.releaseSlotClient(1, '응답 시간 초과 자동 해제');
                     if (APP.playerCount === 2 && APP.activeClientP2 && now - APP.activeClientP2.lastSeen > timeout2) this.releaseSlotClient(2, '2P 응답 시간 초과 자동 해제');
                     this.publishLock(1); this.broadcastState(1);
@@ -3751,8 +3859,21 @@
                     const lastPaidCid = slot === 2 ? APP.lastPaidCidP2 : APP.lastPaidCidP1;
                     const isSameActive = activeCli && activeCli.clientId === msg.clientId;
                     const canResumePaid = !activeCli && lastPaidCid === msg.clientId && playsLeftVal > 0;
-                    const busyWindowMs = (APP.activeGame === 'kuji') ? 1800000 : (playsLeftVal > 0 ? 90000 : 45000);
+                    const busyWindowMs = (APP.activeGame === 'kuji') ? 1800000 : (playsLeftVal > 0 ? 90000 : 60000);
                     const isBusy = activeCli && !isSameActive && (Date.now() - activeCli.lastSeen < busyWindowMs);
+
+                    // ★ 대기열에서 내 차례로 승격된 뒤 화면을 껐다 켠 경우: 뒤에 대기자가 있어도 내 차례(관리자 확인 화면)를 100% 복구!
+                    if (isSameActive && playsLeftVal === 0 && activeCli.player && APP.activeGame !== 'kuji') {
+                        activeCli.lastSeen = Date.now();
+                        this.publishLock(slot); this.updateRemoteHUD(slot);
+                        Net.pub(T.ackPrefix + msg.clientId, {
+                            ok: true, promotedTurn: true,
+                            employee: activeCli.player, playCount: activeCli.playCount || 1,
+                            playMode: APP.selectedMode, gasUrl: SheetAPI.gasUrl, eventTitle: CONFIG.eventTitle,
+                            serverName: getCurrentServerLabel(slot), activeGame: APP.activeGame
+                        });
+                        return;
+                    }
 
                     if ((isSameActive || canResumePaid) && (playsLeftVal > 0 || APP.activeGame === 'kuji')) {
                         const resumedCli = activeCli || { clientId: msg.clientId, player: curPlayerVal, lastSeen: Date.now() };
@@ -7790,7 +7911,7 @@
                     registerPlayerCooldown(curCli.player?.empId, curCli.clientId, slot);
                     ServerSync.releaseSlotClient(slot, `${slot}P 플레이 종료 · 다음 대기자 호출`, true);
                 }
-            }, 1200);
+            }, 2200);
         }
 
         function showPrizeOverlayVisual(prize, ticketCode, playConfetti = true, slot = 1, winnerPerson = null, kujiOpt = null) {
