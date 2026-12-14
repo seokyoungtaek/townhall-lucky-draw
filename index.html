@@ -389,12 +389,16 @@
             border-right: 2px dashed rgba(15, 23, 42, 0.14);
         }
         .prize-overlay.kuji-wide-mode .prize-showcase-ring {
-            width: 100%; height: clamp(260px, 38vh, 420px); margin: 16px auto;
+            width: 100%; height: clamp(250px, 36vh, 400px); margin: 18px auto 14px;
         }
         .prize-overlay.kuji-wide-mode #reveal-prize-emoji { font-size: clamp(130px, 16vh, 190px); }
-        .prize-overlay.kuji-wide-mode #reveal-prize-desc-top { font-size: clamp(28px, 2.6vw, 44px); }
+        .prize-overlay.kuji-wide-mode #reveal-prize-desc-top {
+            font-size: clamp(22px, 2.0vw, 32px);
+            line-height: 1.38;
+        }
         .prize-overlay.kuji-wide-mode #reveal-prize-name {
-            font-size: clamp(30px, 2.9vw, 48px);
+            font-size: clamp(28px, 2.7vw, 44px);
+            line-height: 1.25;
             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
             word-break: keep-all; overflow-wrap: break-word; max-width: 100%;
         }
@@ -843,22 +847,22 @@
                             <div class="celebration-layout">
                                 <!-- 좌측(또는 랜덤뽑기 중앙): 등급 + 상단 대형 당첨 문구 + 초대형 경품 이미지 + 2줄 자동 줄바꿈 경품명 -->
                                 <div class="celebration-left">
-                                    <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white title-font text-2xl sm:text-3xl tracking-wide shadow-lg whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-xl sm:text-2xl tracking-tight shadow-lg whitespace-nowrap">
                                         <span>✨</span><span id="reveal-tier-badge">1등 당첨!</span><span>✨</span>
                                     </div>
-                                    <p id="reveal-prize-desc-top" class="hidden font-black text-2xl sm:text-3xl text-rose-600 tracking-tight leading-snug mt-3 w-full break-keep"></p>
+                                    <p id="reveal-prize-desc-top" class="hidden font-extrabold text-xl sm:text-2xl text-rose-600 tracking-tight leading-snug mt-4 w-full break-keep"></p>
                                     <div class="prize-showcase-ring">
                                         <img id="reveal-prize-img" class="hidden w-full h-full object-contain drop-shadow-[0_20px_32px_rgba(15,23,42,0.3)]" alt="">
                                         <span id="reveal-prize-emoji" class="text-[124px] leading-none drop-shadow-xl">👑</span>
                                     </div>
-                                    <h2 id="reveal-prize-name" class="title-font text-3xl sm:text-4xl text-slate-900 leading-snug w-full break-keep px-2">상품명</h2>
+                                    <h2 id="reveal-prize-name" class="font-black text-2xl sm:text-3xl text-slate-900 tracking-tight leading-snug w-full break-keep px-2">상품명</h2>
                                     <p id="reveal-prize-desc" class="text-sm font-bold text-rose-500 mt-1.5">당첨을 진심으로 축하드립니다!</p>
                                 </div>
 
                                 <!-- 우측(쿠지 와이드 전용): 이름 우측 위 도장 · 초대형 이름+팀명 · 누적 행운권 · 묻고 더블로! / 경품 확정! / 재추첨 -->
                                 <div id="reveal-kuji-right-col" class="celebration-right hidden">
                                     <div class="relative space-y-3 py-1">
-                                        <div id="reveal-stop-stamp" class="hidden absolute right-0 -top-2 z-20 px-5 py-2 rounded-2xl border-4 border-rose-600 bg-rose-500/95 text-white title-font text-2xl sm:text-3xl shadow-2xl pointer-events-none whitespace-nowrap">
+                                        <div id="reveal-stop-stamp" class="hidden absolute right-0 -top-2 z-20 px-5 py-2 rounded-2xl border-4 border-rose-600 bg-rose-500/95 text-white font-black text-xl sm:text-2xl tracking-tight shadow-2xl pointer-events-none whitespace-nowrap">
                                             🏆 수령 확정!!
                                         </div>
 
@@ -868,7 +872,7 @@
                                             <span>행운의 주인공</span>
                                         </div>
                                         <div class="flex items-center gap-4 flex-wrap">
-                                            <div id="reveal-winner-info" class="title-font text-5xl sm:text-6xl xl:text-7xl text-slate-900 leading-none whitespace-nowrap">🎉 김민수님</div>
+                                            <div id="reveal-winner-info" class="font-black text-4xl sm:text-5xl xl:text-6xl text-slate-900 tracking-tight leading-none whitespace-nowrap">🎉 김민수님</div>
                                             <span id="reveal-winner-dept" class="px-5 py-2 rounded-2xl bg-indigo-600 text-white font-black text-xl sm:text-2xl shadow-md whitespace-nowrap">경영기획팀</span>
                                         </div>
                                     </div>
@@ -876,8 +880,8 @@
                                     <!-- ★ [누적 행운권] 깔끔한 단일 강조 배너 -->
                                     <div id="reveal-kuji-tickets-card" class="rounded-3xl px-7 py-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-amber-400/85 shadow-xl text-white">
                                         <div class="flex items-center justify-between gap-4">
-                                            <div class="title-font text-2xl sm:text-3xl text-amber-300 tracking-wide whitespace-nowrap">🎟️ 누적 행운권</div>
-                                            <div id="reveal-stat-total" class="title-font text-6xl sm:text-7xl text-yellow-300 leading-none drop-shadow-[0_4px_16px_rgba(250,204,21,0.5)] whitespace-nowrap">50장</div>
+                                            <div class="font-extrabold text-xl sm:text-2xl text-amber-300 tracking-tight whitespace-nowrap">🎟️ 누적 행운권</div>
+                                            <div id="reveal-stat-total" class="font-black tabular-nums text-5xl sm:text-6xl text-yellow-300 tracking-tight leading-none drop-shadow-[0_4px_16px_rgba(250,204,21,0.5)] whitespace-nowrap">50장</div>
                                         </div>
                                         <div id="reveal-kuji-tickets-badge" class="hidden mt-3.5 pt-3 border-t border-white/15 text-center text-base font-black text-emerald-300"></div>
                                     </div>
@@ -885,13 +889,13 @@
                                     <!-- ★ 운명의 선택 3버튼: 묻고 더블로! / 경품 확정! / 재추첨 -->
                                     <div id="reveal-kuji-decision-box" class="space-y-3.5">
                                         <div class="grid grid-cols-2 gap-4">
-                                            <button id="btn-kuji-decision-go" type="button" class="py-6 px-3 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-sky-200 flex flex-col items-center justify-center">
-                                                <span class="title-font text-3xl sm:text-4xl leading-none whitespace-nowrap">🔥 묻고 더블로!</span>
-                                                <span id="btn-kuji-go-sub" class="text-sm sm:text-base font-black text-sky-100 mt-2.5 whitespace-nowrap">경품 포기 · 남은 49장 유지</span>
+                                            <button id="btn-kuji-decision-go" type="button" class="py-5 px-3 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-sky-200 flex flex-col items-center justify-center">
+                                                <span class="font-black text-2xl sm:text-3xl tracking-tight leading-none whitespace-nowrap">🔥 묻고 더블로!</span>
+                                                <span id="btn-kuji-go-sub" class="text-sm sm:text-base font-bold text-sky-100 mt-2.5 whitespace-nowrap">경품 포기 · 남은 49장 유지</span>
                                             </button>
-                                            <button id="btn-kuji-decision-stop" type="button" class="py-6 px-3 rounded-2xl bg-gradient-to-r from-rose-500 via-red-600 to-amber-500 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-yellow-200 flex flex-col items-center justify-center">
-                                                <span class="title-font text-3xl sm:text-4xl leading-none whitespace-nowrap">🏆 경품 확정!</span>
-                                                <span id="btn-kuji-stop-sub" class="text-sm sm:text-base font-black text-yellow-100 mt-2.5 whitespace-nowrap">수령 확정 · 남은 49장 소멸</span>
+                                            <button id="btn-kuji-decision-stop" type="button" class="py-5 px-3 rounded-2xl bg-gradient-to-r from-rose-500 via-red-600 to-amber-500 hover:brightness-110 active:scale-95 text-white shadow-xl border-2 border-yellow-200 flex flex-col items-center justify-center">
+                                                <span class="font-black text-2xl sm:text-3xl tracking-tight leading-none whitespace-nowrap">🏆 경품 확정!</span>
+                                                <span id="btn-kuji-stop-sub" class="text-sm sm:text-base font-bold text-yellow-100 mt-2.5 whitespace-nowrap">수령 확정 · 남은 49장 소멸</span>
                                             </button>
                                         </div>
                                         <button id="btn-kuji-decision-redraw" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-200/90 hover:bg-slate-300 active:scale-95 text-slate-700 font-black text-base border border-slate-300 flex items-center justify-center gap-2">
@@ -1041,7 +1045,7 @@
                     <div id="confetti-layer-p2" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
                     <div class="celebration-card">
                         <div class="celebration-inner">
-                            <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 text-white title-font text-2xl sm:text-3xl tracking-wide shadow-lg">
+                            <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 text-white font-black text-xl sm:text-2xl tracking-tight shadow-lg">
                                 <span>✨</span><span id="reveal-tier-badge-p2">1등 당첨!</span><span>✨</span>
                             </div>
                             <div id="reveal-winner-info-p2" class="hidden mt-2.5 text-lg sm:text-xl font-black text-indigo-700">🎉 이서연님 (프로덕트팀)</div>
@@ -1049,7 +1053,7 @@
                                 <img id="reveal-prize-img-p2" class="hidden w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)]" alt="">
                                 <span id="reveal-prize-emoji-p2" class="text-[110px] leading-none drop-shadow-xl">👑</span>
                             </div>
-                            <h2 id="reveal-prize-name-p2" class="title-font text-3xl sm:text-4xl text-slate-900 leading-tight">상품명</h2>
+                            <h2 id="reveal-prize-name-p2" class="font-black text-2xl sm:text-3xl text-slate-900 tracking-tight leading-snug">상품명</h2>
                             <p id="reveal-prize-desc-p2" class="text-sm font-bold text-rose-500 mt-1.5">당첨을 진심으로 축하드립니다!</p>
                             <button id="btn-close-reveal-p2" type="button" class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-base shadow-xl">
                                 확인 (계속하기)
