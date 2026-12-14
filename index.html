@@ -3193,15 +3193,18 @@
                 showView('mc-dart-wait-view');
             });
 
-            // 2) 진행 요원(관리자): 확인 버튼 터치 시 비로소 행운권 1장 실제 차감 & 쿨다운 적용!
+            // 2) 진행 요원(관리자): 확인 버튼 터치 시 비로소 행운권 1장 실제 차감 & 쿨다운 적용! (따닥 2중 차감 방지 락 추가)
+            let dartDeductingLock = false;
             document.getElementById('btn-mc-dart-admin-confirm').addEventListener('click', async () => {
-                if (!foundEmp || Number(foundEmp.tickets) < 1) return;
+                if (dartDeductingLock || !foundEmp || Number(foundEmp.tickets) < 1) return;
+                dartDeductingLock = true;
                 const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
                 const errEl = document.getElementById('mc-dart-confirm-err');
                 cBtn.disabled = true; cBtn.textContent = '⚡ 행운권 1장 차감 중...'; errEl.textContent = '';
                 try {
                     const res = await SheetAPI.deductTickets(foundEmp.empId, 1);
                     if (!res.ok) {
+                        dartDeductingLock = false;
                         errEl.textContent = res.error || '행운권이 부족하여 참여할 수 없습니다.';
                         cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
                         return;
@@ -3215,6 +3218,7 @@
                     navigator.vibrate?.([40, 25, 60]);
                     showView('mc-done-view');
                 } catch (e) {
+                    dartDeductingLock = false;
                     errEl.textContent = '통신 오류가 발생했습니다. 다시 눌러주세요.';
                     cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
                 }
@@ -7744,7 +7748,16 @@
             pending: { M: null, F: null },
             turnCount: { M: 0, F: 0 },
             cooldowns: {},
-            logs: [],
+            logs: (() => { try { return JSON.parse(localStorage.getItem('cj_dart_logs_v80') || '[]'); } catch (e) { return []; } })(),
+
+            renderLogStrip() {
+                const strip = document.getElementById('dart-log-strip');
+                if (!strip) return;
+                if (!this.logs.length) { strip.textContent = '아직 참여 내역이 없습니다.'; return; }
+                strip.innerHTML = this.logs.slice(0, 15).map(l =>
+                    `<span class="px-2.5 py-1 rounded-full ${l.z === 'M' ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200' : 'bg-rose-500/20 border-rose-400/40 text-rose-200'} border font-bold">[${l.usedAt}] ${l.z === 'M' ? '👨' : '👩'} ${l.name}님 (잔여 ${l.remain}장)</span>`
+                ).join('');
+            },
 
             open() {
                 this.isOpen = true;
@@ -7756,6 +7769,7 @@
                 this.renderQRs();
                 this.subscribeTopics();
                 this.renderZone('M'); this.renderZone('F');
+                this.renderLogStrip();
             },
 
             close() {
@@ -7833,12 +7847,9 @@
                     if (msg.clientId) this.cooldowns[`C_${msg.clientId}`] = { turn, ts: now };
 
                     this.logs.unshift({ z, name: msg.employee.name, dept: msg.employee.dept, usedAt: msg.usedAt || '', remain: msg.employee.tickets });
-                    const strip = document.getElementById('dart-log-strip');
-                    if (strip) {
-                        strip.innerHTML = this.logs.slice(0, 15).map(l =>
-                            `<span class="px-2.5 py-1 rounded-full ${l.z === 'M' ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200' : 'bg-rose-500/20 border-rose-400/40 text-rose-200'} border font-bold">[${l.usedAt}] ${l.z === 'M' ? '👨' : '👩'} ${l.name}님 (잔여 ${l.remain}장)</span>`
-                        ).join('');
-                    }
+                    if (this.logs.length > 50) this.logs.length = 50;
+                    try { localStorage.setItem('cj_dart_logs_v80', JSON.stringify(this.logs)); } catch (e) {}
+                    this.renderLogStrip();
                     if (this.pending[z]?.clientId === msg.clientId) {
                         this.pending[z] = null;
                         this.renderZone(z);
