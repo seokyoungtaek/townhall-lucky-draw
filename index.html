@@ -444,6 +444,9 @@
         .switch-action-btn:active, .switch-action-btn.pressed { transform: translateY(5px); box-shadow: 0 2px 0 #005712; }
         .switch-action-btn.stop-urgent { background: radial-gradient(circle at 35% 28%, #fef08a, #f59e0b 55%, #b45309); border-color: #fef9c3; box-shadow: 0 8px 0 #78350f, 0 0 28px rgba(250,204,21,0.95); animation: urgentPulse 0.4s ease-in-out infinite alternate; }
         @keyframes urgentPulse { 0% { transform: scale(1); } 100% { transform: scale(1.06); } }
+        @keyframes partnerSlideIn { 0% { opacity: 0; transform: translateY(22px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        .partner-slide-anim { animation: partnerSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .kakao-crown-glow { box-shadow: 0 0 36px rgba(254, 229, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.8); }
     </style>
 </head>
 <body>
@@ -688,6 +691,7 @@
                         <div class="shrink-0 flex items-center justify-between gap-1.5">
                             <button id="btn-kuji-back-lobby" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-black">← 로비</button>
                             <div class="flex items-center gap-1.5">
+                                <button id="btn-kuji-bonus-toggle" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/70 text-amber-200 text-[11px] font-black shadow transition">🎁 보너스</button>
                                 <button id="btn-finale-sync-sheet" type="button" class="px-2.5 py-1 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-black shadow">🔄 시트</button>
                                 <button id="btn-kuji-open-qr" type="button" class="px-2.5 py-1 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-[11px] font-black shadow">📱 QR</button>
                             </div>
@@ -831,6 +835,39 @@
                                 <button id="btn-close-hidden-finale" type="button" class="mt-2 px-10 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-black text-base transition">
                                     확인 (쿠지 화면으로 돌아가기)
                                 </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ★ 히든 번호 #2026 전용: 파트너스(토스·네이버·카카오) 감사 & 스페셜 보너스 뽑기 쇼케이스 모달 -->
+                    <div id="partner-finale-overlay" class="hidden absolute inset-0 z-[56] flex-col items-center justify-center p-4 sm:p-6 overflow-hidden" style="background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.28), rgba(10,12,32,0.96) 58%, #050714 100%);">
+                        <div class="sunburst-spin"></div>
+                        <div class="stage-spotlight-a"></div>
+                        <div class="stage-spotlight-b"></div>
+                        <div id="partner-confetti-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
+
+                        <div id="partner-finale-frame" class="relative z-10 w-[min(95vw,1440px)] max-h-[92dvh] rounded-[38px] p-[5px] bg-gradient-to-r from-sky-400 via-emerald-400 to-yellow-300 shadow-[0_35px_95px_rgba(0,0,0,0.88)] flex flex-col">
+                            <div class="rounded-[33px] px-6 sm:px-10 py-5 sm:py-7 bg-gradient-to-b from-slate-900 via-[#0d122b] to-slate-950 text-white flex flex-col gap-4 max-h-[90dvh] overflow-hidden">
+                                <!-- 상단 스텝 인디케이터 & 닫기 -->
+                                <div class="shrink-0 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/15">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button data-pslide="0" type="button" class="partner-step-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-black transition">01 · TOSS</button>
+                                        <button data-pslide="1" type="button" class="partner-step-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-black transition">02 · NAVER</button>
+                                        <button data-pslide="2" type="button" class="partner-step-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-black transition">03 · KAKAO 🏆</button>
+                                        <button data-pslide="3" type="button" class="partner-step-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-black transition">04 · BONUS DRAW ✨</button>
+                                    </div>
+                                    <button id="btn-close-partner-finale" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-rose-500/80 border border-white/20 text-white text-xs font-black transition">✕ 닫기</button>
+                                </div>
+
+                                <!-- 중앙 동적 슬라이드 무대 -->
+                                <div id="partner-slide-body" class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col items-center justify-center py-1"></div>
+
+                                <!-- 하단 이전 / 다음 / 보너스 뽑기 시작 네비게이션 -->
+                                <div class="shrink-0 flex items-center justify-between gap-3 pt-3 border-t border-white/15">
+                                    <button id="btn-partner-prev" type="button" class="px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black text-sm sm:text-base transition">◀ 이전</button>
+                                    <div id="partner-slide-counter" class="text-xs sm:text-sm font-black text-slate-400 tracking-widest">1 / 4 · 키보드 ← → 또는 Enter</div>
+                                    <button id="btn-partner-next" type="button" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm sm:text-base shadow-xl transition">다음 파트너스 ▶</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1354,6 +1391,17 @@
                                         <input id="admin-hidden-title" type="text" placeholder="피날레 타이틀 (예: 전 임직원 뮤지컬 티켓 1인 2매!)" class="w-full px-2 py-1 rounded-lg border text-xs font-bold bg-white">
                                         <input id="admin-hidden-image" type="text" placeholder="티켓 PNG 파일명/URL (예: musical_ticket.png)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-xs font-mono bg-white">
                                         <textarea id="admin-hidden-msg" rows="2" placeholder="전 임직원 대상 감사 멘트 (엔터로 줄바꿈 가능)" class="w-full px-2 py-1 rounded-lg border text-xs font-bold bg-white resize-none leading-snug"></textarea>
+                                    </div>
+                                    <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                                        <div class="font-black text-[11px] text-indigo-700">🤝 히든 번호 #2026 (토스·네이버·카카오 파트너스 사진)</div>
+                                        <div class="grid grid-cols-2 gap-1.5">
+                                            <input id="admin-p26-toss-snack" type="text" placeholder="토스 간식배포 사진 (예: toss_snack.png)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-[11px] font-mono bg-white">
+                                            <input id="admin-p26-toss-dyson" type="text" placeholder="토스 다이슨 사진 (예: toss_dyson.png)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-[11px] font-mono bg-white">
+                                            <input id="admin-p26-naver" type="text" placeholder="네이버 경품 사진 (예: naver_prize.png)" class="col-span-2 w-full px-2 py-1 rounded-lg border border-emerald-300 text-[11px] font-mono bg-white">
+                                            <input id="admin-p26-kakao-a1" type="text" placeholder="카카오 수상 사진1 (예: kakao_award1.png)" class="w-full px-2 py-1 rounded-lg border border-amber-300 text-[11px] font-mono bg-white">
+                                            <input id="admin-p26-kakao-a2" type="text" placeholder="카카오 수상 사진2 (예: kakao_award2.png)" class="w-full px-2 py-1 rounded-lg border border-amber-300 text-[11px] font-mono bg-white">
+                                            <input id="admin-p26-kakao-dyson" type="text" placeholder="카카오 다이슨3종 사진 (예: kakao_dyson.png)" class="col-span-2 w-full px-2 py-1 rounded-lg border border-amber-300 text-[11px] font-mono bg-white">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1939,6 +1987,14 @@
             hiddenTitle: '🎭 전 임직원 특별 선물 · 뮤지컬 티켓 1인 2매!',
             hiddenImage: 'musical_ticket.png',
             hiddenMessage: '2026년 한 해 동안 고생하신 모든 CJ메조미디어 × DXE 임직원 여러분께\n감사의 마음을 담아 전 임직원 뮤지컬 티켓(1인 2매)을 드립니다!',
+            partner2026: {
+                tossSnackImg: 'toss_snack.png',
+                tossDysonImg: 'toss_dyson.png',
+                naverPrizeImg: 'naver_prize.png',
+                kakaoAward1Img: 'kakao_award1.png',
+                kakaoAward2Img: 'kakao_award2.png',
+                kakaoDysonImg: 'kakao_dyson.png'
+            },
             servers: { S1: '1서버 · 메인홀 A', S2: '2서버 · 메인홀 B', S3: '3서버 · 라운지 C', S4: '4서버 · VIP 부스 D' },
             serverSettings: { S1: makeDefaultServerSetting(), S2: makeDefaultServerSetting(), S3: makeDefaultServerSetting(), S4: makeDefaultServerSetting() }
         };
@@ -2026,7 +2082,8 @@
             slipTargetX: -1.3, slipTargetZ: 1.1,
             chuteRollProgress: 0, chuteRollFinishing: false, pendingRollPrize: null, pendingRollImgPromise: null,
             lastPrize: null, lastTicketCode: '',
-            finalePrizeIdx: 0, finaleBoard: [], finaleSelectedNum: 1, finalePeelOpen: false, finaleDrawing: false, finaleWinners: [], finaleCurrentWinner: null
+            finalePrizeIdx: 0, finaleBonusMode: false, finalePartnerOpen: false, finalePartnerSlide: 0,
+            finaleBoard: [], finaleSelectedNum: 1, finalePeelOpen: false, finaleDrawing: false, finaleWinners: [], finaleCurrentWinner: null
         };
 
         const SPECTATOR_INTERP = { targetX: 1.0, targetY: 8.2, targetZ: 0.0, vx: 0, vy: 0, vz: 0, targetOpen: 0.52, gaugePos: 50, gaugeDir: 1, lastFinaleSig: '', lastRevealCode: '' };
@@ -2537,7 +2594,7 @@
                     sendCmd('KUJI_TYPING', '');
                     return;
                 }
-                const isHiddenPrefix = '2027'.startsWith(kujiNumStr);
+                const isHiddenPrefix = '2027'.startsWith(kujiNumStr) || '2026'.startsWith(kujiNumStr);
                 let n = Number(kujiNumStr);
                 if (!isHiddenPrefix && n > kujiMaxNum) {
                     n = kujiMaxNum;
@@ -2545,8 +2602,8 @@
                     showMobileKujiAlert(`ℹ️ 최대 번호는 ${kujiMaxNum}번입니다.`);
                 }
                 if (disp) disp.textContent = `#${kujiNumStr}`;
-                if (kujiNumStr === '2027') {
-                    if (tag) { tag.textContent = '✨ SPECIAL'; tag.className = 'text-[11px] font-black text-yellow-300 animate-pulse'; }
+                if (kujiNumStr === '2027' || kujiNumStr === '2026') {
+                    if (tag) { tag.textContent = kujiNumStr === '2026' ? '🤝 PARTNERS' : '✨ SPECIAL'; tag.className = 'text-[11px] font-black text-yellow-300 animate-pulse'; }
                 } else {
                     updateMobileKujiOpenStatus(n);
                 }
@@ -3033,7 +3090,7 @@
                     showMobileKujiAlert('🔢 먼저 뜯을 쿠지 번호를 입력하거나 랜덤을 눌러주세요!');
                     return;
                 }
-                if (kujiNumStr === '2027') {
+                if (kujiNumStr === '2027' || kujiNumStr === '2026') {
                     kujiFreshEntry = true;
                     navigator.vibrate?.([60, 30, 60, 30, 150]);
                     sendCmd('KUJI_PEEL', 1);
@@ -3688,7 +3745,7 @@
                         Net.pub(T.ackPrefix + msg.clientId, {
                             ok: true, queueMode: false, playMode: APP.selectedMode, gasUrl: SheetAPI.gasUrl,
                             eventTitle: CONFIG.eventTitle, serverName: getCurrentServerLabel(slot),
-                            activeGame: APP.activeGame, prizes: getActivePrizes(),
+                            activeGame: APP.activeGame, prizes: APP.activeGame === 'kuji' ? getVisibleKujiPrizes() : getActivePrizes(),
                             finalePrizeIdx: STATE.finalePrizeIdx, finaleTotal: STATE.finaleBoard.length
                         });
                     } else {
@@ -3895,14 +3952,14 @@
                         if (slot === 2) DualSlot2P.triggerAirShake();
                         else triggerAirShake();
                     } else if (slot === 1 && msg.type === 'KUJI_PRIZE') {
-                        STATE.finalePrizeIdx = Math.max(0, Math.min(getActivePrizes().length-1, Number(msg.value)||0)); renderFinaleKujiUI(); this.broadcastState(1);
+                        STATE.finalePrizeIdx = Math.max(0, Math.min(getVisibleKujiPrizes().length-1, Number(msg.value)||0)); renderFinaleKujiUI(); this.broadcastState(1);
                     } else if (slot === 1 && (msg.type === 'KUJI_TYPING' || msg.type === 'KUJI_NUM')) {
                         const rawStr = String(msg.value ?? '').replace(/[^0-9]/g, '');
                         STATE.finaleLiveInputStr = rawStr;
                         if (rawStr) {
-                            if ('2027'.startsWith(rawStr)) {
+                            if ('2027'.startsWith(rawStr) || '2026'.startsWith(rawStr)) {
                                 STATE.finaleLiveInputStr = rawStr;
-                                if (rawStr === '2027') STATE.finaleSelectedNum = 2027;
+                                if (rawStr === '2027' || rawStr === '2026') STATE.finaleSelectedNum = Number(rawStr);
                                 else if (Number(rawStr) <= (STATE.finaleBoard.length || 1)) STATE.finaleSelectedNum = Number(rawStr);
                             } else {
                                 const num = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(rawStr) || 1));
@@ -3912,12 +3969,13 @@
                             SoundFX.tick();
                         }
                         renderFinaleKujiUI(true);
-                        if (rawStr && rawStr !== '2027') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                        if (rawStr && rawStr !== '2027' && rawStr !== '2026') scrollKujiBoardToNum(STATE.finaleSelectedNum);
                         this.broadcastState(1);
                     } else if (slot === 1 && msg.type === 'KUJI_RANDOM') {
                         runKujiRandomSpin();
                     } else if (slot === 1 && msg.type === 'KUJI_PEEL') {
-                        if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
+                        if (STATE.finalePartnerOpen) advancePartnerShowcase2026();
+                        else if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
                         else if (STATE.phase === 'KUJI_DECISION') showToast('🔥 묻고 더블로! 또는 🏆 경품 확정! 버튼을 선택해 주세요!', 'warn');
                         else if (STATE.phase === 'REVEALING') closePrizeReveal();
                         else if (STATE.finalePeelOpen) closeFinalePeelModal();
@@ -4019,6 +4077,7 @@
                         lobbyLogoLeftSize: CONFIG.lobbyLogoLeftSize, lobbyLogoRightSize: CONFIG.lobbyLogoRightSize,
                         kujiFormula: CONFIG.kujiFormula,
                         hiddenTitle: CONFIG.hiddenTitle, hiddenImage: CONFIG.hiddenImage, hiddenMessage: CONFIG.hiddenMessage,
+                        partner2026: CONFIG.partner2026,
                         titleColor: CONFIG.titleColor, titleSize: CONFIG.titleSize,
                         brandColor: CONFIG.brandColor, brandSize: CONFIG.brandSize,
                         bgmOn: CONFIG.bgmOn, sfxOn: CONFIG.sfxOn
@@ -4189,7 +4248,7 @@
                     wonPrizeObj: (STATE.phase === 'REVEALING' || STATE.phase === 'KUJI_DECISION') ? STATE.lastPrize : null,
                     revealCode: STATE.lastTicketCode || '',
                     kujiDecision: STATE.phase === 'KUJI_DECISION' ? STATE.kujiPendingDecision : null,
-                    prizes: getActivePrizes('kuji'),
+                    prizes: getVisibleKujiPrizes(),
                     kujiError: STATE.lastKujiError || '',
                     finalePrizeIdx: STATE.finalePrizeIdx, finaleSelectedNum: STATE.finaleSelectedNum, finaleTotal: STATE.finaleBoard.length,
                     finalePeelOpen: STATE.finalePeelOpen, finaleCurrentWinner: STATE.finaleCurrentWinner,
@@ -6609,9 +6668,64 @@
             ServerSync.broadcastState(1);
         }
 
+        function isKujiBonusPrize(p) {
+            return String(p?.tier || '').trim().indexOf('보너스') !== -1;
+        }
+
+        function getVisibleKujiPrizes() {
+            const all = getActivePrizes('kuji');
+            if (!all.length) return [];
+            if (STATE.finaleBonusMode) {
+                const bonusOnly = all.filter(isKujiBonusPrize);
+                return bonusOnly.length ? bonusOnly : all;
+            }
+            const normalOnly = all.filter(p => !isKujiBonusPrize(p));
+            return normalOnly.length ? normalOnly : all;
+        }
+
+        function updateKujiBonusToggleUI() {
+            const btn = document.getElementById('btn-kuji-bonus-toggle');
+            if (btn) {
+                if (STATE.finaleBonusMode) {
+                    btn.textContent = '✨ 보너스 ON';
+                    btn.className = 'px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 border border-white text-[11px] font-black shadow-lg animate-pulse transition';
+                } else {
+                    btn.textContent = '🎁 보너스';
+                    btn.className = 'px-2.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/70 text-amber-200 text-[11px] font-black shadow transition';
+                }
+            }
+            const liveBox = document.getElementById('finale-live-prize-box');
+            if (liveBox) {
+                liveBox.style.borderColor = STATE.finaleBonusMode ? 'rgba(244, 63, 94, 0.95)' : 'rgba(251, 191, 36, 0.55)';
+                liveBox.style.boxShadow = STATE.finaleBonusMode ? '0 0 28px rgba(244, 63, 94, 0.45)' : '';
+            }
+        }
+
+        function toggleKujiBonusMode(forceState = null) {
+            if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
+            const nextMode = (typeof forceState === 'boolean') ? forceState : !STATE.finaleBonusMode;
+            if (nextMode) {
+                const bonusList = getActivePrizes('kuji').filter(isKujiBonusPrize);
+                if (bonusList.length === 0) {
+                    showToast('⚠️ 통합 관리자 > 피날레 쿠지 경품에서 등급에 "보너스"를 적은 경품을 추가해 주세요!', 'warn');
+                    return;
+                }
+            }
+            STATE.finaleBonusMode = nextMode;
+            STATE.finalePrizeIdx = 0;
+            _lastKujiPrizeRenderSig = '';
+            ensureValidKujiPrizeSelection();
+            updateKujiBonusToggleUI();
+            renderFinaleKujiUI();
+            SoundFX.airShake();
+            showToast(nextMode ? '✨ 스페셜 보너스 경품 모드로 전환되었습니다!' : '🏆 일반 피날레 쿠지 경품 모드로 돌아왔습니다.', 'super');
+            ServerSync.broadcastState(1);
+        }
+
         function ensureValidKujiPrizeSelection() {
-            const prizes = getActivePrizes('kuji');
+            const prizes = getVisibleKujiPrizes();
             if (!prizes.length) return;
+            if (STATE.finalePrizeIdx >= prizes.length) STATE.finalePrizeIdx = 0;
             const cur = prizes[STATE.finalePrizeIdx];
             if (!cur || Number(cur.stock ?? 0) <= 0) {
                 const nextAvail = prizes.findIndex(p => Number(p.stock ?? 0) > 0);
@@ -6621,7 +6735,7 @@
 
         function slideKujiPrize(delta) {
             if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
-            const prizes = getActivePrizes('kuji');
+            const prizes = getVisibleKujiPrizes();
             if (!prizes.length) return;
             STATE.finalePrizeIdx = (STATE.finalePrizeIdx + delta + prizes.length) % prizes.length;
             SoundFX.tick();
@@ -6711,6 +6825,7 @@
         function isKujiTopTierPrize(prize) {
             if (prize?.peelMode === 'cinematic') return true;
             if (prize?.peelMode === 'speed') return false;
+            if (isKujiBonusPrize(prize)) return true;
             const t = String(prize?.tier || '').trim();
             if (/^[123]등/.test(t) || /^(1|2|3|S|A|대상|특상|1st|2nd|3rd)/i.test(t)) return true;
             if (/^[4-9]|^\d{2,}등/.test(t)) return false;
@@ -6719,9 +6834,10 @@
 
         let _lastKujiPrizeRenderSig = '', _lastKujiWinnersRenderCnt = -1;
         function renderFinaleKujiUI(popLiveNum = false) {
-            const prizes = getActivePrizes('kuji');
+            updateKujiBonusToggleUI();
+            const prizes = getVisibleKujiPrizes();
             const titleEl = document.getElementById('kuji-panel-event-title');
-            if (titleEl) titleEl.textContent = CONFIG.gameTitles?.kuji || '피날레 이치방 쿠지';
+            if (titleEl) titleEl.textContent = STATE.finaleBonusMode ? '✨ 스페셜 보너스 쿠지' : (CONFIG.gameTitles?.kuji || '피날레 이치방 쿠지');
 
             // 1. 경품 쇼케이스 (경품이 바뀌었을 때만 이미지 DOM 갱신해 랙/깜빡임 제거)
             if (prizes.length > 0) {
@@ -6731,7 +6847,7 @@
                 const stock = Math.max(0, Number(cur.stock ?? 0));
                 const soldOut = stock <= 0;
                 const isTop = isKujiTopTierPrize(cur);
-                const prizeSig = `${safeIdx}_${cur.tier}_${cur.name}_${cur.image}_${cur.emoji}_${stock}_${cur.desc}`;
+                const prizeSig = `${STATE.finaleBonusMode?1:0}_${safeIdx}_${cur.tier}_${cur.name}_${cur.image}_${cur.emoji}_${stock}_${cur.desc}`;
 
                 if (prizeSig !== _lastKujiPrizeRenderSig) {
                     _lastKujiPrizeRenderSig = prizeSig;
@@ -7012,14 +7128,311 @@
             ServerSync.broadcastState(1);
         }
 
+        // ★ 히든 번호 #2026 전용: 토스 · 네이버 · 카카오 파트너스 감사 & 스페셜 보너스 뽑기 쇼케이스!
+        function getPartner2026Config() {
+            return { ...DEFAULT_CONFIG.partner2026, ...(CONFIG.partner2026 || {}) };
+        }
+
+        function buildPartnerPhotoCard(imgVal, caption, fallbackEmoji, borderClass = 'border-white/25', tall = false) {
+            const src = resolveImgSrc(imgVal);
+            const hClass = tall ? 'h-[32vh] min-h-[210px] max-h-[340px]' : 'h-[28vh] min-h-[185px] max-h-[300px]';
+            const inner = src
+                ? `<img src="${src}" alt="${caption}" class="w-full h-full object-contain rounded-2xl drop-shadow-xl" onerror="this.outerHTML='<div class=\\'flex flex-col items-center justify-center h-full text-slate-400 gap-2\\'><span class=\\'text-6xl\\'>${fallbackEmoji}</span><span class=\\'text-xs font-mono\\'>${imgVal || '이미지 파일 없음'}</span></div>'">`
+                : `<div class="flex flex-col items-center justify-center h-full text-slate-400 gap-2"><span class="text-6xl">${fallbackEmoji}</span></div>`;
+            return `
+                <div class="rounded-3xl bg-slate-950/75 border-2 ${borderClass} p-3 flex flex-col gap-2.5 shadow-2xl overflow-hidden">
+                    <div class="${hClass} w-full rounded-2xl bg-black/40 flex items-center justify-center overflow-hidden p-2">
+                        ${inner}
+                    </div>
+                    <div class="text-center text-sm sm:text-base font-black text-white px-2 pb-1 truncate">${caption}</div>
+                </div>`;
+        }
+
+        function renderPartnerSlide2026(slideIdx) {
+            const safeIdx = Math.max(0, Math.min(3, Number(slideIdx) || 0));
+            STATE.finalePartnerSlide = safeIdx;
+            const pCfg = getPartner2026Config();
+            const body = document.getElementById('partner-slide-body');
+            const frame = document.getElementById('partner-finale-frame');
+            const prevBtn = document.getElementById('btn-partner-prev');
+            const nextBtn = document.getElementById('btn-partner-next');
+            const counter = document.getElementById('partner-slide-counter');
+
+            const frameGradients = [
+                'from-blue-500 via-sky-400 to-cyan-300',
+                'from-emerald-500 via-green-400 to-lime-300',
+                'from-yellow-300 via-amber-400 to-orange-400',
+                'from-rose-500 via-amber-300 to-purple-500'
+            ];
+            if (frame) {
+                frame.className = `relative z-10 w-[min(95vw,1440px)] max-h-[92dvh] rounded-[38px] p-[5px] bg-gradient-to-r ${frameGradients[safeIdx]} shadow-[0_35px_95px_rgba(0,0,0,0.88)] flex flex-col`;
+            }
+
+            document.querySelectorAll('.partner-step-tab').forEach(btn => {
+                const idx = Number(btn.dataset.pslide);
+                const active = idx === safeIdx;
+                btn.className = active
+                    ? 'partner-step-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white text-slate-950 shadow-lg scale-105 transition'
+                    : 'partner-step-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white/10 hover:bg-white/20 text-slate-300 border border-white/15 transition';
+            });
+
+            if (prevBtn) {
+                prevBtn.disabled = safeIdx === 0;
+                prevBtn.style.opacity = safeIdx === 0 ? '0.35' : '1';
+            }
+            if (counter) counter.textContent = `${safeIdx + 1} / 4 · 키보드 ← → 또는 Enter`;
+
+            let html = '';
+            if (safeIdx === 0) {
+                // Slide 1: TOSS
+                if (nextBtn) nextBtn.textContent = '다음: NAVER ▶';
+                html = `
+                    <div class="partner-slide-anim w-full space-y-5 text-center">
+                        <div class="space-y-2">
+                            <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#0064FF] text-white font-black text-sm sm:text-base tracking-widest shadow-lg">
+                                <span>💙</span><span>SPECIAL PARTNER 01 · TOSS (토스)</span>
+                            </div>
+                            <h2 class="title-font text-3xl sm:text-5xl text-white leading-tight drop-shadow">
+                                토스 <span class="text-sky-300">연말 기업행사 특별 지원!</span>
+                            </h2>
+                            <p class="text-base sm:text-xl font-bold text-sky-100/90 max-w-4xl mx-auto break-keep">
+                                올해 임직원 여러분의 당 충전을 책임져준 <span class="text-yellow-300">간식 배포 지원</span>에 이어,<br class="hidden sm:inline">
+                                연말 타운홀을 빛내줄 <span class="text-cyan-300">다이슨 스페셜 경품</span>까지 아낌없이 지원해 주셨습니다!
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-5xl mx-auto">
+                            ${buildPartnerPhotoCard(pCfg.tossSnackImg, '🍪 올해 임직원 간식 배포 지원', '🍪', 'border-sky-400/70', true)}
+                            ${buildPartnerPhotoCard(pCfg.tossDysonImg, '🎁 연말 럭키드로우 · 다이슨 경품 지원', '💨', 'border-cyan-300/70', true)}
+                        </div>
+                    </div>`;
+            } else if (safeIdx === 1) {
+                // Slide 2: NAVER
+                if (nextBtn) nextBtn.textContent = '다음: KAKAO 🏆 ▶';
+                html = `
+                    <div class="partner-slide-anim w-full space-y-5 text-center">
+                        <div class="space-y-2">
+                            <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-[#03C75A] text-slate-950 font-black text-sm sm:text-base tracking-widest shadow-lg">
+                                <span>💚</span><span>SPECIAL PARTNER 02 · NAVER (네이버)</span>
+                            </div>
+                            <h2 class="title-font text-3xl sm:text-5xl text-white leading-tight drop-shadow">
+                                2026 네이버 <span class="text-emerald-300">아웃스탠딩 파트너스 부문 시상!</span>
+                            </h2>
+                            <p class="text-base sm:text-xl font-bold text-emerald-100/90 max-w-4xl mx-auto break-keep">
+                                2026년 아웃스탠딩 파트너스 부문 수상에 따른 <span class="text-yellow-300">수상금</span>과 함께,<br class="hidden sm:inline">
+                                임직원 여러분을 위한 <span class="text-emerald-300">노트북 가방 · 우산 경품(랜덤 뽑기 지원)</span>으로 함께해 주셨습니다!
+                            </p>
+                        </div>
+                        <div class="max-w-3xl mx-auto">
+                            ${buildPartnerPhotoCard(pCfg.naverPrizeImg, '🏆 아웃스탠딩 파트너스 수상금 & 경품(노트북가방 · 우산) 지원', '🎒', 'border-emerald-400/80', true)}
+                        </div>
+                    </div>`;
+            } else if (safeIdx === 2) {
+                // Slide 3: KAKAO (2년 연속 프리미어 파트너 1등상 강력 강조!)
+                if (nextBtn) nextBtn.textContent = '✨ 스페셜 보너스 라인업 공개! ▶';
+                html = `
+                    <div class="partner-slide-anim w-full space-y-4 text-center">
+                        <div class="space-y-2">
+                            <div class="inline-flex flex-wrap items-center justify-center gap-2">
+                                <span class="px-5 py-1.5 rounded-full bg-[#FEE500] text-slate-950 font-black text-sm sm:text-base tracking-widest kakao-crown-glow">
+                                    💛 SPECIAL PARTNER 03 · KAKAO (카카오)
+                                </span>
+                                <span class="px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 font-black text-sm sm:text-base tracking-wider shadow-xl animate-bounce">
+                                    👑 2년 연속 1등상 수상!!
+                                </span>
+                            </div>
+                            <h2 class="title-font text-3xl sm:text-5xl text-white leading-tight drop-shadow">
+                                2026 카카오 파트너스 어워즈<br>
+                                <span class="bg-gradient-to-r from-yellow-200 via-amber-300 to-yellow-400 bg-clip-text text-transparent">🏆 2년 연속 프리미어 파트너 1등상!</span>
+                            </h2>
+                            <p class="text-base sm:text-lg font-bold text-amber-100/95 max-w-4xl mx-auto break-keep">
+                                작년에 이어 올해도 당당히 <span class="text-yellow-300 underline decoration-wavy underline-offset-4">2년 연속 1등상</span>의 영예를 안았습니다! 👏<br class="hidden sm:inline">
+                                뜻깊은 수상과 함께 스페셜 경품 <span class="text-amber-300">다이슨 3종 세트</span>를 지원해 주셨습니다!
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-6xl mx-auto">
+                            ${buildPartnerPhotoCard(pCfg.kakaoAward1Img, '🏆 2년 연속 프리미어 파트너 1등상 (1)', '🏆', 'border-yellow-300/80', false)}
+                            ${buildPartnerPhotoCard(pCfg.kakaoAward2Img, '👑 2년 연속 프리미어 파트너 1등상 (2)', '👑', 'border-amber-400/80', false)}
+                            ${buildPartnerPhotoCard(pCfg.kakaoDysonImg, '✨ 스페셜 경품 지원 · 다이슨 3종 세트', '🎁', 'border-rose-400/80', false)}
+                        </div>
+                    </div>`;
+            } else {
+                // Slide 4: SPECIAL BONUS DRAW 안내 (다이슨 온풍기 3 / 헤어드라이기 3 / 에어랩 2)
+                if (nextBtn) nextBtn.textContent = '🎁 스페셜 보너스 뽑기 바로 시작! →';
+                const regBonus = getActivePrizes('kuji').filter(isKujiBonusPrize);
+                const findBonusImg = (kw) => {
+                    const hit = regBonus.find(p => String(p.name || '').indexOf(kw) !== -1 && p.image);
+                    return hit ? resolveImgSrc(hit.image) : '';
+                };
+                const bonusCards = [
+                    { emoji: '🔥', name: '다이슨 온풍기', qty: '3명', sub: '따뜻한 겨울을 책임질 프리미엄 온풍기', img: findBonusImg('온풍기'), grad: 'from-orange-500/30 to-rose-600/20 border-orange-300/75' },
+                    { emoji: '💨', name: '다이슨 헤어드라이기', qty: '3명', sub: '초고속 프리미엄 헤어 케어', img: findBonusImg('드라이'), grad: 'from-sky-500/30 to-indigo-600/20 border-sky-300/75' },
+                    { emoji: '✨', name: '다이슨 에어랩', qty: '2명', sub: '모두가 꿈꾸는 워너비 스타일러', img: findBonusImg('에어랩'), grad: 'from-fuchsia-500/30 to-amber-500/20 border-fuchsia-300/75' }
+                ];
+                html = `
+                    <div class="partner-slide-anim w-full space-y-6 text-center">
+                        <div class="space-y-2">
+                            <div class="inline-flex items-center gap-2 px-6 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 font-black text-sm sm:text-base tracking-widest shadow-xl">
+                                <span>🎉</span><span>THANKS TO TOSS · NAVER · KAKAO</span><span>🎉</span>
+                            </div>
+                            <h2 class="title-font text-4xl sm:text-6xl bg-gradient-to-r from-yellow-200 via-amber-300 to-rose-300 bg-clip-text text-transparent leading-tight drop-shadow">
+                                스페셜 보너스 뽑기 OPEN!!
+                            </h2>
+                            <p class="text-base sm:text-xl font-bold text-slate-200 break-keep">
+                                파트너사의 아낌없는 지원으로 준비된 <span class="text-yellow-300">총 8대의 다이슨 스페셜 보너스 경품!</span><br>
+                                지금 바로 피날레 쿠지 <span class="text-amber-300">[🎁 보너스]</span> 무대에서 행운의 주인공을 추첨합니다!
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+                            ${bonusCards.map(c => `
+                                <div class="rounded-3xl bg-gradient-to-b ${c.grad} border-2 p-5 flex flex-col items-center justify-between gap-3 shadow-2xl">
+                                    <span class="px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-sm shadow">SPECIAL BONUS · ${c.qty}</span>
+                                    <div class="h-36 sm:h-44 w-full flex items-center justify-center my-1">
+                                        ${c.img
+                                            ? `<img src="${c.img}" alt="${c.name}" class="max-h-full max-w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]" style="animation: gentleFloat 3.4s ease-in-out infinite;" onerror="this.outerHTML='<span class=\\'text-7xl\\'>${c.emoji}</span>'">`
+                                            : `<span class="text-7xl sm:text-8xl drop-shadow-2xl" style="animation: gentleFloat 3.4s ease-in-out infinite;">${c.emoji}</span>`}
+                                    </div>
+                                    <div>
+                                        <div class="title-font text-2xl sm:text-3xl text-white">${c.name}</div>
+                                        <div class="text-xs sm:text-sm font-bold text-slate-300 mt-1">${c.sub}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            if (body) body.innerHTML = html;
+        }
+
+        function spawnPartnerConfetti2026() {
+            const layer = document.getElementById('partner-confetti-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            const colors = ['#0064FF','#03C75A','#FEE500','#f43f5e','#38bdf8','#ffffff'];
+            for (let i = 0; i < 64; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti-piece';
+                const sz = 9 + Math.random() * 11;
+                c.style.width = `${sz}px`; c.style.height = `${sz * 1.7}px`;
+                c.style.left = `${Math.random() * 100}%`;
+                c.style.top = `${-10 - Math.random() * 60}px`;
+                c.style.background = colors[i % colors.length];
+                c.style.animationDuration = `${1.8 + Math.random() * 2.0}s`;
+                c.style.animationDelay = `${Math.random() * 0.8}s`;
+                layer.appendChild(c);
+            }
+        }
+
+        function triggerPartnerShowcase2026() {
+            if (STATE.finaleDrawing) return;
+            SoundFX.init();
+            STATE.finaleDrawing = true;
+            STATE.finalePeelOpen = true;
+
+            // 파트너스 이미지 6장 백그라운드 프리로드
+            const pCfg = getPartner2026Config();
+            Object.values(pCfg).forEach(v => { if (v) preloadImageAsset(v); });
+
+            const ov = document.getElementById('finale-peel-overlay');
+            const stage = document.getElementById('kuji-split-stage');
+            const flash = document.getElementById('kuji-flash-bang');
+            const statusEl = document.getElementById('finale-stage-status');
+            const bannerEl = document.getElementById('finale-peel-prize-banner');
+            const numL = document.getElementById('finale-slot-number-l'), numR = document.getElementById('finale-slot-number-r');
+            const scrL = document.getElementById('finale-scramble-name-l'), scrR = document.getElementById('finale-scramble-name-r');
+
+            if (bannerEl) bannerEl.textContent = '🤝 2026 PARTNERS SPECIAL BONUS 🤝';
+            if (numL) numL.textContent = '#2026';
+            if (numR) numR.textContent = '#2026';
+            if (stage) stage.classList.remove('charging', 'zipping', 'ripping');
+            if (flash) flash.classList.remove('boom');
+            if (statusEl) statusEl.textContent = '✨ TOSS · NAVER · KAKAO 스페셜 파트너스 무대가 열립니다!!';
+            if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+
+            SoundFX.setTension(true);
+            clearInterval(_kujiScrambleTimer);
+            if (stage) stage.classList.add('charging');
+            if (scrL) scrL.textContent = '💙 TOSS · 💚 NAVER · 💛 KAKAO';
+            if (scrR) scrR.textContent = '💙 TOSS · 💚 NAVER · 💛 KAKAO';
+
+            const notes = ['C4','E4','G4','A4','C5','E5','G5','C6'];
+            [0, 150, 300, 450, 590, 720, 840, 960].forEach((ms, i) => {
+                setTimeout(() => SoundFX.mono(notes[i], '16n'), ms);
+            });
+
+            setTimeout(() => {
+                if (statusEl) statusEl.textContent = '⚡ 2026 스페셜 보너스 스테이지 오픈!!';
+                if (stage) stage.classList.add('zipping');
+                SoundFX.tear();
+            }, 980);
+
+            setTimeout(() => {
+                if (scrL) scrL.textContent = '🎁 BONUS STAGE!! 🎁';
+                if (scrR) scrR.textContent = '🎁 BONUS STAGE!! 🎁';
+                if (stage) { stage.classList.remove('charging', 'zipping'); stage.classList.add('ripping'); }
+                SoundFX.polyPlay(['C5','E5','G5','C6'], '4n');
+                setTimeout(() => { if (flash) flash.classList.add('boom'); }, 200);
+            }, 1520);
+
+            setTimeout(() => {
+                if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+                if (stage) stage.classList.remove('charging', 'zipping', 'ripping');
+                if (flash) flash.classList.remove('boom');
+                SoundFX.setTension(false);
+                SoundFX.win();
+
+                STATE.finalePeelOpen = false;
+                STATE.finaleDrawing = false;
+                STATE.finalePartnerOpen = true;
+                STATE.finalePartnerSlide = 0;
+
+                renderPartnerSlide2026(0);
+                spawnPartnerConfetti2026();
+                const pov = document.getElementById('partner-finale-overlay');
+                if (pov) { pov.classList.remove('hidden'); pov.classList.add('flex'); }
+                ServerSync.broadcastState(1);
+            }, 1920);
+        }
+
+        function advancePartnerShowcase2026() {
+            if (!STATE.finalePartnerOpen) return;
+            if (STATE.finalePartnerSlide < 3) {
+                SoundFX.tick();
+                const nextIdx = STATE.finalePartnerSlide + 1;
+                renderPartnerSlide2026(nextIdx);
+                if (nextIdx === 2 || nextIdx === 3) {
+                    SoundFX.win();
+                    spawnPartnerConfetti2026();
+                }
+            } else {
+                closePartnerShowcase2026(true);
+            }
+        }
+
+        function closePartnerShowcase2026(activateBonusMode = false) {
+            const pov = document.getElementById('partner-finale-overlay');
+            if (pov) { pov.classList.add('hidden'); pov.classList.remove('flex'); }
+            STATE.finalePartnerOpen = false;
+            if (activateBonusMode) {
+                const hasBonus = getActivePrizes('kuji').some(isKujiBonusPrize);
+                if (hasBonus) toggleKujiBonusMode(true);
+                else showToast('🎁 보너스 뽑기 준비! 관리자에서 등급에 "보너스"를 적은 경품을 등록하면 바로 진행됩니다.', 'super');
+            }
+            ServerSync.broadcastState(1);
+        }
+
         // ★ 1~3등: 3-Stage 시네마틱 절취선 뜯기 모션 유지 / 4등 이하: 시간 텀 없이 즉시 메인 당첨 모달 오픈!
         function triggerFinalePeelSelected() {
             if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
+            if (STATE.finaleLiveInputStr === '2026' || STATE.finaleSelectedNum === 2026) {
+                triggerPartnerShowcase2026();
+                return;
+            }
             if (STATE.finaleLiveInputStr === '2027' || STATE.finaleSelectedNum === 2027) {
                 triggerHiddenFinale2027();
                 return;
             }
-            const prizes = getActivePrizes('kuji');
+            const prizes = getVisibleKujiPrizes();
             const curPrize = prizes[STATE.finalePrizeIdx] || prizes[0];
             if (!curPrize || Number(curPrize.stock ?? 0) <= 0) {
                 showToast('⚠️ 선택한 경품의 재고가 모두 소진되었습니다! 다른 경품을 선택해 주세요.', 'warn');
@@ -7703,6 +8116,13 @@
             if (document.getElementById('admin-hidden-title')) document.getElementById('admin-hidden-title').value = CONFIG.hiddenTitle || DEFAULT_CONFIG.hiddenTitle;
             if (document.getElementById('admin-hidden-image')) document.getElementById('admin-hidden-image').value = CONFIG.hiddenImage ?? 'musical_ticket.png';
             if (document.getElementById('admin-hidden-msg')) document.getElementById('admin-hidden-msg').value = CONFIG.hiddenMessage || DEFAULT_CONFIG.hiddenMessage;
+            const p26 = getPartner2026Config();
+            if (document.getElementById('admin-p26-toss-snack')) document.getElementById('admin-p26-toss-snack').value = p26.tossSnackImg || '';
+            if (document.getElementById('admin-p26-toss-dyson')) document.getElementById('admin-p26-toss-dyson').value = p26.tossDysonImg || '';
+            if (document.getElementById('admin-p26-naver')) document.getElementById('admin-p26-naver').value = p26.naverPrizeImg || '';
+            if (document.getElementById('admin-p26-kakao-a1')) document.getElementById('admin-p26-kakao-a1').value = p26.kakaoAward1Img || '';
+            if (document.getElementById('admin-p26-kakao-a2')) document.getElementById('admin-p26-kakao-a2').value = p26.kakaoAward2Img || '';
+            if (document.getElementById('admin-p26-kakao-dyson')) document.getElementById('admin-p26-kakao-dyson').value = p26.kakaoDysonImg || '';
             document.getElementById('admin-logo-left').value = CONFIG.logoLeft || 'logo_cj.png';
             document.getElementById('admin-logo-left-sz').value = CONFIG.logoLeftSize || 170;
             document.getElementById('admin-logo-right').value = CONFIG.logoRight || 'logo_dxe.png';
@@ -8205,6 +8625,7 @@
             document.getElementById('btn-close-reveal-p2')?.addEventListener('click', () => DualSlot2P.closeReveal());
 
             document.getElementById('btn-kuji-back-lobby')?.addEventListener('click', exitToLobby);
+            document.getElementById('btn-kuji-bonus-toggle')?.addEventListener('click', () => toggleKujiBonusMode());
             document.getElementById('btn-kuji-open-qr')?.addEventListener('click', () => openQrModal(null, null, 1));
             document.getElementById('btn-kuji-slide-prev')?.addEventListener('click', () => slideKujiPrize(-1));
             document.getElementById('btn-kuji-slide-next')?.addEventListener('click', () => slideKujiPrize(1));
@@ -8217,6 +8638,14 @@
             document.getElementById('btn-kuji-decision-redraw')?.addEventListener('click', handleKujiDecisionRedraw);
             document.getElementById('btn-kuji-close-done')?.addEventListener('click', closePrizeReveal);
             document.getElementById('btn-close-hidden-finale')?.addEventListener('click', closeHiddenFinale2027);
+            document.getElementById('btn-close-partner-finale')?.addEventListener('click', () => closePartnerShowcase2026(false));
+            document.getElementById('btn-partner-prev')?.addEventListener('click', () => {
+                if (STATE.finalePartnerSlide > 0) { SoundFX.tick(); renderPartnerSlide2026(STATE.finalePartnerSlide - 1); }
+            });
+            document.getElementById('btn-partner-next')?.addEventListener('click', advancePartnerShowcase2026);
+            document.querySelectorAll('.partner-step-tab').forEach(btn => {
+                btn.addEventListener('click', () => { SoundFX.tick(); renderPartnerSlide2026(Number(btn.dataset.pslide) || 0); });
+            });
 
             // 1) PC 전광판(#finale-selected-num) 직접 클릭하여 타이핑 입력
             const kujiNumInput = document.getElementById('finale-selected-num');
@@ -8226,9 +8655,9 @@
                     const raw = kujiNumInput.value.replace(/[^0-9]/g, '').slice(0, 4);
                     kujiNumInput.value = raw;
                     STATE.finaleLiveInputStr = raw;
-                    if (raw === '2027') {
-                        STATE.finaleSelectedNum = 2027;
-                    } else if (raw && !'2027'.startsWith(raw)) {
+                    if (raw === '2027' || raw === '2026') {
+                        STATE.finaleSelectedNum = Number(raw);
+                    } else if (raw && !'2027'.startsWith(raw) && !'2026'.startsWith(raw)) {
                         const n = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(raw) || 1));
                         STATE.finaleSelectedNum = n;
                     } else if (raw && Number(raw) <= (STATE.finaleBoard.length || 1)) {
@@ -8236,26 +8665,33 @@
                     }
                     SoundFX.tick();
                     renderFinaleKujiUI(false);
-                    if (raw && raw !== '2027') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                    if (raw && raw !== '2027' && raw !== '2026') scrollKujiBoardToNum(STATE.finaleSelectedNum);
                 });
                 kujiNumInput.addEventListener('keydown', e => {
                     e.stopPropagation();
                     if (e.key === 'Enter') {
                         e.preventDefault();
                         kujiNumInput.blur();
-                        if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
+                        if (STATE.finalePartnerOpen) advancePartnerShowcase2026();
+                        else if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
                         else if (STATE.phase === 'REVEALING') closePrizeReveal();
                         else triggerFinalePeelSelected();
                     }
                 });
             }
 
-            // 2) 화면 아무 곳에서나 한글/영문/넘패드 무관하게 바로 숫자키 2027 + Enter 입력
+            // 2) 화면 아무 곳에서나 한글/영문/넘패드 무관하게 바로 숫자키 2026 / 2027 + Enter 입력
             let pcKujiBuf = '', pcKujiBufTimer = null;
             window.addEventListener('keydown', e => {
                 if (APP.activeGame !== 'kuji' || !APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
                 if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
                 if (!document.getElementById('admin-modal').classList.contains('hidden') || !document.getElementById('pin-modal').classList.contains('hidden')) return;
+                if (STATE.finalePartnerOpen) {
+                    if (e.key === 'Escape') { closePartnerShowcase2026(false); return; }
+                    if (e.key === 'ArrowRight' || e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); advancePartnerShowcase2026(); return; }
+                    if (e.key === 'ArrowLeft' && STATE.finalePartnerSlide > 0) { e.preventDefault(); SoundFX.tick(); renderPartnerSlide2026(STATE.finalePartnerSlide - 1); return; }
+                    return;
+                }
                 if (e.key === 'Escape' && STATE.finaleHiddenOpen) { closeHiddenFinale2027(); return; }
 
                 const codeDigit = e.code.match(/^(?:Digit|Numpad)([0-9])$/)?.[1] || (/^[0-9]$/.test(e.key) ? e.key : null);
@@ -8265,12 +8701,12 @@
                     if (pcKujiBuf.length >= 4) pcKujiBuf = '';
                     pcKujiBuf += codeDigit;
                     STATE.finaleLiveInputStr = pcKujiBuf;
-                    if (pcKujiBuf === '2027') STATE.finaleSelectedNum = 2027;
-                    else if (!'2027'.startsWith(pcKujiBuf)) STATE.finaleSelectedNum = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(pcKujiBuf) || 1));
+                    if (pcKujiBuf === '2027' || pcKujiBuf === '2026') STATE.finaleSelectedNum = Number(pcKujiBuf);
+                    else if (!'2027'.startsWith(pcKujiBuf) && !'2026'.startsWith(pcKujiBuf)) STATE.finaleSelectedNum = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(pcKujiBuf) || 1));
                     else if (Number(pcKujiBuf) <= (STATE.finaleBoard.length || 1)) STATE.finaleSelectedNum = Number(pcKujiBuf);
                     SoundFX.tick();
                     renderFinaleKujiUI(true);
-                    if (pcKujiBuf !== '2027') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                    if (pcKujiBuf !== '2027' && pcKujiBuf !== '2026') scrollKujiBoardToNum(STATE.finaleSelectedNum);
                     pcKujiBufTimer = setTimeout(() => { pcKujiBuf = ''; }, 3500);
                 } else if (e.key === 'Backspace' && pcKujiBuf) {
                     e.preventDefault();
@@ -8531,6 +8967,14 @@
                 if (document.getElementById('admin-hidden-title')) CONFIG.hiddenTitle = document.getElementById('admin-hidden-title').value.trim() || DEFAULT_CONFIG.hiddenTitle;
                 if (document.getElementById('admin-hidden-image')) CONFIG.hiddenImage = document.getElementById('admin-hidden-image').value.trim();
                 if (document.getElementById('admin-hidden-msg')) CONFIG.hiddenMessage = document.getElementById('admin-hidden-msg').value.trim() || DEFAULT_CONFIG.hiddenMessage;
+                CONFIG.partner2026 = {
+                    tossSnackImg: (document.getElementById('admin-p26-toss-snack')?.value || '').trim(),
+                    tossDysonImg: (document.getElementById('admin-p26-toss-dyson')?.value || '').trim(),
+                    naverPrizeImg: (document.getElementById('admin-p26-naver')?.value || '').trim(),
+                    kakaoAward1Img: (document.getElementById('admin-p26-kakao-a1')?.value || '').trim(),
+                    kakaoAward2Img: (document.getElementById('admin-p26-kakao-a2')?.value || '').trim(),
+                    kakaoDysonImg: (document.getElementById('admin-p26-kakao-dyson')?.value || '').trim()
+                };
                 CONFIG.logoLeft = document.getElementById('admin-logo-left').value.trim() || 'logo_cj.png';
                 CONFIG.logoLeftSize = Math.max(60, Math.min(320, Number(document.getElementById('admin-logo-left-sz').value) || 170));
                 CONFIG.logoRight = document.getElementById('admin-logo-right').value.trim() || 'logo_dxe.png';
