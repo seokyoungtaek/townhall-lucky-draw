@@ -2649,7 +2649,7 @@
                         if (msg.eventTitle) document.getElementById('mc-event-title').textContent = msg.eventTitle;
                         if (msg.serverName) document.getElementById('mc-conn-server-label').textContent = `${msg.serverName} · ${isQueueMode ? '대기열 접수' : '1:1 연결'}`;
                         if (hbTimer) clearInterval(hbTimer);
-                        hbTimer = setInterval(() => sendCmd('HEARTBEAT'), 3000);
+                        hbTimer = setInterval(() => sendCmd('HEARTBEAT', inQueueWaiting ? 1 : 0), 3000);
 
                         document.getElementById('mc-queue-mode-banner').classList.toggle('hidden', !isQueueMode);
 
@@ -2824,7 +2824,7 @@
             Net.connect(() => {
                 Net.sub(tLock); Net.sub(tAck); Net.sub(tState); Net.sub(tAdmin);
                 if (!connectedToHost) setTimeout(requestClaimOrQueue, 300);
-                else sendCmd('HEARTBEAT');
+                else sendCmd('HEARTBEAT', inQueueWaiting ? 1 : 0);
             });
             document.getElementById('btn-mc-retry').addEventListener('click', requestClaimOrQueue);
             document.getElementById('btn-mc-leave-auth').addEventListener('click', () => { releaseAndLeave(false); setStatus('👋', '연결을 종료했습니다', '다시 참여하려면 아래 버튼을 눌러주세요.'); });
@@ -3084,7 +3084,7 @@
                     return;
                 }
                 if (connectedToHost) {
-                    sendCmd('HEARTBEAT');
+                    sendCmd('HEARTBEAT', inQueueWaiting ? 1 : 0);
                     if (pendingTx) sendStartWithRetry(pendingTx);
                 } else if (currentHostGame === 'kuji' && Net.connected) {
                     Net.pub(tReq, { type: 'HELLO', clientId: myClientId, ts: Date.now() });
@@ -3190,7 +3190,6 @@
 
             let currentDartReqId = '';
             let dartDeductingLock = false;
-            let currentDartReqId = '';
 
             // 1) 참가자: [다음] 클릭 -> 아직 차감하지 않고 소속·시간·예상 잔여 확인 화면으로 이동!
             document.getElementById('btn-mc-dart-use').addEventListener('click', () => {
@@ -3204,8 +3203,8 @@
                 updT();
                 if (dartClockTimer) clearInterval(dartClockTimer);
                 dartClockTimer = setInterval(updT, 1000);
-                // ★ PC 다트 대시보드에도 현재 확인 대기 중인 참가자 즉시 표시
-                Net.pub(tCmd, { type: 'DART_DEDUCTED', clientId: myClientId, employee: { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) }, usedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
+                // ★ PC 다트 대시보드에도 현재 확인 대기 중인 참가자 + 동일 reqId 즉시 전달
+                Net.pub(tCmd, { type: 'DART_DEDUCTED', clientId: myClientId, reqId: currentDartReqId, employee: { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) }, usedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
                 const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
                 cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
                 showView('mc-dart-wait-view');
@@ -3342,7 +3341,7 @@
             try {
                 const res = await Promise.race([
                     SheetAPI.getConfig(),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4500))
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))
                 ]);
                 if (!res || !res.ok) return;
                 if (res.mqttSigHash) SheetAPI.mqttSigHash = res.mqttSigHash;
@@ -3778,7 +3777,17 @@
                         return;
                     }
                     curActiveCli.lastSeen = Date.now();
-                    if (msg.type === 'HEARTBEAT') { this.publishLock(slot); return; }
+                    if (msg.type === 'HEARTBEAT') {
+                        if (msg.value === 1 && curActiveCli.player) {
+                            Net.pub(T.ackPrefix + curActiveCli.clientId, {
+                                ok: true, promotedTurn: true,
+                                employee: curActiveCli.player, playCount: curActiveCli.playCount || 1,
+                                playMode: APP.selectedMode, activeGame: APP.activeGame
+                            });
+                        }
+                        this.publishLock(slot);
+                        return;
+                    }
                     if (msg.type === 'COMPLETE_SESSION') {
                         registerPlayerCooldown(curActiveCli.player?.empId, curActiveCli.clientId, slot);
                         this.releaseSlotClient(slot, `${slot}P 플레이 완료`, true);
@@ -3940,7 +3949,7 @@
                     return;
                 }
                 const nextItem = queueArr.shift();
-                const newCli = { clientId: nextItem.clientId, player: nextItem.employee, lastSeen: Date.now() };
+                const newCli = { clientId: nextItem.clientId, player: nextItem.employee, playCount: nextItem.playCount || 1, lastSeen: Date.now() };
                 if (slot === 2) APP.activeClientP2 = newCli; else APP.activeClient = newCli;
 
                 const chKey = slot === 2 ? APP.channelKeyP2 : APP.channelKey;
@@ -7979,7 +7988,7 @@
                     btn.disabled = true;
                     btn.textContent = '⚡ 행운권 1장 차감 확인 중...';
                 }
-                // ★ 2) 만약 참가자가 폰 화면을 껐거나 이탈해 1.8초 내에 응답이 없으면, PC가 동일한 reqId(멱등키)로 직접 차감 후 즉시 다음 참가자 대기 상태로 전환! (데드락 0%)
+                // ★ 2) 만약 참가자가 폰 화면을 껐거나 이탈해 4초 내에 응답이 없으면, PC가 동일한 reqId(멱등키)로 직접 차감 후 즉시 다음 참가자 대기 상태로 전환! (데드락 0%)
                 setTimeout(async () => {
                     if (this.pending[z] && this.pending[z].clientId === p.clientId) {
                         try {
@@ -8002,7 +8011,7 @@
                         SoundFX.tick();
                     }
                     if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
-                }, 1800);
+                }, 4000);
             },
 
             clearCooldowns() {
