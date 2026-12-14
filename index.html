@@ -1181,6 +1181,7 @@
                 <div class="flex items-center gap-2">
                     <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black">1회 참여 = 행운권 1장 차감 · 대기열 없음</span>
                     <button id="btn-dart-clear-cd" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black">♻️ 재참여 쿨다운 해제</button>
+                    <button id="btn-dart-clear-logs" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-black">🗑️ 로그 초기화</button>
                 </div>
             </header>
 
@@ -8639,6 +8640,13 @@
                 this.cooldowns = {};
                 ['M', 'F'].forEach(z => Net.pub(`${MQTT_PREFIX}/event_DART_${z}/admin`, { type: 'CLEAR_COOLDOWN', ts: Date.now() }));
                 alert('♻️ 다트 챌린지 재참여 쿨다운 제한이 모두 해제되었습니다!');
+            },
+
+            clearLogs() {
+                if (!confirm('하단 다트 챌린지 확인 로그를 모두 비우시겠습니까?')) return;
+                this.logs = [];
+                localStorage.removeItem('cj_dart_logs_v80');
+                this.renderLogStrip();
             }
         };
 
@@ -8651,6 +8659,7 @@
             document.getElementById('btn-dart-confirm-M')?.addEventListener('click', () => DartChallenge.confirmZone('M'));
             document.getElementById('btn-dart-confirm-F')?.addEventListener('click', () => DartChallenge.confirmZone('F'));
             document.getElementById('btn-dart-clear-cd')?.addEventListener('click', () => DartChallenge.clearCooldowns());
+            document.getElementById('btn-dart-clear-logs')?.addEventListener('click', () => DartChallenge.clearLogs());
             ['M', 'F'].forEach(z => {
                 document.getElementById(`btn-dart-cp-${z}`)?.addEventListener('click', () => {
                     copyTextReliable(ServerSync.getQrUrlForChannel(`event_DART_${z}`));
