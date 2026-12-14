@@ -2205,6 +2205,8 @@
                     server,
                     game,
                     ts: Date.now(),
+                    sigHash: this.mqttSigHash || '',
+                    adminToken: this.adminToken || '',
                     stocks: prizes.map(p => ({ id: p.id || '', name: p.name || '', stock: Math.max(0, Number(p.stock) || 0) }))
                 });
                 if (useBeacon && navigator.sendBeacon) {
