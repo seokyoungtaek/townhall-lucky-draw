@@ -5466,7 +5466,8 @@
                         STATE.turnTimeLeft = 0; STATE.turnTimerActive = false; lastWarnSec = 6;
                         showToast(`⏱️ ${limit}초 제한 시간 종료! 집게 자동 하강!`, 'warn');
                         STATE.playsLeft = Math.max(0, STATE.playsLeft - 1); updateStageHUD();
-                        STATE.gaugeBonus = 0; STATE.phase = 'DROPPING'; SoundFX.drop(); targetClawOpenAngle = 0.78; ServerSync.broadcastState(1);
+                        STATE.gaugeBonus = 0; STATE.grabbedCapsule = null; STATE.willSlip = false; STATE.slipTriggered = false;
+                        STATE.phase = 'DROPPING'; SoundFX.drop(); targetClawOpenAngle = 0.78; ServerSync.broadcastState(1);
                     }
                 }
                 if (STATE.introClawActive && !STATE.waitingCapsulesSettle) {
@@ -6284,6 +6285,7 @@
                             if (this.state.turnTimeLeft <= 0) {
                                 this.state.turnTimeLeft = 0; this.state.turnTimerActive = false;
                                 this.state.playsLeft = Math.max(0, this.state.playsLeft - 1); this.updateHUD();
+                                this.state.gaugeBonus = 0; this.state.grabbedCapsule = null; this.state.willSlip = false; this.state.slipTriggered = false;
                                 this.state.phase = 'DROPPING'; SoundFX.drop(); this.targetClawOpenAngle = 0.76; ServerSync.broadcastState(2);
                             }
                         }
@@ -7971,6 +7973,11 @@
                 const p = this.pending[z];
                 document.getElementById(`dart-idle-${z}`).classList.toggle('hidden', Boolean(p));
                 document.getElementById(`dart-active-${z}`).classList.toggle('hidden', !p);
+                const btn = document.getElementById(`btn-dart-confirm-${z}`);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '✅ 관리자 확인 완료 (다음 참가자 받기)';
+                }
                 if (!p) return;
                 document.getElementById(`dart-name-${z}`).textContent = `${p.employee.name}님`;
                 document.getElementById(`dart-meta-${z}`).textContent = `${p.employee.dept} · 지꾸 아이디 ${p.employee.empId}`;
@@ -7983,34 +7990,46 @@
                 // 1) 우선 모바일에 확인 신호 전송
                 Net.pub(`${MQTT_PREFIX}/event_DART_${z}/ack/${p.clientId}`, { ok: true, triggerMobileConfirm: true });
                 const btn = document.getElementById(`btn-dart-confirm-${z}`);
-                const prevTxt = btn ? btn.textContent : '✅ 관리자 확인 완료 (다음 참가자 받기)';
                 if (btn) {
                     btn.disabled = true;
                     btn.textContent = '⚡ 행운권 1장 차감 확인 중...';
                 }
-                // ★ 2) 만약 참가자가 폰 화면을 껐거나 이탈해 4초 내에 응답이 없으면, PC가 동일한 reqId(멱등키)로 직접 차감 후 즉시 다음 참가자 대기 상태로 전환! (데드락 0%)
+                // ★ 2) 만약 참가자가 폰 화면을 껐거나 이탈해 4초 내에 응답이 없으면, PC가 동일한 reqId(멱등키)로 직접 차감 후 전환 (실패 시 허위 완료 차단)
                 setTimeout(async () => {
-                    if (this.pending[z] && this.pending[z].clientId === p.clientId) {
-                        try {
-                            const res = await SheetAPI.deductTickets(p.employee.empId, 1, {
-                                gameLabel: z === 'M' ? '다트챌린지(남자)' : '다트챌린지(여자)',
-                                ticketCode: `DART-${z}`
-                            }, p.reqId);
-                            const updatedEmp = res?.employee || p.employee;
-                            this.turnCount[z]++;
-                            const now = Date.now(), turn = this.turnCount[z];
-                            if (updatedEmp.empId) this.cooldowns[`E_${String(updatedEmp.empId).toUpperCase()}`] = { turn, ts: now };
-                            if (p.clientId) this.cooldowns[`C_${p.clientId}`] = { turn, ts: now };
-                            this.logs.unshift({ z, name: updatedEmp.name, dept: updatedEmp.dept, usedAt: p.usedAt || '', remain: updatedEmp.tickets });
-                            if (this.logs.length > 50) this.logs.length = 50;
-                            try { localStorage.setItem('cj_dart_logs_v80', JSON.stringify(this.logs)); } catch (e) {}
-                            this.renderLogStrip();
-                        } catch (e) {}
+                    if (!this.pending[z] || this.pending[z].reqId !== p.reqId) return;
+                    try {
+                        const res = await SheetAPI.deductTickets(p.employee.empId, 1, {
+                            gameLabel: z === 'M' ? '다트챌린지(남자)' : '다트챌린지(여자)',
+                            ticketCode: `DART-${z}`
+                        }, p.reqId);
+                        if (!res || !res.ok) {
+                            alert(`⚠️ 다트 행운권 차감 실패: ${res?.error || '시트 응답 오류'}\n다시 확인 버튼을 눌러주세요.`);
+                            if (this.pending[z] && this.pending[z].reqId === p.reqId && btn) {
+                                btn.disabled = false;
+                                btn.textContent = '✅ 관리자 확인 완료 (다음 참가자 받기)';
+                            }
+                            return;
+                        }
+                        if (!this.pending[z] || this.pending[z].reqId !== p.reqId) return;
+                        const updatedEmp = res.employee || p.employee;
+                        this.turnCount[z]++;
+                        const now = Date.now(), turn = this.turnCount[z];
+                        if (updatedEmp.empId) this.cooldowns[`E_${String(updatedEmp.empId).toUpperCase()}`] = { turn, ts: now };
+                        if (p.clientId) this.cooldowns[`C_${p.clientId}`] = { turn, ts: now };
+                        this.logs.unshift({ z, name: updatedEmp.name, dept: updatedEmp.dept, usedAt: p.usedAt || '', remain: updatedEmp.tickets });
+                        if (this.logs.length > 50) this.logs.length = 50;
+                        try { localStorage.setItem('cj_dart_logs_v80', JSON.stringify(this.logs)); } catch (e) {}
+                        this.renderLogStrip();
                         this.pending[z] = null;
                         this.renderZone(z);
                         SoundFX.tick();
+                    } catch (e) {
+                        alert('⚠️ 다트 행운권 차감 통신 오류! 다시 확인 버튼을 눌러주세요.');
+                        if (this.pending[z] && this.pending[z].reqId === p.reqId && btn) {
+                            btn.disabled = false;
+                            btn.textContent = '✅ 관리자 확인 완료 (다음 참가자 받기)';
+                        }
                     }
-                    if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
                 }, 4000);
             },
 
