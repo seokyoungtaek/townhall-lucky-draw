@@ -2024,7 +2024,8 @@
             gaugePos: 50, gaugeDir: 1, gaugeBonus: 0,
             grabbedCapsule: null, grabbedIsSpecial: false, willSlip: false, slipY: 0, slipTriggered: false,
             slipTargetX: -1.3, slipTargetZ: 1.1,
-            chuteRollProgress: 0, lastPrize: null, lastTicketCode: '',
+            chuteRollProgress: 0, chuteRollFinishing: false, pendingRollPrize: null, pendingRollImgPromise: null,
+            lastPrize: null, lastTicketCode: '',
             finalePrizeIdx: 0, finaleBoard: [], finaleSelectedNum: 1, finalePeelOpen: false, finaleDrawing: false, finaleWinners: [], finaleCurrentWinner: null
         };
 
@@ -4391,6 +4392,7 @@
             document.getElementById('game-view-claw').classList.toggle('hidden', g !== 'claw');
             document.getElementById('game-view-kuji').classList.toggle('hidden', g !== 'kuji');
             document.getElementById('hud-timer-pill').classList.toggle('hidden', g !== 'claw');
+            preloadAllActivePrizeImages();
             if (g === 'claw') { if (!renderer) init3D(); else spawnHybridCapsules(getActiveGameSettings().capsuleCount); onResize(); }
             else if (g === 'kuji') initFinaleKujiBoard();
             updateStageHUD();
@@ -4506,6 +4508,30 @@
             return chosen;
         }
 
+        const _preloadedImgCache = new Map();
+        function preloadImageAsset(rawUrl) {
+            const src = resolveImgSrc(rawUrl);
+            if (!src) return Promise.resolve(null);
+            if (_preloadedImgCache.has(src)) return _preloadedImgCache.get(src);
+            const p = new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    if (img.decode) img.decode().catch(() => {}).finally(() => resolve(src));
+                    else resolve(src);
+                };
+                img.onerror = () => resolve(null);
+                img.src = src;
+                if (img.complete && img.naturalWidth > 0) {
+                    if (img.decode) img.decode().catch(() => {}).finally(() => resolve(src));
+                    else resolve(src);
+                }
+            });
+            _preloadedImgCache.set(src, p);
+            return p;
+        }
+        function preloadAllActivePrizeImages() {
+            getActivePrizes().forEach(p => { if (p?.image) preloadImageAsset(p.image); });
+        }
         function pickPrizeForCapsuleType(isSpecial) { return pickPrizeWithStock(Boolean(isSpecial)); }
 
         function triggerAirShake() {
@@ -5358,11 +5384,21 @@
                 if (APP.isHost) {
                     STATE.chuteRollProgress += dt * 0.58; ServerSync.broadcastFastClaw();
                     if (STATE.chuteRollProgress >= 1.0) {
-                        document.getElementById('chute-cam-banner').classList.add('hidden'); document.getElementById('chute-flash').style.opacity = '0';
-                        if (chuteRimMesh) chuteRimMesh.material.color.setHex((INTERIOR_THEMES[getActiveGameSettings().interiorTheme] || INTERIOR_THEMES.underwater).led);
-                        const c = document.getElementById('canvas-container'); updateFixedCamera(c.clientWidth, c.clientHeight);
-                        triggerWinFlow(pickPrizeForCapsuleType(STATE.grabbedIsSpecial), '스크린랜덤뽑기', 1);
-                        return;
+                        if (!STATE.chuteRollFinishing) {
+                            STATE.chuteRollFinishing = true;
+                            const chosenPrize = STATE.pendingRollPrize || pickPrizeForCapsuleType(STATE.grabbedIsSpecial);
+                            const imgWait = STATE.pendingRollImgPromise || preloadImageAsset(chosenPrize?.image);
+                            STATE.pendingRollPrize = null;
+                            STATE.pendingRollImgPromise = null;
+                            Promise.race([imgWait, new Promise(r => setTimeout(r, 1200))]).then(() => {
+                                if (APP.activeGame !== 'claw' || STATE.phase !== 'CHUTE_ROLL') return;
+                                document.getElementById('chute-cam-banner').classList.add('hidden'); document.getElementById('chute-flash').style.opacity = '0';
+                                if (chuteRimMesh) chuteRimMesh.material.color.setHex((INTERIOR_THEMES[getActiveGameSettings().interiorTheme] || INTERIOR_THEMES.underwater).led);
+                                const c = document.getElementById('canvas-container'); updateFixedCamera(c.clientWidth, c.clientHeight);
+                                triggerWinFlow(chosenPrize, '스크린랜덤뽑기', 1);
+                            });
+                        }
+                        updateChuteCameraRoll(dt); return;
                     }
                 }
                 updateChuteCameraRoll(dt); return;
@@ -5557,6 +5593,9 @@
                         STATE.remainingCapsules = Math.max(0, STATE.remainingCapsules - 1);
                         updateStageHUD();
                         SoundFX.setTension(false); SoundFX.chuteRoll();
+                        STATE.pendingRollPrize = pickPrizeForCapsuleType(STATE.grabbedIsSpecial);
+                        STATE.pendingRollImgPromise = preloadImageAsset(STATE.pendingRollPrize?.image);
+                        STATE.chuteRollFinishing = false;
                         STATE.phase = 'CHUTE_ROLL'; STATE.chuteRollProgress = 0; lastTubeBounceStage = 0;
                         document.getElementById('chute-cam-banner')?.classList.remove('hidden');
                         ServerSync.broadcastFastClaw(); ServerSync.broadcastState(1);
@@ -5625,7 +5664,8 @@
                 waitingCapsulesSettle: false, introSettleElapsed: 0, introClawActive: false,
                 moveX: 0, moveZ: 0, smoothMoveX: 0, smoothMoveZ: 0, lastRemoteMoveAt: 0, gaugePos: 50, gaugeDir: 1, gaugeBonus: 0,
                 grabbedCapsule: null, grabbedIsSpecial: false, willSlip: false, slipTriggered: false,
-                slipTargetX: -1.3, slipTargetZ: 1.1, chuteRollProgress: 0, lastPrize: null, lastTicketCode: ''
+                slipTargetX: -1.3, slipTargetZ: 1.1, chuteRollProgress: 0, chuteRollFinishing: false,
+                pendingRollPrize: null, pendingRollImgPromise: null, lastPrize: null, lastTicketCode: ''
             },
 
             initOrReset() {
@@ -6338,6 +6378,9 @@
                                 this.state.remainingCapsules = Math.max(0, this.state.remainingCapsules - 1);
                                 this.updateHUD();
                                 SoundFX.chuteRoll();
+                                this.state.pendingRollPrize = pickPrizeForCapsuleType(this.state.grabbedIsSpecial);
+                                this.state.pendingRollImgPromise = preloadImageAsset(this.state.pendingRollPrize?.image);
+                                this.state.chuteRollFinishing = false;
                                 this.state.phase = 'CHUTE_ROLL';
                                 this.state.chuteRollProgress = 0;
                                 this.lastTubeBounceStage = 0;
@@ -6378,10 +6421,21 @@
                 } else {
                     this.state.chuteRollProgress += dt * 0.58;
                     if (this.state.chuteRollProgress >= 1.0) {
-                        document.getElementById('chute-cam-banner-p2')?.classList.add('hidden');
-                        document.getElementById('chute-flash-p2').style.opacity = '0';
-                        updateFixedCamera(w, h, this.camera);
-                        triggerWinFlow(pickPrizeForCapsuleType(this.state.grabbedIsSpecial), '스크린랜덤뽑기', 2);
+                        if (!this.state.chuteRollFinishing) {
+                            this.state.chuteRollFinishing = true;
+                            const chosenPrize2 = this.state.pendingRollPrize || pickPrizeForCapsuleType(this.state.grabbedIsSpecial);
+                            const imgWait2 = this.state.pendingRollImgPromise || preloadImageAsset(chosenPrize2?.image);
+                            this.state.pendingRollPrize = null;
+                            this.state.pendingRollImgPromise = null;
+                            Promise.race([imgWait2, new Promise(r => setTimeout(r, 1200))]).then(() => {
+                                if (APP.activeGame !== 'claw' || this.state.phase !== 'CHUTE_ROLL') return;
+                                document.getElementById('chute-cam-banner-p2')?.classList.add('hidden');
+                                document.getElementById('chute-flash-p2').style.opacity = '0';
+                                updateFixedCamera(w, h, this.camera);
+                                triggerWinFlow(chosenPrize2, '스크린랜덤뽑기', 2);
+                            });
+                        }
+                        this.updateChuteRoll(dt);
                     } else {
                         this.updateChuteRoll(dt);
                     }
