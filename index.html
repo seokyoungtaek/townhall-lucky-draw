@@ -2112,7 +2112,10 @@
             async listEmployees() {
                 if (!this.isLive()) return this.employees;
                 const data = await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=listEmployees&adminToken=${encodeURIComponent(this.adminToken || '')}&_nc=${Date.now()}`);
-                if (data.ok && Array.isArray(data.employees)) this.employees = data.employees;
+                if (!data || !data.ok) {
+                    throw new Error(data?.error || '임직원 명단을 불러오지 못했습니다 (관리자 PIN 인증 확인).');
+                }
+                if (Array.isArray(data.employees)) this.employees = data.employees;
                 return this.employees;
             },
             async verifyReceipt(txId) {
@@ -2131,18 +2134,18 @@
                 if (data && typeof data.ok === 'boolean') return data;
                 return { ok: false, error: '등록되지 않은 지꾸 아이디입니다.' };
             },
-            async deductTickets(empId, count, logMeta = null) {
+           async deductTickets(empId, count, logMeta = null, reqId = '') {
                 const id = String(empId || '').trim().toUpperCase(), qty = Math.max(1, Math.floor(Number(count) || 1));
                 if (!this.isLive()) {
                     const f = this.employees.find(e => String(e.empId).trim().toUpperCase() === id);
                     if (!f) return { ok: false, error: '지꾸 아이디를 찾을 수 없습니다.' };
                     if (f.tickets < qty) return { ok: false, error: `보유 행운권(${f.tickets}장)이 부족합니다.` };
-                    f.tickets -= qty; f.used = (f.used || 0) + qty; return { ok: true, employee: { ...f } };
+                    f.tickets -= qty; f.used = (f.used || 0) + qty; return { ok: true, txId: 'TX_DEMO_' + Date.now(), employee: { ...f } };
                 }
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'deductTickets', empId: id, count: qty, logMeta, adminToken: this.adminToken || '' })
+                    body: JSON.stringify({ action: 'deductTickets', empId: id, count: qty, logMeta, reqId: reqId || '', adminToken: this.adminToken || '' })
                 });
                 return await this.parseJsonSafe(res);
             },
@@ -2867,8 +2870,12 @@
                 const cancelQBtn = document.getElementById('btn-mc-cancel-queue');
                 if (cancelQBtn) cancelQBtn.disabled = true;
                 staffBtn.textContent = '⚡ 행운권 차감 및 조이패드 시작 중...';
+                // ★ 동일 턴에서 네트워크 끊김으로 재클릭 시 절대 2중 차감되지 않도록 고유 reqId 유지
+                if (! foundEmp._activeReqId) {
+                    foundEmp._activeReqId = `CLAW_${foundEmp.empId}_${myClientId}_${Date.now()}`;
+                }
                 try {
-                    const res = await SheetAPI.deductTickets(foundEmp.empId, selectedPlays);
+                    const res = await SheetAPI.deductTickets(foundEmp.empId, selectedPlays, null, foundEmp._activeReqId);
                     if (!res.ok) {
                         errEl.textContent = res.error || '행운권이 부족합니다!';
                         staffBtn.disabled = false;
@@ -3181,9 +3188,11 @@
                 }
             });
 
+            let currentDartReqId = '';
             // 1) 참가자: [다음] 클릭 -> 아직 차감하지 않고 소속·시간·예상 잔여 확인 화면으로 이동!
             document.getElementById('btn-mc-dart-use').addEventListener('click', () => {
                 if (!foundEmp || Number(foundEmp.tickets) < 1) return;
+                currentDartReqId = `DART_${zoneCode}_${foundEmp.empId}_${Date.now()}`;
                 document.getElementById('mc-dart-done-name').textContent = `${foundEmp.name}님 (${foundEmp.dept})`;
                 document.getElementById('mc-dart-done-remain').textContent = `${Math.max(0, Number(foundEmp.tickets) - 1)}장`;
                 document.getElementById('mc-dart-confirm-err').textContent = '';
@@ -3191,14 +3200,14 @@
                 updT();
                 if (dartClockTimer) clearInterval(dartClockTimer);
                 dartClockTimer = setInterval(updT, 1000);
-                // ★ PC 다트 대시보드에도 현재 확인 대기 중인 참가자 즉시 표시
-                Net.pub(tCmd, { type: 'DART_DEDUCTED', clientId: myClientId, employee: { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) }, usedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
+                // ★ PC 다트 대시보드에도 reqId를 함께 전달하여 모바일 화면이 꺼져도 PC에서 안전하게 차감 가능!
+                Net.pub(tCmd, { type: 'DART_DEDUCTED', clientId: myClientId, reqId: currentDartReqId, employee: { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) }, usedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
                 const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
                 cBtn.disabled = false; cBtn.textContent = '👮 관리자 확인 완료 (행운권 1장 차감)';
                 showView('mc-dart-wait-view');
             });
 
-            // 2) 진행 요원(관리자): 확인 버튼 터치 시 비로소 행운권 1장 실제 차감 & 쿨다운 적용! (따닥 2중 차감 방지 락 추가)
+            // 2) 진행 요원(관리자): 확인 버튼 터치 시 비로소 행운권 1장 실제 차감 & 쿨다운 적용!
             let dartDeductingLock = false;
             document.getElementById('btn-mc-dart-admin-confirm').addEventListener('click', async () => {
                 if (dartDeductingLock || !foundEmp || Number(foundEmp.tickets) < 1) return;
@@ -3206,11 +3215,12 @@
                 const cBtn = document.getElementById('btn-mc-dart-admin-confirm');
                 const errEl = document.getElementById('mc-dart-confirm-err');
                 cBtn.disabled = true; cBtn.textContent = '⚡ 행운권 1장 차감 중...'; errEl.textContent = '';
+                if (!currentDartReqId) currentDartReqId = `DART_${zoneCode}_${foundEmp.empId}_${Date.now()}`;
                 try {
                     const res = await SheetAPI.deductTickets(foundEmp.empId, 1, {
                         gameLabel: isMale ? '다트챌린지(남자)' : '다트챌린지(여자)',
                         ticketCode: `DART-${zoneCode}`
-                    });
+                    }, currentDartReqId);
                     if (!res.ok) {
                         dartDeductingLock = false;
                         errEl.textContent = res.error || '행운권이 부족하여 참여할 수 없습니다.';
@@ -7910,7 +7920,7 @@
                 }
 
                 if (kind === 'cmd' && msg.type === 'DART_DEDUCTED' && msg.employee) {
-                    this.pending[z] = { clientId: msg.clientId, employee: msg.employee, usedAt: msg.usedAt || new Date().toLocaleTimeString('ko-KR', { hour12: false }) };
+                    this.pending[z] = { clientId: msg.clientId, reqId: msg.reqId || `DART_${z}_${msg.employee.empId}_${Date.now()}`, employee: msg.employee, usedAt: msg.usedAt || new Date().toLocaleTimeString('ko-KR', { hour12: false }) };
                     SoundFX.win();
                     this.renderZone(z);
                     return;
@@ -7948,14 +7958,38 @@
 
             confirmZone(z) {
                 const p = this.pending[z]; if (!p) return;
-                // ★ 모바일에 차감 실행 신호를 보내 단일 경로(차감+로그+쿨다운)로 정확히 1회 처리!
+                // 1) 우선 모바일에 확인 신호 전송
                 Net.pub(`${MQTT_PREFIX}/event_DART_${z}/ack/${p.clientId}`, { ok: true, triggerMobileConfirm: true });
                 const btn = document.getElementById(`btn-dart-confirm-${z}`);
+                const prevTxt = btn ? btn.textContent : '✅ 관리자 확인 완료 (다음 참가자 받기)';
                 if (btn) {
-                    const prevTxt = btn.textContent;
-                    btn.disabled = true; btn.textContent = '⚡ 참가자 모바일에서 1장 차감 처리 중...';
-                    setTimeout(() => { btn.disabled = false; btn.textContent = prevTxt; }, 3000);
+                    btn.disabled = true;
+                    btn.textContent = '⚡ 행운권 1장 차감 확인 중...';
                 }
+                // ★ 2) 만약 참가자가 폰 화면을 껐거나 이탈해 1.8초 내에 응답이 없으면, PC가 동일한 reqId(멱등키)로 직접 차감 후 즉시 다음 참가자 대기 상태로 전환! (데드락 0%)
+                setTimeout(async () => {
+                    if (this.pending[z] && this.pending[z].clientId === p.clientId) {
+                        try {
+                            const res = await SheetAPI.deductTickets(p.employee.empId, 1, {
+                                gameLabel: z === 'M' ? '다트챌린지(남자)' : '다트챌린지(여자)',
+                                ticketCode: `DART-${z}`
+                            }, p.reqId);
+                            const updatedEmp = res?.employee || p.employee;
+                            this.turnCount[z]++;
+                            const now = Date.now(), turn = this.turnCount[z];
+                            if (updatedEmp.empId) this.cooldowns[`E_${String(updatedEmp.empId).toUpperCase()}`] = { turn, ts: now };
+                            if (p.clientId) this.cooldowns[`C_${p.clientId}`] = { turn, ts: now };
+                            this.logs.unshift({ z, name: updatedEmp.name, dept: updatedEmp.dept, usedAt: p.usedAt || '', remain: updatedEmp.tickets });
+                            if (this.logs.length > 50) this.logs.length = 50;
+                            try { localStorage.setItem('cj_dart_logs_v80', JSON.stringify(this.logs)); } catch (e) {}
+                            this.renderLogStrip();
+                        } catch (e) {}
+                        this.pending[z] = null;
+                        this.renderZone(z);
+                        SoundFX.tick();
+                    }
+                    if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
+                }, 1800);
             },
 
             clearCooldowns() {
