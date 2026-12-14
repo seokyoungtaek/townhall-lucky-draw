@@ -1412,7 +1412,6 @@
                                             <option value="macaron">🧁 달콤 마카롱 캡슐</option>
                                             <option value="pokeball">🔴 포켓몬 몬스터볼 캡슐</option>
                                             <option value="giftbox">🎁 리본 선물상자 캡슐</option>
-                                            <option value="luxgift">✨ 럭셔리 글로우 선물상자 (골드라인·레드·블루)</option>
                                         </select>
                                     </div>
                                     <label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 pt-0.5 cursor-pointer">
@@ -1493,7 +1492,6 @@
                                         <option value="sky">3D 공간: ☁️ 몽글몽글 하늘</option>
                                         <option value="park">3D 공간: 🌳 햇살 가득 공원</option>
                                         <option value="galaxy">3D 공간: 🌌 드림 갤럭시</option>
-                                        <option value="townhall">3D 공간: 🎆 타운홀 갈라 (레드·블루·골드)</option>
                                     </select>
                                 </div>
 
@@ -1616,7 +1614,6 @@
                             <option value="macaron">🧁 마카롱</option>
                             <option value="pokeball">🔴 몬스터볼</option>
                             <option value="giftbox">🎁 선물상자</option>
-                            <option value="luxgift">✨ 럭셔리 글로우 선물상자</option>
                         </select>
                         <select id="free-frame-theme" class="px-2 py-1.5 rounded-lg border text-xs font-bold">
                             <option value="pat-sunburst">패턴: ☀️ 선버스트</option>
@@ -1626,7 +1623,7 @@
                             <option value="pat-diamond">패턴: 💎 다이아</option>
                             <option value="pat-smooth">패턴: 🌊 심플</option>
                         </select>
-                        <select id="free-interior-theme" class="px-2 py-1.5 rounded-lg border text-xs font-bold"><option value="underwater">3D: 🌊 물속</option><option value="sky">3D: ☁️ 하늘</option><option value="park">3D: 🌳 공원</option><option value="galaxy">3D: 🌌 갤럭시</option><option value="townhall">3D: 🎆 타운홀 갈라</option></select>
+                        <select id="free-interior-theme" class="px-2 py-1.5 rounded-lg border text-xs font-bold"><option value="underwater">3D: 🌊 물속</option><option value="sky">3D: ☁️ 하늘</option><option value="park">3D: 🌳 공원</option><option value="galaxy">3D: 🌌 갤럭시</option></select>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <label class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border text-xs font-bold"><span>메인색</span><input id="free-frame-c1" type="color" value="#38bdf8" class="w-7 h-5 cursor-pointer"></label>
@@ -2012,8 +2009,7 @@
             underwater: { bg: 0x064e78, top: '#38bdf8', mid: '#0284c7', bot: '#063052', side: 0x0369a1, floor: 0xd6b888, ceil: 0x7dd3fc, led: 0x67e8f9, rim: 0x38bdf8 },
             sky:        { bg: 0x56a8f5, top: '#3b82f6', mid: '#7dd3fc', bot: '#fde68a', side: 0x60a5fa, floor: 0xf0f9ff, ceil: 0x93c5fd, led: 0xffffff, rim: 0xfef08a },
             park:       { bg: 0x38bdf8, top: '#38bdf8', mid: '#bae6fd', bot: '#86efac', side: 0x4ade80, floor: 0x22c55e, ceil: 0x7dd3fc, led: 0xfef08a, rim: 0xfbbf24 },
-            galaxy:     { bg: 0x110a2e, top: '#4c1d95', mid: '#1e1b4b', bot: '#09051a', side: 0x2e1065, floor: 0x170f38, ceil: 0x581c87, led: 0xc084fc, rim: 0xf472b6 },
-            townhall:   { bg: 0x0b112e, top: '#1d4ed8', mid: '#3b0764', bot: '#090d22', side: 0x172554, floor: 0x111827, ceil: 0x1e40af, led: 0xfde047, rim: 0xf43f5e }
+            galaxy:     { bg: 0x110a2e, top: '#4c1d95', mid: '#1e1b4b', bot: '#09051a', side: 0x2e1065, floor: 0x170f38, ceil: 0x581c87, led: 0xc084fc, rim: 0xf472b6 }
         };
 
         const DEFAULT_PRIZES = [
@@ -4673,7 +4669,7 @@
         // =====================================================================
         const BOX = { width: 8.8, height: 11.6, depth: 5.6, clawMinX: -3.3, clawMaxX: 3.45, clawMinZ: -2.05, clawMaxZ: 2.05, chuteX: -3.15, chuteZ: 1.55, chuteTopY: 6.2, clawTopY: 9.8, clawBottomY: 1.85 };
         let scene, camera, cctvCamera, cctvWideMode = false, renderer, world, clock, capPhysMat, wallPhysMat;
-        let capsules = [], bedLowerMesh = null, bedUpperMesh = null, bedAccentMesh = null, bedGlowMesh = null, bedCapsData = [], bedFloorBody = null, airParticles = null, interiorRefs = {}, themePropsGroup = null;
+        let capsules = [], bedLowerMesh = null, bedUpperMesh = null, bedAccentMesh = null, bedCapsData = [], bedFloorBody = null, airParticles = null, interiorRefs = {}, themePropsGroup = null;
         let gantryBeamMesh, clawCarriageMesh, clawGroup, aimBeamMesh, targetRingMesh, cableSegments = [], clawProngs = [];
         let clawStyleRefs = { hubMat: null, accentMat: null, armMat: null, cableMat: null, ringMat: null, topperGroup: null };
         let chuteRimMesh = null, chuteChevrons = [], chuteLidBody = null, tunnelGroup = null, tunnelBallMesh = null, tunnelFlapPivot = null;
@@ -4899,27 +4895,6 @@
                 ctx.fillStyle = sun; ctx.fillRect(0,0,512,420);
                 ctx.fillStyle = 'rgba(74,222,128,0.55)'; ctx.beginPath(); ctx.ellipse(150,740,290,210,0,0,Math.PI*2); ctx.fill();
                 ctx.fillStyle = 'rgba(34,197,94,0.65)'; ctx.beginPath(); ctx.ellipse(400,760,280,220,0,0,Math.PI*2); ctx.fill();
-            } else if (key === 'townhall') {
-                // ★ 레드·블루 무대 서치라이트 + 중앙 골드 글로우 + 페스티벌 보케 스파클
-                const redBeam = ctx.createLinearGradient(0, 0, 290, 620);
-                redBeam.addColorStop(0, 'rgba(244,63,94,0.52)'); redBeam.addColorStop(0.55, 'rgba(225,29,72,0.18)'); redBeam.addColorStop(1, 'transparent');
-                ctx.fillStyle = redBeam;
-                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(190, 0); ctx.lineTo(390, 660); ctx.lineTo(70, 660); ctx.fill();
-
-                const blueBeam = ctx.createLinearGradient(512, 0, 210, 620);
-                blueBeam.addColorStop(0, 'rgba(56,189,248,0.55)'); blueBeam.addColorStop(0.55, 'rgba(37,99,235,0.2)'); blueBeam.addColorStop(1, 'transparent');
-                ctx.fillStyle = blueBeam;
-                ctx.beginPath(); ctx.moveTo(320, 0); ctx.lineTo(512, 0); ctx.lineTo(440, 660); ctx.lineTo(120, 660); ctx.fill();
-
-                const goldSpot = ctx.createRadialGradient(256, 360, 18, 256, 360, 260);
-                goldSpot.addColorStop(0, 'rgba(254,240,138,0.42)'); goldSpot.addColorStop(0.45, 'rgba(244,63,94,0.16)'); goldSpot.addColorStop(1, 'transparent');
-                ctx.fillStyle = goldSpot; ctx.fillRect(0, 80, 512, 560);
-
-                for (let i = 0; i < 42; i++) {
-                    const col = i % 3 === 0 ? '254,240,138' : (i % 3 === 1 ? '96,165,250' : '251,113,133');
-                    ctx.fillStyle = `rgba(${col},${0.25 + Math.random() * 0.55})`;
-                    ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 720, 1.5 + Math.random() * 6.5, 0, Math.PI * 2); ctx.fill();
-                }
             } else {
                 const neb = ctx.createRadialGradient(256,260,20,256,260,320); neb.addColorStop(0,'rgba(236,72,153,0.34)'); neb.addColorStop(0.5,'rgba(56,189,248,0.2)'); neb.addColorStop(1,'transparent');
                 ctx.fillStyle = neb; ctx.fillRect(0,0,512,768);
@@ -4958,21 +4933,6 @@
                 });
                 const pm = new THREE.MeshBasicMaterial({ color: 0xfbcfe8, side: THREE.DoubleSide });
                 for (let i=0;i<24;i++) { const pt = new THREE.Mesh(new THREE.CircleGeometry(0.11,6), pm); pt.position.set((Math.random()-0.5)*7.5, 1+Math.random()*9.8, -hd+0.5+Math.random()*2.0); pt.userData = { animType:'fall', speed:0.5+Math.random()*0.7, baseX:pt.position.x, phase:Math.random()*6.28 }; themePropsGroup.add(pt); }
-            } else if (key === 'townhall') {
-                // ★ 좌(블루)·우(레드) 네온 라이트바 + 공중에 반짝이는 골드·루비·사파이어 크리스탈
-                const blueNeon = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, BOX.height - 0.6, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-                blueNeon.position.set(-hw + 0.36, BOX.height / 2, -hd + 0.28); themePropsGroup.add(blueNeon);
-                const redNeon = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, BOX.height - 0.6, 10), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
-                redNeon.position.set(hw - 0.36, BOX.height / 2, -hd + 0.28); themePropsGroup.add(redNeon);
-
-                const sparkCols = [0xfef08a, 0x60a5fa, 0xfb7185];
-                const sparkMats = sparkCols.map(c => new THREE.MeshBasicMaterial({ color: c }));
-                for (let i = 0; i < 30; i++) {
-                    const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), sparkMats[i % 3]);
-                    st.position.set((Math.random() - 0.5) * 7.6, 2.2 + Math.random() * 8.6, -hd + 0.45 + Math.random() * 1.6);
-                    st.userData = { animType: 'twinkle', speed: 1.8 + Math.random() * 2.2, phase: Math.random() * 6.28 };
-                    themePropsGroup.add(st);
-                }
             } else {
                 const sm = new THREE.MeshBasicMaterial({ color: 0xfef08a });
                 for (let i=0;i<28;i++) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.09,0), sm); st.position.set((Math.random()-0.5)*7.8, 1.5+Math.random()*9.4, -hd+0.4+Math.random()*1.8); st.userData = { animType:'twinkle', speed:1.5+Math.random()*2, phase:Math.random()*6.28 }; themePropsGroup.add(st); }
@@ -5097,8 +5057,7 @@
             orb:      { hub: 0x8b5cf6, accent: 0x38bdf8, arm: 0xe0f2fe, cable: 0xa855f7, ring: 0xfde047, roughness: 0.12, metalness: 0.55 },
             macaron:  { hub: 0xf472b6, accent: 0xfff1f2, arm: 0xfef3c7, cable: 0xf9a8d4, ring: 0xa7f3d0, roughness: 0.32, metalness: 0.15 },
             pokeball: { hub: 0xef4444, accent: 0x111827, arm: 0xffffff, cable: 0x334155, ring: 0xfacc15, roughness: 0.18, metalness: 0.45 },
-            giftbox:  { hub: 0xe11d48, accent: 0xfacc15, arm: 0xfde047, cable: 0xfbbf24, ring: 0xffffff, roughness: 0.22, metalness: 0.65 },
-            luxgift:  { hub: 0x1d4ed8, accent: 0xf43f5e, arm: 0xfde68a, cable: 0x38bdf8, ring: 0xfef08a, roughness: 0.15, metalness: 0.72 }
+            giftbox:  { hub: 0xe11d48, accent: 0xfacc15, arm: 0xfde047, cable: 0xfbbf24, ring: 0xffffff, roughness: 0.22, metalness: 0.65 }
         };
 
         function applyClawStyle(styleKey = 'gacha', refs = clawStyleRefs) {
@@ -5128,15 +5087,14 @@
                 btnOut.rotation.x = Math.PI / 2; btnOut.position.set(0, 0.05, 0.37); tg.add(btnOut);
                 const btnIn = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.1, 16), refs.armMat);
                 btnIn.rotation.x = Math.PI / 2; btnIn.position.set(0, 0.05, 0.38); tg.add(btnIn);
-            } else if (styleKey === 'giftbox' || styleKey === 'luxgift') {
-                const bowMat = styleKey === 'luxgift' ? refs.armMat : refs.accentMat;
+            } else if (styleKey === 'giftbox') {
                 [-1, 1].forEach(dir => {
-                    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.058, 8, 18), bowMat);
-                    loop.position.set(dir * 0.17, 0.62, 0);
+                    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.055, 8, 16), refs.accentMat);
+                    loop.position.set(dir * 0.16, 0.62, 0);
                     loop.rotation.z = -dir * 0.35;
                     tg.add(loop);
                 });
-                const knot = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), refs.ringMat);
+                const knot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), refs.ringMat);
                 knot.position.set(0, 0.58, 0); tg.add(knot);
             } else if (styleKey === 'orb') {
                 // 메인 홈 3D 구슬 컨셉: 영롱한 글래스 크리스탈 오브 토퍼
@@ -5230,12 +5188,6 @@
             if (style === 'giftbox') {
                 return { hex: base.hex, emissive: base.emissive, accent: base.isSpecial ? 0xf43f5e : 0xfde047 };
             }
-            if (style === 'luxgift') {
-                if (skinKey === 'normalCyan')   return { hex: 0x3b82f6, emissive: 0x1e40af, accent: 0xfde68a }; // 로얄 사파이어 블루
-                if (skinKey === 'normalCoral')  return { hex: 0xf43f5e, emissive: 0x9f1239, accent: 0xfde68a }; // 루비 크림슨 레드
-                if (skinKey === 'specialGold')  return { hex: 0xc084fc, emissive: 0x9333ea, accent: 0xfef08a }; // 레퍼런스 펄 라벤더
-                return { hex: 0xf1f5f9, emissive: 0x4f46e5, accent: 0xfef08a }; // 스페셜 펄 화이트
-            }
             return { hex: base.hex, emissive: base.emissive, accent: base.hex };
         }
 
@@ -5318,47 +5270,6 @@
                 return group;
             }
 
-            if (style === 'luxgift') {
-                // ★ 레퍼런스 3D 선물상자 오마주: 펄 박스 + 뚜껑 틈새 네온 골드 라인 + 샴페인 골드 리본·4루프 보우!
-                const pearlMat = new THREE.MeshPhysicalMaterial({
-                    color: pal.hex, emissive: pal.emissive, emissiveIntensity: isSpecial ? 0.34 : 0.22,
-                    roughness: 0.22, metalness: 0.42, clearcoat: 0.9, clearcoatRoughness: 0.12
-                });
-                const goldRibMat = new THREE.MeshStandardMaterial({
-                    color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.38,
-                    roughness: 0.24, metalness: 0.78
-                });
-                const neonSeamMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-
-                const boxBody = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.62, radius * 1.18, radius * 1.62), pearlMat);
-                boxBody.position.y = -radius * 0.18; boxBody.castShadow = true; boxBody.receiveShadow = true; group.add(boxBody);
-
-                // 뚜껑 틈새에서 새어나오는 황금빛 발광 라인
-                const seamGlow = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.69, radius * 0.12, radius * 1.69), neonSeamMat);
-                seamGlow.position.y = radius * 0.42; group.add(seamGlow);
-
-                // 살짝 돌출된 입체 뚜껑
-                const boxLid = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.82, radius * 0.38, radius * 1.82), pearlMat);
-                boxLid.position.y = radius * 0.65; boxLid.castShadow = true; boxLid.receiveShadow = true; group.add(boxLid);
-
-                // 샴페인 골드 십자 리본 (상자 & 뚜껑 감싸기)
-                const ribX = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.86, radius * 1.65, radius * 0.32), goldRibMat);
-                ribX.position.y = radius * 0.04; group.add(ribX);
-                const ribZ = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.32, radius * 1.65, radius * 1.86), goldRibMat);
-                ribZ.position.y = radius * 0.04; group.add(ribZ);
-
-                // 상단 4방향 볼륨 골드 리본 보우 + 중앙 매듭
-                [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((rotY) => {
-                    const loop = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.25, radius * 0.082, 10, 18), goldRibMat);
-                    loop.position.set(Math.cos(rotY) * radius * 0.23, radius * 0.96, Math.sin(rotY) * radius * 0.23);
-                    loop.rotation.y = -rotY; loop.rotation.z = -0.35;
-                    group.add(loop);
-                });
-                const knot = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.16, 14, 12), neonSeamMat);
-                knot.position.set(0, radius * 0.93, 0); group.add(knot);
-                return group;
-            }
-
             const eggGroup = new THREE.Group();
             eggGroup.scale.set(0.94, 1.18, 0.94);
             const lower = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16, 0, Math.PI*2, Math.PI/2, Math.PI/2), colMat);
@@ -5381,13 +5292,12 @@
             disposeInstancedMeshSafe(bedLowerMesh); bedLowerMesh = null;
             disposeInstancedMeshSafe(bedUpperMesh); bedUpperMesh = null;
             disposeInstancedMeshSafe(bedAccentMesh); bedAccentMesh = null;
-            disposeInstancedMeshSafe(bedGlowMesh); bedGlowMesh = null;
             const bedCount = bedCapsData.length;
             if (bedCount <= 0) return;
 
-            let lowGeo, upGeo, accGeo = null, glowGeo = null;
+            let lowGeo, upGeo, accGeo = null;
             let upMat = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 150, specular: 0xffffff });
-            let accMat = null, glowMat = null;
+            let accMat = null;
 
             if (style === 'orb') {
                 lowGeo = new THREE.SphereGeometry(radius, 16, 12);
@@ -5409,15 +5319,6 @@
                 upMat = new THREE.MeshPhongMaterial({ color: 0xfde047, shininess: 135, specular: 0xffffff });
                 accGeo = new THREE.BoxGeometry(radius * 0.3, radius * 1.6, radius * 1.75);
                 accMat = new THREE.MeshPhongMaterial({ color: 0xfde047, shininess: 135, specular: 0xffffff });
-            } else if (style === 'luxgift') {
-                lowGeo = new THREE.BoxGeometry(radius * 1.68, radius * 1.56, radius * 1.68);
-                upGeo = new THREE.BoxGeometry(radius * 1.78, radius * 1.64, radius * 0.3);
-                upMat = new THREE.MeshPhongMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.32, shininess: 165, specular: 0xffffff });
-                accGeo = new THREE.BoxGeometry(radius * 0.3, radius * 1.64, radius * 1.78);
-                accMat = new THREE.MeshPhongMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.32, shininess: 165, specular: 0xffffff });
-                glowGeo = new THREE.BoxGeometry(radius * 1.76, radius * 0.13, radius * 1.76);
-                glowGeo.translate(0, radius * 0.36, 0);
-                glowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
             } else {
                 lowGeo = new THREE.SphereGeometry(radius, 14, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2);
                 upGeo  = new THREE.SphereGeometry(radius, 14, 10, 0, Math.PI*2, 0, Math.PI/2);
@@ -5432,9 +5333,6 @@
                 bedAccentMesh = new THREE.InstancedMesh(accGeo, accMat, bedCount);
                 bedAccentMesh.castShadow = true; bedAccentMesh.receiveShadow = true;
             }
-            if (glowGeo && glowMat) {
-                bedGlowMesh = new THREE.InstancedMesh(glowGeo, glowMat, bedCount);
-            }
 
             const col = new THREE.Color();
             for (let i = 0; i < bedCount; i++) {
@@ -5443,7 +5341,6 @@
                 bedLowerMesh.setMatrixAt(i, _bedDummy.matrix);
                 bedUpperMesh.setMatrixAt(i, _bedDummy.matrix);
                 if (bedAccentMesh) bedAccentMesh.setMatrixAt(i, _bedDummy.matrix);
-                if (bedGlowMesh) bedGlowMesh.setMatrixAt(i, _bedDummy.matrix);
                 col.setHex(getCapsulePalette(style, b.skinKey).hex);
                 bedLowerMesh.setColorAt(i, col);
             }
@@ -5451,7 +5348,6 @@
             bedUpperMesh.instanceMatrix.needsUpdate = true;
             scene.add(bedLowerMesh); scene.add(bedUpperMesh);
             if (bedAccentMesh) { bedAccentMesh.instanceMatrix.needsUpdate = true; scene.add(bedAccentMesh); }
-            if (bedGlowMesh) { bedGlowMesh.instanceMatrix.needsUpdate = true; scene.add(bedGlowMesh); }
         }
 
         function refreshCapsuleStylesInPlace() {
@@ -5481,7 +5377,6 @@
             disposeInstancedMeshSafe(bedLowerMesh); bedLowerMesh = null;
             disposeInstancedMeshSafe(bedUpperMesh); bedUpperMesh = null;
             disposeInstancedMeshSafe(bedAccentMesh); bedAccentMesh = null;
-            disposeInstancedMeshSafe(bedGlowMesh); bedGlowMesh = null;
             bedCapsData = [];
             if (bedFloorBody) { world.removeBody(bedFloorBody); bedFloorBody = null; }
 
@@ -5656,11 +5551,9 @@
                         _bedDummy.position.set(b.x, b.y, b.z); _bedDummy.rotation.set(b.rx, b.ry, b.rz); _bedDummy.updateMatrix();
                         bedLowerMesh.setMatrixAt(i, _bedDummy.matrix); bedUpperMesh.setMatrixAt(i, _bedDummy.matrix);
                         if (bedAccentMesh) bedAccentMesh.setMatrixAt(i, _bedDummy.matrix);
-                        if (bedGlowMesh) bedGlowMesh.setMatrixAt(i, _bedDummy.matrix);
                     }
                     bedLowerMesh.instanceMatrix.needsUpdate = true; bedUpperMesh.instanceMatrix.needsUpdate = true;
                     if (bedAccentMesh) bedAccentMesh.instanceMatrix.needsUpdate = true;
-                    if (bedGlowMesh) bedGlowMesh.instanceMatrix.needsUpdate = true;
                 }
                 if (airParticles) {
                     if (STATE.airParticlesActive) {
@@ -6009,7 +5902,7 @@
         const DualSlot2P = {
             ready: false,
             scene: null, camera: null, cctvCamera: null, cctvWide: false, renderer: null, world: null,
-            capsules: [], bedLowerMesh: null, bedUpperMesh: null, bedAccentMesh: null, bedGlowMesh: null, bedCapsData: [], bedFloorBody: null, currentBedHeight: 0,
+            capsules: [], bedLowerMesh: null, bedUpperMesh: null, bedAccentMesh: null, bedCapsData: [], bedFloorBody: null, currentBedHeight: 0,
             interiorRefs: {}, gantryBeamMesh: null, clawCarriageMesh: null, clawGroup: null, aimBeamMesh: null, targetRingMesh: null,
             cableSegments: [], clawProngs: [], clawStyleRefs: {}, chuteRimMesh: null, chuteLidBody: null,
             tunnelGroup: null, tunnelBallMesh: null, tunnelFlapPivot: null, lastTubeBounceStage: 0,
@@ -6201,13 +6094,12 @@
                 disposeInstancedMeshSafe(this.bedLowerMesh, this.scene); this.bedLowerMesh = null;
                 disposeInstancedMeshSafe(this.bedUpperMesh, this.scene); this.bedUpperMesh = null;
                 disposeInstancedMeshSafe(this.bedAccentMesh, this.scene); this.bedAccentMesh = null;
-                disposeInstancedMeshSafe(this.bedGlowMesh, this.scene); this.bedGlowMesh = null;
                 const bedCount = this.bedCapsData.length;
                 if (bedCount <= 0) return;
 
-                let lowGeo, upGeo, accGeo = null, glowGeo = null;
+                let lowGeo, upGeo, accGeo = null;
                 let upMat = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 150, specular: 0xffffff });
-                let accMat = null, glowMat = null;
+                let accMat = null;
 
                 if (style === 'orb') {
                     lowGeo = new THREE.SphereGeometry(radius, 14, 12);
@@ -6229,15 +6121,6 @@
                     upMat  = new THREE.MeshPhongMaterial({ color: 0xfde047, shininess: 135, specular: 0xffffff });
                     accGeo = new THREE.BoxGeometry(radius * 0.3, radius * 1.6, radius * 1.75);
                     accMat = new THREE.MeshPhongMaterial({ color: 0xfde047, shininess: 135, specular: 0xffffff });
-                } else if (style === 'luxgift') {
-                    lowGeo = new THREE.BoxGeometry(radius * 1.68, radius * 1.56, radius * 1.68);
-                    upGeo  = new THREE.BoxGeometry(radius * 1.78, radius * 1.64, radius * 0.3);
-                    upMat  = new THREE.MeshPhongMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.32, shininess: 165, specular: 0xffffff });
-                    accGeo = new THREE.BoxGeometry(radius * 0.3, radius * 1.64, radius * 1.78);
-                    accMat = new THREE.MeshPhongMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.32, shininess: 165, specular: 0xffffff });
-                    glowGeo = new THREE.BoxGeometry(radius * 1.76, radius * 0.13, radius * 1.76);
-                    glowGeo.translate(0, radius * 0.36, 0);
-                    glowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
                 } else {
                     lowGeo = new THREE.SphereGeometry(radius, 14, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2);
                     upGeo  = new THREE.SphereGeometry(radius, 14, 10, 0, Math.PI*2, 0, Math.PI/2);
@@ -6247,7 +6130,6 @@
                 this.bedLowerMesh = new THREE.InstancedMesh(lowGeo, new THREE.MeshPhongMaterial({ shininess: 130, specular: 0xffffff }), bedCount);
                 this.bedUpperMesh = new THREE.InstancedMesh(upGeo, upMat, bedCount);
                 if (accGeo && accMat) this.bedAccentMesh = new THREE.InstancedMesh(accGeo, accMat, bedCount);
-                if (glowGeo && glowMat) this.bedGlowMesh = new THREE.InstancedMesh(glowGeo, glowMat, bedCount);
 
                 const col = new THREE.Color();
                 for (let i = 0; i < bedCount; i++) {
@@ -6256,7 +6138,6 @@
                     this.bedLowerMesh.setMatrixAt(i, _bedDummy.matrix);
                     this.bedUpperMesh.setMatrixAt(i, _bedDummy.matrix);
                     if (this.bedAccentMesh) this.bedAccentMesh.setMatrixAt(i, _bedDummy.matrix);
-                    if (this.bedGlowMesh) this.bedGlowMesh.setMatrixAt(i, _bedDummy.matrix);
                     col.setHex(getCapsulePalette(style, b.skinKey).hex);
                     this.bedLowerMesh.setColorAt(i, col);
                 }
@@ -6264,7 +6145,6 @@
                 this.bedUpperMesh.instanceMatrix.needsUpdate = true;
                 this.scene.add(this.bedLowerMesh); this.scene.add(this.bedUpperMesh);
                 if (this.bedAccentMesh) { this.bedAccentMesh.instanceMatrix.needsUpdate = true; this.scene.add(this.bedAccentMesh); }
-                if (this.bedGlowMesh) { this.bedGlowMesh.instanceMatrix.needsUpdate = true; this.scene.add(this.bedGlowMesh); }
             },
 
             refreshStyles() {
@@ -6287,7 +6167,6 @@
                 disposeInstancedMeshSafe(this.bedLowerMesh, this.scene); this.bedLowerMesh = null;
                 disposeInstancedMeshSafe(this.bedUpperMesh, this.scene); this.bedUpperMesh = null;
                 disposeInstancedMeshSafe(this.bedAccentMesh, this.scene); this.bedAccentMesh = null;
-                disposeInstancedMeshSafe(this.bedGlowMesh, this.scene); this.bedGlowMesh = null;
                 this.bedCapsData = [];
                 if (this.bedFloorBody) { this.world.removeBody(this.bedFloorBody); this.bedFloorBody = null; }
 
@@ -6611,11 +6490,9 @@
                                 _bedDummy.position.set(b.x, b.y, b.z); _bedDummy.rotation.set(b.rx, b.ry, b.rz); _bedDummy.updateMatrix();
                                 this.bedLowerMesh.setMatrixAt(i, _bedDummy.matrix); this.bedUpperMesh.setMatrixAt(i, _bedDummy.matrix);
                                 if (this.bedAccentMesh) this.bedAccentMesh.setMatrixAt(i, _bedDummy.matrix);
-                                if (this.bedGlowMesh) this.bedGlowMesh.setMatrixAt(i, _bedDummy.matrix);
                             }
                             this.bedLowerMesh.instanceMatrix.needsUpdate = true; this.bedUpperMesh.instanceMatrix.needsUpdate = true;
                             if (this.bedAccentMesh) this.bedAccentMesh.instanceMatrix.needsUpdate = true;
-                            if (this.bedGlowMesh) this.bedGlowMesh.instanceMatrix.needsUpdate = true;
                         }
                     }
 
