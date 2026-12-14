@@ -4418,7 +4418,7 @@
         let currentBedHeight = 0;
         const _bedDummy = new THREE.Object3D();
 
-        // ★ 경품 재고 실시간 시트 백업 매니저 (1분 디바운스 또는 5회 당첨마다 자동 백업 + 창 닫힘 시 sendBeacon)
+        // ★ 경품 재고 실시간 시트 백업 매니저 (피크타임 행운권 차감 Lock 보호를 위해 8회 누적 또는 25초 디바운스 백업 + 창 닫힘 시 sendBeacon)
         const StockBackup = {
             counts: {},
             timers: {},
@@ -4426,13 +4426,12 @@
                 if (!sid || !SheetAPI.isLive()) return;
                 const key = `${sid}_${gameKey}`;
                 this.counts[key] = (this.counts[key] || 0) + 1;
-                if (this.counts[key] >= 3) {
+                if (this.counts[key] >= 8) {
                     this.flush(sid, gameKey, false);
                     return;
                 }
-                if (!this.timers[key]) {
-                    this.timers[key] = setTimeout(() => this.flush(sid, gameKey, false), 15000);
-                }
+                if (this.timers[key]) clearTimeout(this.timers[key]);
+                this.timers[key] = setTimeout(() => this.flush(sid, gameKey, false), 25000);
             },
             flush(sid, gameKey, useBeacon = false) {
                 const key = `${sid}_${gameKey}`;
