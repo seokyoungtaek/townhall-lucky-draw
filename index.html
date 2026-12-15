@@ -6829,6 +6829,7 @@
             (SheetAPI.employees || []).forEach(emp => {
                 const eid = String(emp.empId || '').trim().toUpperCase();
                 if (!eid || seen.has(eid)) return;
+                if (String(emp.dept || '').includes('퇴사') || String(emp.name || '').includes('퇴사')) return;
                 seen.add(eid);
                 pool.push({ empId: String(emp.empId).trim(), name: emp.name || eid, dept: emp.dept || '-' });
             });
