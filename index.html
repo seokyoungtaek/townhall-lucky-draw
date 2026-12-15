@@ -988,6 +988,26 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ★ 1P 화면 내부 전용 QR 오버레이 -->
+                <div id="slot-qr-overlay-1" class="hidden absolute inset-0 z-40 flex-col items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+                    <div class="w-full max-w-[300px] bg-white text-slate-800 rounded-3xl border-4 border-cyan-400 shadow-2xl overflow-hidden">
+                        <div class="bg-gradient-to-r from-cyan-600 to-blue-700 text-white px-4 py-3 flex items-center justify-between">
+                            <span class="font-black text-sm">📱 1P 전용 컨트롤러 QR</span>
+                            <button id="btn-close-slot-qr-1" type="button" class="w-7 h-7 rounded-full bg-white/20 font-black text-xs">✕</button>
+                        </div>
+                        <div class="p-4 flex flex-col items-center gap-3 text-center">
+                            <div class="p-2.5 bg-white rounded-2xl border-2 border-cyan-200 shadow-inner">
+                                <div id="slot-qr-box-1" class="w-[180px] h-[180px] flex items-center justify-center"></div>
+                            </div>
+                            <div class="text-[11px] font-bold text-slate-600 leading-snug">1P 참가자가 QR 스캔 후 인증하면<br>이 창은 자동으로 닫힙니다.</div>
+                            <div class="grid grid-cols-2 gap-2 w-full">
+                                <button id="btn-dl-slot-qr-1" type="button" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">🖨️ QR 저장</button>
+                                <button id="btn-cp-slot-qr-1" type="button" class="py-2 rounded-xl bg-indigo-600 text-white text-xs font-black">🔗 링크 복사</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </main>
 
             <footer id="kiosk-footer-controls" class="relative px-2 pt-2 pb-1 flex items-center justify-between gap-3 shrink-0 z-10">
@@ -1130,6 +1150,26 @@
                             <button id="btn-close-reveal-p2" type="button" class="mt-6 w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-lg sm:text-xl shadow-xl">
                                 확인 (계속하기)
                             </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ★ 2P 화면 내부 전용 QR 오버레이 -->
+                <div id="slot-qr-overlay-2" class="hidden absolute inset-0 z-40 flex-col items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+                    <div class="w-full max-w-[300px] bg-white text-slate-800 rounded-3xl border-4 border-rose-400 shadow-2xl overflow-hidden">
+                        <div class="bg-gradient-to-r from-rose-600 to-pink-700 text-white px-4 py-3 flex items-center justify-between">
+                            <span class="font-black text-sm">📱 2P 전용 컨트롤러 QR</span>
+                            <button id="btn-close-slot-qr-2" type="button" class="w-7 h-7 rounded-full bg-white/20 font-black text-xs">✕</button>
+                        </div>
+                        <div class="p-4 flex flex-col items-center gap-3 text-center">
+                            <div class="p-2.5 bg-white rounded-2xl border-2 border-rose-200 shadow-inner">
+                                <div id="slot-qr-box-2" class="w-[180px] h-[180px] flex items-center justify-center"></div>
+                            </div>
+                            <div class="text-[11px] font-bold text-slate-600 leading-snug">2P 참가자가 QR 스캔 후 인증하면<br>이 창은 자동으로 닫힙니다.</div>
+                            <div class="grid grid-cols-2 gap-2 w-full">
+                                <button id="btn-dl-slot-qr-2" type="button" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-black">🖨️ QR 저장</button>
+                                <button id="btn-cp-slot-qr-2" type="button" class="py-2 rounded-xl bg-indigo-600 text-white text-xs font-black">🔗 링크 복사</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -4119,6 +4159,7 @@
                             }
                             document.getElementById('connect-modal').classList.add('hidden');
                             document.getElementById('connect-modal').classList.remove('flex');
+                            closeSlotQrOverlay(slot);
                             Net.pub(T.ackPrefix + msg.clientId, { ok: true, sessionStartedAck: true, player: empObj, playsLeft: safeCnt });
                             this.publishLock(slot); this.updateRemoteHUD(slot);
                         };
@@ -4151,6 +4192,7 @@
                             updateStageHUD(); showToast(`🎮 1P 자율 모드 ${STATE.playsLeft}회 시작!`, 'super');
                         }
                         document.getElementById('connect-modal').classList.add('hidden'); document.getElementById('connect-modal').classList.remove('flex');
+                        closeSlotQrOverlay(slot);
                         this.publishLock(slot); this.updateRemoteHUD(slot); this.broadcastState(slot);
                     } else if (msg.type === 'MOVE_XY' && msg.value) {
                         const mx = Number(msg.value.x) || 0, mz = Number(msg.value.z) || 0;
@@ -4707,6 +4749,7 @@
             if (DualSlot2P.ready) { DualSlot2P.state.phase = 'IDLE'; DualSlot2P.state.turnTimerActive = false; DualSlot2P.state.currentPlayer = null; }
             document.getElementById('prize-overlay').classList.add('hidden'); document.getElementById('prize-overlay').classList.remove('flex');
             document.getElementById('prize-overlay-p2')?.classList.add('hidden'); document.getElementById('prize-overlay-p2')?.classList.remove('flex');
+            closeSlotQrOverlay(1); closeSlotQrOverlay(2);
             const sw = document.getElementById('stage-wrap');
             sw.classList.add('hidden');
             sw.classList.remove('kuji-full-mode');
@@ -8515,6 +8558,36 @@
             const m = document.getElementById('connect-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
 
+        function closeSlotQrOverlay(slot = 1) {
+            const ov = document.getElementById(`slot-qr-overlay-${slot}`);
+            if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+        }
+
+        function openSlotQrOverlay(slot = 1) {
+            if (APP.playerCount !== 2 || APP.activeGame !== 'claw') {
+                openQrModal(null, null, slot);
+                return;
+            }
+            const ov = document.getElementById(`slot-qr-overlay-${slot}`);
+            const box = document.getElementById(`slot-qr-box-${slot}`);
+            if (!ov || !box) return;
+            if (!ov.classList.contains('hidden')) {
+                closeSlotQrOverlay(slot);
+                return;
+            }
+            const ch = slot === 2 ? APP.channelKeyP2 : APP.channelKey;
+            const url = ServerSync.getQrUrlForChannel(ch);
+            ov.dataset.qrUrl = url;
+            ov.dataset.qrCh = ch;
+            box.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(box, { text: url, width: 172, height: 172, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+            }
+            ov.classList.remove('hidden');
+            ov.classList.add('flex');
+        }
+        }
+
         function renderAdminServersTab() {
             const box = document.getElementById('admin-servers-list'); if (!box) return; box.innerHTML = '';
             const games = [
@@ -9181,8 +9254,21 @@
             // 1P / 2P QR 버튼 바인딩
             document.getElementById('btn-connect-mobile').addEventListener('click', () => openQrModal(null, null, 1));
             document.getElementById('btn-connect-mobile-p2')?.addEventListener('click', () => openQrModal(null, null, 2));
-            document.getElementById('btn-pillar-qr-p1')?.addEventListener('click', () => openQrModal(null, null, 1));
-            document.getElementById('btn-pillar-qr-p2')?.addEventListener('click', () => openQrModal(null, null, 2));
+            document.getElementById('btn-pillar-qr-p1')?.addEventListener('click', () => openSlotQrOverlay(1));
+            document.getElementById('btn-pillar-qr-p2')?.addEventListener('click', () => openSlotQrOverlay(2));
+            [1, 2].forEach(slot => {
+                document.getElementById(`btn-close-slot-qr-${slot}`)?.addEventListener('click', () => closeSlotQrOverlay(slot));
+                document.getElementById(`btn-cp-slot-qr-${slot}`)?.addEventListener('click', () => {
+                    const url = document.getElementById(`slot-qr-overlay-${slot}`)?.dataset.qrUrl || ServerSync.getQrUrlForChannel(slot === 2 ? APP.channelKeyP2 : APP.channelKey);
+                    copyTextReliable(url).then(() => showToast(`🔗 ${slot}P 접속 링크가 복사되었습니다!`, 'super', slot));
+                });
+                document.getElementById(`btn-dl-slot-qr-${slot}`)?.addEventListener('click', () => {
+                    const c = document.querySelector(`#slot-qr-box-${slot} canvas`), img = document.querySelector(`#slot-qr-box-${slot} img`), url = c ? c.toDataURL('image/png') : (img ? img.src : '');
+                    if (!url) return;
+                    const ch = document.getElementById(`slot-qr-overlay-${slot}`)?.dataset.qrCh || `${slot}P`;
+                    const a = document.createElement('a'); a.href = url; a.download = `CJ메조미디어-QR-${ch}.png`; a.click();
+                });
+            });
             document.getElementById('btn-qr-tab-p1')?.addEventListener('click', () => openQrModal(null, null, 1));
             document.getElementById('btn-qr-tab-p2')?.addEventListener('click', () => openQrModal(null, null, 2));
 
