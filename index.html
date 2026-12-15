@@ -1937,15 +1937,13 @@
                 <button id="btn-mc-dart-admin-confirm" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-95 text-slate-950 font-black text-base shadow-xl border-2 border-white/60">
                     👮 관리자 확인
                 </button>
-                <!-- ★ 관리자 전용 4자리 숫자 키패드 PIN 입력창 (1216 입력 시 즉시 차감!) -->
+                <!-- ★ 관리자 전용 2자리 숫자 키패드 PIN 입력창 (16 입력 시 즉시 차감!) -->
                 <div id="mc-dart-pin-box" class="hidden bg-slate-950/90 border-2 border-cyan-400/70 rounded-2xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-black text-cyan-300">🔐 관리자 비밀번호 (4자리)</span>
+                        <span class="text-xs font-black text-cyan-300">🔐 관리자 비밀번호 (2자리)</span>
                         <button id="btn-mc-dart-pin-cancel" type="button" class="text-[11px] font-bold text-slate-400 underline">닫기</button>
                     </div>
                     <div id="mc-dart-pin-dots" class="flex items-center justify-center gap-3 py-1.5">
-                        <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
-                        <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
                         <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
                         <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
                     </div>
@@ -3298,12 +3296,11 @@
             const zoneCode = isMale ? 'M' : 'F';
             const zoneLabel = isMale ? '👨 남자 다트 챌린지' : '👩 여자 다트 챌린지';
             const cidKey = 'cj_dart_cid_' + channelKey;
-            const cdKey = 'cj_dart_cd_' + channelKey;
+            localStorage.removeItem('cj_dart_cd_' + channelKey);
 
             let myClientId = localStorage.getItem(cidKey);
             if (!myClientId) { myClientId = 'DM_' + Math.random().toString(36).slice(2, 8).toUpperCase(); localStorage.setItem(cidKey, myClientId); }
 
-            const tReq = `${MQTT_PREFIX}/${channelKey}/req`, tAck = `${MQTT_PREFIX}/${channelKey}/ack/${myClientId}`, tCmd = `${MQTT_PREFIX}/${channelKey}/cmd`, tAdmin = `${MQTT_PREFIX}/${channelKey}/admin`;
             let foundEmp = null, dartClockTimer = null;
 
             const showView = (id) => { ['mc-status-view','mc-dart-view','mc-dart-wait-view','mc-done-view'].forEach(v => document.getElementById(v)?.classList.toggle('hidden', v !== id)); };
@@ -3320,40 +3317,9 @@
             badge.className = isMale ? 'px-3 py-1 rounded-full bg-cyan-400 text-slate-950 text-xs font-black' : 'px-3 py-1 rounded-full bg-rose-400 text-slate-950 text-xs font-black';
             document.getElementById('mc-dart-done-zone').textContent = zoneLabel;
 
-            const checkLocalCd = () => {
-                try {
-                    const raw = localStorage.getItem(cdKey); if (!raw) return null;
-                    const d = JSON.parse(raw), el = Date.now() - (d.ts || 0);
-                    if (el < COOLDOWN_TIME_MS) return Math.ceil((COOLDOWN_TIME_MS - el) / 1000);
-                    localStorage.removeItem(cdKey);
-                } catch (e) {}
-                return null;
-            };
-
             const bootCheck = () => {
-                const remainSec = checkLocalCd();
-                if (remainSec) {
-                    setStatus('🔒', '연속 참여 제한 안내', `방금 다트 챌린지에 참여하셨습니다!<br>다음 참가자 2명 진행 후(또는 약 <b>${remainSec}초 뒤</b>) 다시 참여하실 수 있습니다.`);
-                    if (Net.connected) Net.pub(tReq, { type: 'DART_HELLO', clientId: myClientId, ts: Date.now() });
-                    return;
-                }
                 showView('mc-dart-view');
-                if (Net.connected) Net.pub(tReq, { type: 'DART_HELLO', clientId: myClientId, ts: Date.now() });
             };
-
-            Net.onMessage((topic, msg) => {
-                if (topic === tAdmin && msg.type === 'CLEAR_COOLDOWN') localStorage.removeItem(cdKey);
-                if (topic === tAck) {
-                    if (msg.gasUrl) SheetAPI.setUrl(msg.gasUrl);
-                    if (msg.cooldownCleared) {
-                        localStorage.removeItem(cdKey);
-                        if (!document.getElementById('mc-status-view').classList.contains('hidden')) showView('mc-dart-view');
-                        return;
-                    }
-                    if (msg.cooldownBlocked) { setStatus('🔒', '연속 참여 제한 안내', msg.reason || '잠시 후 다시 참여해 주세요.'); return; }
-                    if (msg.triggerMobileConfirm) { executeDartDeduct(); return; }
-                }
-            });
 
             const empInp = document.getElementById('mc-dart-emp-id');
             empInp.addEventListener('input', () => { empInp.value = empInp.value.toUpperCase(); });
@@ -3385,7 +3351,7 @@
                 }
             });
 
-            const DART_STAFF_PIN = '1216';
+            const DART_STAFF_PIN = '16';
             let currentDartReqId = '';
             let dartDeductingLock = false;
             let dartPinBuf = '';
@@ -3431,10 +3397,6 @@
                     }
                     currentDartReqId = '';
                     if (dartClockTimer) { clearInterval(dartClockTimer); dartClockTimer = null; }
-                    const updatedEmp = res.employee || { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) };
-                    const usedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
-                    localStorage.setItem(cdKey, JSON.stringify({ ts: Date.now(), empId: updatedEmp.empId }));
-                    Net.pub(tCmd, { type: 'DART_STAFF_CONFIRMED', clientId: myClientId, employee: updatedEmp, usedAt });
                     navigator.vibrate?.([40, 25, 60]);
                     showView('mc-done-view');
                 } catch (e) {
@@ -3456,8 +3418,6 @@
                 updT();
                 if (dartClockTimer) clearInterval(dartClockTimer);
                 dartClockTimer = setInterval(updT, 1000);
-                // ★ PC 다트 대시보드에도 현재 확인 대기 중인 참가자 + 동일 reqId 즉시 전달
-                Net.pub(tCmd, { type: 'DART_DEDUCTED', clientId: myClientId, reqId: currentDartReqId, employee: { ...foundEmp, tickets: Math.max(0, Number(foundEmp.tickets) - 1) }, usedAt: new Date().toLocaleTimeString('ko-KR', { hour12: false }) });
                 resetDartPinUI();
                 showView('mc-dart-wait-view');
             });
@@ -3489,12 +3449,12 @@
                     } else if (key === 'DEL') {
                         dartPinBuf = dartPinBuf.slice(0, -1);
                         errEl.textContent = '';
-                    } else if (dartPinBuf.length < 4) {
+                    } else if (dartPinBuf.length < 2) {
                         dartPinBuf += key;
                         errEl.textContent = '';
                     }
                     renderDartPinDots();
-                    if (dartPinBuf.length === 4) {
+                    if (dartPinBuf.length === 2) {
                         if (dartPinBuf === DART_STAFF_PIN) {
                             executeDartDeduct();
                         } else {
@@ -3507,28 +3467,8 @@
                 });
             });
 
-            let dartNetRetryCount = 0;
-            document.getElementById('btn-mc-retry').addEventListener('click', () => {
-                if (!Net.connected) {
-                    dartNetRetryCount++;
-                    if (dartNetRetryCount === 1) {
-                        setStatus('🔄', '보안 서버 강제 재접속 중...', '통신선을 새로 연결하고 있습니다.');
-                        Net.reconnectSameBroker();
-                    } else {
-                        setStatus('🔄', '다른 보안 서버 탐색 중...', '가장 빠른 통신 서버로 강제 재연결하고 있습니다.');
-                        Net.forceSwitchBroker();
-                    }
-                    return;
-                }
-                dartNetRetryCount = 0;
-                bootCheck();
-            });
+            document.getElementById('btn-mc-retry').addEventListener('click', bootCheck);
             document.getElementById('btn-mc-close-window')?.addEventListener('click', () => { window.close(); setStatus('🎉', '참여 완료', '이 브라우저 창을 닫아주세요.'); });
-            Net.connect(() => {
-                Net.sub(tAck); Net.sub(tAdmin);
-                const onWaitOrDone = !document.getElementById('mc-dart-wait-view').classList.contains('hidden') || !document.getElementById('mc-done-view').classList.contains('hidden');
-                if (!onWaitOrDone) setTimeout(bootCheck, 250);
-            });
             bootCheck();
         }
 
