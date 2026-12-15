@@ -18,6 +18,12 @@
         img { pointer-events: none; -webkit-user-drag: none; }
         button { touch-action: none; }
         input, select, textarea { user-select: text; -webkit-user-select: text; touch-action: auto; }
+        #admin-modal button, #free-config-modal button, #entry-modal button { touch-action: manipulation; }
+        .admin-tab-bar { -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none; }
+        .admin-tab-bar::-webkit-scrollbar { display: none; }
+        .admin-tab-bar button { touch-action: pan-x !important; flex-shrink: 0; }
+        /* ★ 대형 TV/미디어월 성능 최적화: 3D 캔버스 위 고부하 블러 제거 */
+        .screen-bezel .backdrop-blur-md { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
         body { margin: 0; padding: 0; min-height: 100dvh; width: 100vw; overflow: hidden; background: #050812; font-family: 'Noto Sans KR', sans-serif; color: #fff; word-break: keep-all; }
         .title-font { font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif; letter-spacing: 0.02em; }
         .pop-font { font-family: 'Jua', 'Noto Sans KR', sans-serif; }
@@ -1367,7 +1373,7 @@
                 <div><h2 class="font-black text-lg sm:text-xl">⚙️ 통합 관리자 센터</h2><p class="text-xs text-sky-200 mt-0.5">공통 설정, 서버별 독립 경품/게임 설정, 행운권 및 스마트 대기열(1P/2P)을 실시간 제어합니다.</p></div>
                 <button id="btn-close-admin" class="w-9 h-9 rounded-full bg-white/15 font-bold">✕</button>
             </div>
-            <div class="bg-slate-100 px-4 pt-3 flex gap-1.5 border-b border-slate-200 shrink-0 overflow-x-auto">
+            <div class="admin-tab-bar bg-slate-100 px-4 pt-3 flex gap-1.5 border-b border-slate-200 shrink-0 overflow-x-auto">
                 <button id="tab-btn-global" type="button" class="px-3.5 py-2.5 rounded-t-2xl text-xs sm:text-sm font-black bg-white text-indigo-600 border-t-2 border-x border-indigo-400 -mb-px whitespace-nowrap">🏢 공통 브랜딩 · 오디오</button>
                 <button id="tab-btn-game" type="button" class="px-3.5 py-2.5 rounded-t-2xl text-xs sm:text-sm font-black bg-slate-200/70 text-slate-600 whitespace-nowrap">🎛️ 서버별 게임 · 카메라 · 경품</button>
                 <button id="tab-btn-tickets" type="button" class="px-3.5 py-2.5 rounded-t-2xl text-xs sm:text-sm font-black bg-slate-200/70 text-slate-600 whitespace-nowrap">🎟️ 행운권 관리 (구글 시트)</button>
@@ -3758,7 +3764,7 @@
         function initLobby3D() {
             const canvas = document.getElementById('lobby-3d-canvas'); if (!canvas) return;
             lobbyScene = new THREE.Scene(); lobbyCamera = new THREE.PerspectiveCamera(46, window.innerWidth/window.innerHeight, 0.1, 100); lobbyCamera.position.set(0,0,14);
-            lobbyRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); lobbyRenderer.setSize(window.innerWidth, window.innerHeight); lobbyRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+            lobbyRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); lobbyRenderer.setSize(window.innerWidth, window.innerHeight); lobbyRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0));
             lobbyScene.add(new THREE.AmbientLight(0xffffff, 0.65));
             [[0x38bdf8,-8,6,8,2.2],[0xf43f5e,8,-4,8,2.0],[0xfbbf24,0,8,6,1.8]].forEach(([c,x,y,z,i]) => { const l = new THREE.PointLight(c,i,42); l.position.set(x,y,z); lobbyScene.add(l); });
             const colors = [0xfbbf24, 0x38bdf8, 0xf43f5e, 0xa855f7, 0x34d399], geos = [new THREE.SphereGeometry(0.9,22,18), new THREE.OctahedronGeometry(0.75,0), new THREE.TorusGeometry(0.65,0.18,12,24)];
@@ -4882,15 +4888,15 @@
             camera = new THREE.PerspectiveCamera(34, Math.max(1,c.clientWidth)/Math.max(1,c.clientHeight), 0.1, 110);
             cctvCamera = new THREE.PerspectiveCamera(34, 1, 0.3, 30);
             updateFixedCamera(c.clientWidth||600, c.clientHeight||850);
-            renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(c.clientWidth||600, c.clientHeight||850);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
-            renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.setSize(c.clientWidth||600, c.clientHeight||850);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0));
+            renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
             c.appendChild(renderer.domElement);
 
             scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x0b1630, 0.92));
             const dl = new THREE.DirectionalLight(0xffffff, 1.45); dl.position.set(4.5, 16, 10);
-            dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024);
+            dl.castShadow = true; dl.shadow.mapSize.set(512, 512);
             dl.shadow.camera.near = 2; dl.shadow.camera.far = 34;
             dl.shadow.camera.left = -6; dl.shadow.camera.right = 6; dl.shadow.camera.top = 13; dl.shadow.camera.bottom = -2;
             scene.add(dl);
@@ -5996,16 +6002,17 @@
                     this.camera = new THREE.PerspectiveCamera(34, Math.max(1,c.clientWidth)/Math.max(1,c.clientHeight), 0.1, 110);
                     this.cctvCamera = new THREE.PerspectiveCamera(34, 1, 0.3, 30);
                     updateFixedCamera(c.clientWidth||500, c.clientHeight||800, this.camera);
-                    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+                    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
                     this.renderer.setSize(c.clientWidth||500, c.clientHeight||800);
-                    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+                    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0));
                     this.renderer.shadowMap.enabled = true;
+                    this.renderer.shadowMap.type = THREE.BasicShadowMap;
                     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
                     this.renderer.toneMappingExposure = 1.18;
                     c.appendChild(this.renderer.domElement);
 
                     this.scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x0b1630, 0.92));
-                    const dl = new THREE.DirectionalLight(0xffffff, 1.45); dl.position.set(4.5, 16, 10); dl.castShadow = true; this.scene.add(dl);
+                    const dl = new THREE.DirectionalLight(0xffffff, 1.45); dl.position.set(4.5, 16, 10); dl.castShadow = true; dl.shadow.mapSize.set(512, 512); this.scene.add(dl);
                     const cf = new THREE.PointLight(0x7dd3fc, 0.85, 28); cf.position.set(-4, 8, 7); this.scene.add(cf);
 
                     this.world = new CANNON.World(); this.world.gravity.set(0, -22, 0);
@@ -8503,9 +8510,12 @@
             ['global','game','tickets','servers'].forEach(t => {
                 document.getElementById(`admin-tab-${t}`)?.classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-btn-${t}`);
-                if (btn) btn.className = t === tab
-                    ? 'px-3.5 py-2.5 rounded-t-2xl text-xs sm:text-sm font-black bg-white text-indigo-600 border-t-2 border-x border-indigo-400 -mb-px whitespace-nowrap'
-                    : 'px-3.5 py-2.5 rounded-t-2xl text-xs sm:text-sm font-black bg-slate-200/70 text-slate-600 whitespace-nowrap';
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'px-3.5 py-2.5 rounded-t-2xl text-xs sm:text-sm font-black bg-white text-indigo-600 border-t-2 border-x border-indigo-400 -mb-px whitespace-nowrap'
+                        : 'px-3.5 py-2.5 rounded-t-2xl text-xs sm:text-sm font-black bg-slate-200/70 text-slate-600 whitespace-nowrap';
+                    if (t === tab) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
             });
             if (tab === 'tickets') refreshAdminEmployees();
             if (tab === 'servers') renderAdminServersTab();
