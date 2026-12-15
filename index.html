@@ -2820,6 +2820,20 @@
                         requestClaimOrQueue();
                         return;
                     }
+                    if (msg.kickedByNext) {
+                        if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+                        if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
+                        connectedToHost = false; isActiveTurn = false;
+                        if (sessionStarted && hasSeenActivePlays) {
+                            sessionCompletedDone = true;
+                            sessionStarted = false;
+                            showView('mc-done-view');
+                        } else {
+                            sessionStarted = false;
+                            setStatus('⏭️', '차례가 종료되었습니다', '다음 참가자가 시작하여 연결이 종료되었습니다.');
+                        }
+                        return;
+                    }
                     if (msg.sessionExpired && !pendingTx) {
                         // ★ 플레이 진행 중 마지막 판 종료로 PC가 세션을 닫은 경우 재접속 창 대신 감사/창닫기 화면 표시!
                         if (sessionStarted && hasSeenActivePlays) {
@@ -2862,9 +2876,15 @@
                         if (msg.eventTitle) document.getElementById('mc-event-title').textContent = msg.eventTitle;
                         if (msg.serverName) document.getElementById('mc-conn-server-label').textContent = `${msg.serverName} · ${isQueueMode ? '대기열 접수' : '1:1 연결'}`;
                         if (hbTimer) clearInterval(hbTimer);
-                        hbTimer = setInterval(() => sendCmd('HEARTBEAT', inQueueWaiting ? 1 : 0), 3000);
+                        hbTimer = setInterval(() => sendCmd('HEARTBEAT', sessionStarted ? 2 : 0), 3000);
 
-                        document.getElementById('mc-queue-mode-banner').classList.toggle('hidden', !isQueueMode);
+                        const qBanner = document.getElementById('mc-queue-mode-banner');
+                        if (msg.busyPlayerName) {
+                            qBanner.innerHTML = `⏳ 현재 <b>${msg.busyPlayerName}님</b> 플레이 중!<br><b>미리 지꾸 아이디를 조회하고 관리자 확인 화면</b>에서 기다려 주세요.`;
+                            qBanner.classList.remove('hidden');
+                        } else {
+                            qBanner.classList.toggle('hidden', !isQueueMode);
+                        }
 
                         if (pendingTx && !isQueueMode && currentHostGame === 'claw' && !msg.resumedSession) {
                             sendStartWithRetry(pendingTx);
@@ -3037,7 +3057,7 @@
             Net.connect(() => {
                 Net.sub(tLock); Net.sub(tAck); Net.sub(tState); Net.sub(tAdmin);
                 if (!connectedToHost) setTimeout(requestClaimOrQueue, 300);
-                else sendCmd('HEARTBEAT', inQueueWaiting ? 1 : 0);
+                else sendCmd('HEARTBEAT', sessionStarted ? 2 : 0);
             });
             document.getElementById('btn-mc-retry').addEventListener('click', () => {
                 if (!Net.connected) {
@@ -3370,7 +3390,7 @@
                     return;
                 }
                 if (connectedToHost) {
-                    sendCmd('HEARTBEAT', inQueueWaiting ? 1 : 0);
+                    sendCmd('HEARTBEAT', sessionStarted ? 2 : 0);
                     if (pendingTx) sendStartWithRetry(pendingTx);
                 } else if (currentHostGame === 'kuji' && Net.connected) {
                     Net.pub(tReq, { type: 'HELLO', clientId: myClientId, ts: Date.now() });
@@ -4001,140 +4021,48 @@
                         return;
                     }
 
-                    if (!isBusy && queueArr.length === 0) {
-                        // 즉시 1:1 플레이 슬롯 점유
-                        const newCli = { clientId: msg.clientId, player: null, lastSeen: Date.now() };
-                        if (slot === 2) APP.activeClientP2 = newCli; else APP.activeClient = newCli;
-                        this.publishLock(slot); this.updateRemoteHUD(slot);
-                        Net.pub(T.ackPrefix + msg.clientId, {
-                            ok: true, queueMode: false, playMode: APP.selectedMode, gasUrl: SheetAPI.gasUrl,
-                            eventTitle: CONFIG.eventTitle, serverName: getCurrentServerLabel(slot),
-                            activeGame: APP.activeGame, prizes: APP.activeGame === 'kuji' ? getVisibleKujiPrizes() : getActivePrizes(),
-                            finalePrizeIdx: STATE.finalePrizeIdx, finaleTotal: STATE.finaleBoard.length
-                        });
-                    } else {
-                        // ★ 온라인 대기열 비활성화: 현재 플레이 중일 때는 현장 줄서기 순서 유지를 위해 즉시 진입 차단
-                        Net.pub(T.ackPrefix + msg.clientId, {
-                            ok: false,
-                            playerName: APP.activeGame === 'kuji' ? '피날레 쿠지 진행자' : (activeCli?.player ? maskName(activeCli.player.name) : '다른 참가자')
-                        });
+                    if (APP.activeGame === 'kuji') {
+                        if (!isBusy) {
+                            const newCli = { clientId: msg.clientId, player: null, lastSeen: Date.now() };
+                            APP.activeClient = newCli;
+                            this.publishLock(slot); this.updateRemoteHUD(slot);
+                            Net.pub(T.ackPrefix + msg.clientId, {
+                                ok: true, queueMode: false, playMode: APP.selectedMode, gasUrl: SheetAPI.gasUrl,
+                                eventTitle: CONFIG.eventTitle, serverName: getCurrentServerLabel(slot),
+                                activeGame: APP.activeGame, prizes: getVisibleKujiPrizes(),
+                                finalePrizeIdx: STATE.finalePrizeIdx, finaleTotal: STATE.finaleBoard.length
+                            });
+                        } else {
+                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, playerName: '피날레 쿠지 진행자' });
+                        }
+                        return;
                     }
+
+                    // ★ 스크린 랜덤 뽑기: 앞사람 플레이 중에도 다음 사람이 미리 아이디 조회 & PIN(16) 대기 화면 진입 가능!
+                    // (실제 슬롯 점유/교대는 관리자 PIN 16 입력 후 START_SESSION 시점에만 이루어짐)
+                    Net.pub(T.ackPrefix + msg.clientId, {
+                        ok: true, queueMode: false, preAuthMode: true,
+                        busyPlayerName: isBusy && activeCli?.player ? maskName(activeCli.player.name) : '',
+                        playMode: APP.selectedMode, gasUrl: SheetAPI.gasUrl,
+                        eventTitle: CONFIG.eventTitle, serverName: getCurrentServerLabel(slot),
+                        activeGame: APP.activeGame
+                    });
                     return;
                 }
 
                 if (APP.isHost && topic === T.cmd) {
-                    // 대기열 등록 요청 처리 (activeClient가 아니어도 허용)
-                    if (msg.type === 'ENQUEUE_SESSION' && msg.value) {
-                        const emp = msg.value.employee;
-                        const empIdUp = String(emp?.empId || '').trim().toUpperCase();
-                        const cdCheck = checkCooldownBlocked(empIdUp, msg.clientId, slot);
-                        if (cdCheck.blocked) {
-                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: cdCheck.reason });
-                            return;
-                        }
-                        // ★ 대기열 DoS 방지(최대 30명) & 동일 사번 다중 기기 중복 등록 차단
-                        const existIdx = queueArr.findIndex(q => q.clientId === msg.clientId);
-                        if (existIdx === -1 && queueArr.length >= 30) {
-                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, queueRejected: true, reason: '대기열이 가득 찼습니다(최대 30명). 잠시 후 다시 시도해 주세요.' });
-                            return;
-                        }
-                        const isDupEmp = empIdUp && empIdUp !== 'FREE' && (
-                            String(activeCli?.player?.empId || '').toUpperCase() === empIdUp ||
-                            queueArr.some((q, idx) => idx !== existIdx && String(q.employee?.empId || '').toUpperCase() === empIdUp)
-                        );
-                        if (isDupEmp) {
-                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, queueRejected: true, reason: '이미 플레이 중이거나 대기열에 등록된 지꾸 아이디입니다.' });
-                            return;
-                        }
-                        const safeCount = Math.min(3, Math.max(1, Number(msg.value.playCount) || 1));
-                        const item = { clientId: msg.clientId, employee: emp, playCount: safeCount, isFree: Boolean(msg.value.isFree), lastSeen: Date.now() };
-                        if (existIdx !== -1) queueArr[existIdx] = item; else queueArr.push(item);
-                        const pos = existIdx !== -1 ? existIdx + 1 : queueArr.length;
-                        Net.pub(T.ackPrefix + msg.clientId, {
-                            ok: true, queuedOk: true, queuePos: pos,
-                            summary: `${emp?.name || '참가자'}님 · ${item.playCount}회 예약됨`
-                        });
-                        showToast(`⏳ [${slot}P 대기열 #${pos}] ${emp?.name || '참가자'}님 사전 접수 완료!`, 'info');
-                        this.publishLock(slot); this.updateRemoteHUD(slot);
-                        // 만약 그 사이에 슬롯이 비었다면 즉시 승격!
-                        const curCli = slot === 2 ? APP.activeClientP2 : APP.activeClient;
-                        if (!curCli) this.promoteNextFromQueue(slot);
-                        return;
-                    }
-
-                    // 대기열 유저의 하트비트 또는 취소 처리
-                    const qItem = queueArr.find(q => q.clientId === msg.clientId);
-                    if (qItem) {
-                        qItem.lastSeen = Date.now();
-                        if (msg.type === 'LEAVE') {
-                            const idx = queueArr.indexOf(qItem);
-                            if (idx !== -1) queueArr.splice(idx, 1);
-                            this.publishLock(slot); this.updateRemoteHUD(slot);
-                        }
-                        return;
-                    }
-
-                    let curActiveCli = activeCli;
-                    const lastPaidCidCmd = slot === 2 ? APP.lastPaidCidP2 : APP.lastPaidCidP1;
-                    // ★ 유료 플레이 중 일시 끊겼던 유저 or 차감 직후 유저가 돌아왔고 슬롯이 비어 있으면 즉시 자동 복구!
-                    if (!curActiveCli && ((msg.type === 'START_SESSION' && msg.value?.txId && queueArr.length === 0) || (lastPaidCidCmd === msg.clientId && playsLeftVal > 0))) {
-                        curActiveCli = { clientId: msg.clientId, player: curPlayerVal || msg.value?.employee || null, lastSeen: Date.now() };
-                        if (slot === 2) APP.activeClientP2 = curActiveCli; else APP.activeClient = curActiveCli;
-                        this.publishLock(slot); this.updateRemoteHUD(slot);
-                    }
-                    if (!curActiveCli || curActiveCli.clientId !== msg.clientId) {
-                        // ★ 만료된 유령 연결이면 폰에 알려줘서 먹통 대신 즉시 재접속 유도!
-                        if (msg.type === 'HEARTBEAT' || msg.type === 'ACTION') {
-                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, sessionExpired: true });
-                        }
-                        return;
-                    }
-                    curActiveCli.lastSeen = Date.now();
-                    if (msg.type === 'HEARTBEAT') {
-                        if (msg.value === 1 && curActiveCli.player) {
-                            Net.pub(T.ackPrefix + curActiveCli.clientId, {
-                                ok: true, promotedTurn: true,
-                                employee: curActiveCli.player, playCount: curActiveCli.playCount || 1,
-                                playMode: APP.selectedMode, activeGame: APP.activeGame
-                            });
-                        }
-                        this.publishLock(slot);
-                        return;
-                    }
-                    if (msg.type === 'COMPLETE_SESSION') {
-                        registerPlayerCooldown(curActiveCli.player?.empId, curActiveCli.clientId, slot);
-                        this.releaseSlotClient(slot, `${slot}P 플레이 완료`, true);
-                        return;
-                    }
-                    if (msg.type === 'LEAVE') {
-                        if (playsLeftVal <= 0 && curActiveCli.player) registerPlayerCooldown(curActiveCli.player.empId, curActiveCli.clientId, slot);
-                        this.releaseSlotClient(slot, `${slot}P 참가자 연결 종료`);
-                        return;
-                    }
-                    if (slot === 1) {
-                        if (msg.cmdId && msg.cmdId === this.lastCmdId) return;
-                        this.lastCmdId = msg.cmdId;
-                    } else {
-                        if (msg.cmdId && msg.cmdId === this.lastCmdIdP2) return;
-                        this.lastCmdIdP2 = msg.cmdId;
-                    }
-
+                    // ★ 사전 인증 단계(PRECHECK_START)는 현재 플레이어와 무관하게 즉시 허용
                     if (msg.type === 'PRECHECK_START' && msg.value) {
-                        const cdCheck = checkCooldownBlocked(msg.value.employee?.empId, msg.clientId, slot);
-                        if (cdCheck.blocked) {
-                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: cdCheck.reason });
-                            this.releaseSlotClient(slot, '', false);
-                            return;
-                        }
                         Net.pub(T.ackPrefix + msg.clientId, { ok: true, precheckStartOk: true });
                         return;
                     }
+
+                    // ★ 관리자 PIN(16) 확인 후 행운권 차감 완료 시: 앞사람을 즉시 종료하고 새 참가자로 딜레이 없이 교대!
                     if (msg.type === 'START_SESSION' && msg.value) {
                         if (!this.verifyingTxIds) this.verifyingTxIds = new Set();
                         if (!this.verifiedTxCache) this.verifiedTxCache = new Map();
                         const txId = String(msg.value.txId || '');
 
-                        // ★ 이미 승인된 영수증의 재전송이면 중복 차감/재시작 없이 ACK만 즉시 회신!
                         if (txId && this.verifiedTxCache.has(txId)) {
                             const cached = this.verifiedTxCache.get(txId);
                             Net.pub(T.ackPrefix + msg.clientId, { ok: true, sessionStartedAck: true, player: cached.player, playsLeft: slot === 2 ? DualSlot2P.state.playsLeft : STATE.playsLeft });
@@ -4144,15 +4072,14 @@
 
                         const launchVerified = (empObj, playCnt) => {
                             const safeCnt = Math.min(3, Math.max(1, Number(playCnt) || 1));
-                            const cdCheck = checkCooldownBlocked(empObj?.empId, msg.clientId, slot);
-                            if (cdCheck.blocked) {
-                                Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: cdCheck.reason });
-                                this.releaseSlotClient(slot, '', true);
-                                return;
+                            const prevCli = slot === 2 ? APP.activeClientP2 : APP.activeClient;
+                            if (prevCli && prevCli.clientId !== msg.clientId) {
+                                Net.pub(T.ackPrefix + prevCli.clientId, { ok: false, kickedByNext: true });
                             }
-                            curActiveCli.player = empObj;
-                            if (slot === 2) { APP.lastPaidCidP2 = msg.clientId; DualSlot2P.startSession(empObj, safeCnt); }
-                            else { APP.lastPaidCidP1 = msg.clientId; startPlayerSession(empObj, safeCnt); }
+                            forceResetSlotForNewPlayer(slot);
+                            const newActiveCli = { clientId: msg.clientId, player: empObj, lastSeen: Date.now() };
+                            if (slot === 2) { APP.activeClientP2 = newActiveCli; APP.lastPaidCidP2 = msg.clientId; DualSlot2P.startSession(empObj, safeCnt); }
+                            else { APP.activeClient = newActiveCli; APP.lastPaidCidP1 = msg.clientId; startPlayerSession(empObj, safeCnt); }
                             if (txId) {
                                 this.verifiedTxCache.set(txId, { player: empObj, count: safeCnt });
                                 setTimeout(() => this.verifiedTxCache.delete(txId), 180000);
@@ -4171,7 +4098,6 @@
                                 if (!vRes?.ok || !vRes.receipt) {
                                     showToast('⚠️ 영수증 검증 실패(앱스크립트 새 버전 배포 여부를 확인하세요)', 'warn', slot);
                                     Net.pub(T.ackPrefix + msg.clientId, { ok: false, cooldownBlocked: true, reason: '행운권 차감 영수증 검증에 실패했습니다. 진행 요원에게 문의해 주세요.' });
-                                    this.releaseSlotClient(slot, '', true);
                                     return;
                                 }
                                 launchVerified(vRes.receipt.employee, vRes.receipt.count);
@@ -4182,10 +4108,21 @@
                         } else {
                             launchVerified(msg.value.employee, msg.value.playCount);
                         }
-                    } else if (msg.type === 'START_FREE_SESSION' && msg.value) {
+                        return;
+                    }
+
+                    if (msg.type === 'START_FREE_SESSION' && msg.value) {
+                        const prevCli = slot === 2 ? APP.activeClientP2 : APP.activeClient;
+                        if (prevCli && prevCli.clientId !== msg.clientId) {
+                            Net.pub(T.ackPrefix + prevCli.clientId, { ok: false, kickedByNext: true });
+                        }
+                        forceResetSlotForNewPlayer(slot);
+                        const newCli = { clientId: msg.clientId, player: null, lastSeen: Date.now() };
                         if (slot === 2) {
+                            APP.activeClientP2 = newCli;
                             DualSlot2P.startFreeSession(msg.value.playCount);
                         } else {
+                            APP.activeClient = newCli;
                             STATE.currentPlayer = null;
                             STATE.playsLeft = Math.max(1, Number(msg.value.playCount) || 3);
                             SoundFX.init(); if (APP.activeGame === 'claw') { lastWarnSec = 6; resetTurnTimer(); }
@@ -4194,7 +4131,44 @@
                         document.getElementById('connect-modal').classList.add('hidden'); document.getElementById('connect-modal').classList.remove('flex');
                         closeSlotQrOverlay(slot);
                         this.publishLock(slot); this.updateRemoteHUD(slot); this.broadcastState(slot);
-                    } else if (msg.type === 'MOVE_XY' && msg.value) {
+                        return;
+                    }
+
+                    let curActiveCli = activeCli;
+                    const lastPaidCidCmd = slot === 2 ? APP.lastPaidCidP2 : APP.lastPaidCidP1;
+                    if (!curActiveCli && (lastPaidCidCmd === msg.clientId && playsLeftVal > 0)) {
+                        curActiveCli = { clientId: msg.clientId, player: curPlayerVal || null, lastSeen: Date.now() };
+                        if (slot === 2) APP.activeClientP2 = curActiveCli; else APP.activeClient = curActiveCli;
+                        this.publishLock(slot); this.updateRemoteHUD(slot);
+                    }
+                    if (!curActiveCli || curActiveCli.clientId !== msg.clientId) {
+                        // ★ 실제 플레이 중(sessionStarted, value===2)이던 유령 연결만 만료 안내! 사전 인증 대기 중인 폰은 건드리지 않음
+                        if (msg.type === 'ACTION' || (msg.type === 'HEARTBEAT' && msg.value === 2)) {
+                            Net.pub(T.ackPrefix + msg.clientId, { ok: false, sessionExpired: true });
+                        }
+                        return;
+                    }
+                    curActiveCli.lastSeen = Date.now();
+                    if (msg.type === 'HEARTBEAT') { this.publishLock(slot); return; }
+                    if (msg.type === 'COMPLETE_SESSION') {
+                        registerPlayerCooldown(curActiveCli.player?.empId, curActiveCli.clientId, slot);
+                        this.releaseSlotClient(slot, `${slot}P 플레이 완료`, true);
+                        return;
+                    }
+                    if (msg.type === 'LEAVE') {
+                        if (playsLeftVal <= 0 && curActiveCli.player) registerPlayerCooldown(curActiveCli.player.empId, curActiveCli.clientId, slot);
+                        this.releaseSlotClient(slot, `${slot}P 참가자 연결 종료`);
+                        return;
+                    }
+                    if (slot === 1) {
+                        if (msg.cmdId && msg.cmdId === this.lastCmdId) return;
+                        this.lastCmdId = msg.cmdId;
+                    } else {
+                        if (msg.cmdId && msg.cmdId === this.lastCmdIdP2) return;
+                        this.lastCmdIdP2 = msg.cmdId;
+                    }
+
+                    if (msg.type === 'MOVE_XY' && msg.value) {
                         const mx = Number(msg.value.x) || 0, mz = Number(msg.value.z) || 0;
                         if (slot === 2) {
                             DualSlot2P.handleMove(mx, mz);
@@ -8586,6 +8560,55 @@
             ov.classList.remove('hidden');
             ov.classList.add('flex');
         }
+
+        function forceResetSlotForNewPlayer(slot = 1) {
+            clearRevealAutoTimer(slot);
+            if (slot === 2) {
+                const ov2 = document.getElementById('prize-overlay-p2');
+                if (ov2) { ov2.classList.add('hidden'); ov2.classList.remove('flex'); }
+                document.getElementById('chute-cam-banner-p2')?.classList.add('hidden');
+                const go2 = document.getElementById('power-gauge-overlay-p2');
+                if (go2) { go2.classList.add('hidden'); go2.classList.remove('flex'); }
+                const fl2 = document.getElementById('chute-flash-p2');
+                if (fl2) fl2.style.opacity = '0';
+                DualSlot2P.state.phase = 'IDLE';
+                DualSlot2P.state.chuteRollProgress = 0;
+                DualSlot2P.state.grabbedCapsule = null;
+                DualSlot2P.state.moveX = 0; DualSlot2P.state.moveZ = 0;
+                DualSlot2P.state.turnTimerActive = false;
+                const c2 = document.getElementById('canvas-container-p2');
+                if (c2 && DualSlot2P.camera) updateFixedCamera(c2.clientWidth, c2.clientHeight, DualSlot2P.camera);
+                if (DualSlot2P.capsules.length <= 4) {
+                    DualSlot2P.spawnCapsules(getActiveGameSettings().capsuleCount);
+                } else {
+                    DualSlot2P.clawPos.x = BOX.chuteX; DualSlot2P.clawPos.y = BOX.height + 1.1; DualSlot2P.clawPos.z = BOX.chuteZ;
+                    DualSlot2P.state.introClawActive = true;
+                }
+                return;
+            }
+            const ov1 = document.getElementById('prize-overlay');
+            if (ov1) { ov1.classList.add('hidden'); ov1.classList.remove('flex', 'kuji-wide-mode'); }
+            document.getElementById('chute-cam-banner')?.classList.add('hidden');
+            const go1 = document.getElementById('power-gauge-overlay');
+            if (go1) { go1.classList.add('hidden'); go1.classList.remove('flex'); }
+            document.getElementById('btn-green-grab')?.classList.remove('gauge-active');
+            const fl1 = document.getElementById('chute-flash');
+            if (fl1) fl1.style.opacity = '0';
+            STATE.phase = 'IDLE';
+            STATE.chuteRollProgress = 0;
+            STATE.grabbedCapsule = null;
+            STATE.moveX = 0; STATE.moveZ = 0;
+            STATE.turnTimerActive = false;
+            const c1 = document.getElementById('canvas-container');
+            if (c1 && camera) updateFixedCamera(c1.clientWidth, c1.clientHeight);
+            if (capsules.length <= 4) {
+                spawnHybridCapsules(getActiveGameSettings().capsuleCount);
+            } else {
+                clawPos.x = BOX.chuteX; clawPos.y = BOX.height + 1.1; clawPos.z = BOX.chuteZ;
+                clawPrevX = clawPos.x; clawPrevZ = clawPos.z;
+                STATE.waitingCapsulesSettle = false;
+                STATE.introClawActive = true;
+            }
         }
 
         function renderAdminServersTab() {
