@@ -3495,7 +3495,7 @@
             sheetTimer: null,
             localTimer: null,
             save(syncToSheet = true) {
-                if (!APP.isHost || APP.activeGame !== 'kuji' || !STATE.finaleBoard.length) return;
+                if (!APP.isHost || APP.activeGame !== 'kuji' || !STATE.finaleBoard.length || STATE.finaleBonusMode) return;
                 clearTimeout(this.localTimer);
                 this.localTimer = setTimeout(() => {
                     const payload = {
@@ -6766,6 +6766,28 @@
             return pool.map((emp, idx) => ({ num:idx+1, empId:emp.empId, name:emp.name, dept:emp.dept, opened:false, status:'ready', wonPrizeName:'', wonEmoji:'' }));
         }
 
+        // ★ 보너스 뽑기 전용: 기존 행운권 소멸 후 등록된 전체 임직원에게 공평하게 1인 1매 생성
+        function buildKujiBonusPoolEqualOne() {
+            const seen = new Set();
+            const pool = [];
+            (SheetAPI.employees || []).forEach(emp => {
+                const eid = String(emp.empId || '').trim().toUpperCase();
+                if (!eid || seen.has(eid)) return;
+                seen.add(eid);
+                pool.push({ empId: String(emp.empId).trim(), name: emp.name || eid, dept: emp.dept || '-' });
+            });
+            if (pool.length === 0) {
+                DEMO_EMPLOYEES.forEach(d => {
+                    pool.push({ empId: d.empId, name: d.name, dept: d.dept });
+                });
+            }
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            return pool.map((emp, idx) => ({ num: idx + 1, empId: emp.empId, name: emp.name, dept: emp.dept, opened: false, status: 'ready', wonPrizeName: '', wonEmoji: '' }));
+        }
+
         function preloadHiddenFinaleAsset() {
             const src = resolveImgSrc(CONFIG.hiddenImage || '');
             if (!src) return Promise.resolve(null);
@@ -6819,11 +6841,18 @@
                         new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))
                     ]);
                     if (forceRebuild || STATE.finaleWinners.length === 0) {
-                        STATE.finaleBoard = buildKujiPoolFromEmployees();
-                        STATE.finaleSelectedNum = 1; STATE.finalePeelOpen = false; STATE.finaleDrawing = false; STATE.kujiPendingDecision = null;
+                        STATE.finaleBoard = STATE.finaleBonusMode ? buildKujiBonusPoolEqualOne() : buildKujiPoolFromEmployees();
+                        STATE.finaleSelectedNum = 1; STATE.finaleLiveInputStr = '1';
+                        STATE.finalePeelOpen = false; STATE.finaleDrawing = false; STATE.kujiPendingDecision = null;
                         _kujiBoardBuildSig = '';
+                        _lastKujiWinnersRenderSig = '';
                     }
-                    showToast(`✅ 임직원 ${SheetAPI.employees.length}명 · 총 ${STATE.finaleBoard.length}장 쿠지 로드 완료!`, 'super');
+                    showToast(
+                        STATE.finaleBonusMode
+                            ? `🎁 전 임직원 ${STATE.finaleBoard.length}명 · 1인 1매 보너스 보드 생성 완료!`
+                            : `✅ 임직원 ${SheetAPI.employees.length}명 · 총 ${STATE.finaleBoard.length}장 쿠지 로드 완료!`,
+                        'super'
+                    );
                 } catch (e) {
                     showToast('⚠️ 시트 명단 로딩 지연! 상단 [🔄 시트] 버튼을 다시 눌러주세요!', 'warn');
                 }
@@ -6866,24 +6895,93 @@
             }
         }
 
-        function toggleKujiBonusMode(forceState = null) {
+        async function toggleKujiBonusMode(forceState = null, skipConfirm = false) {
             if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
             const nextMode = (typeof forceState === 'boolean') ? forceState : !STATE.finaleBonusMode;
+            if (nextMode === STATE.finaleBonusMode) return;
+
             if (nextMode) {
                 const bonusList = getActivePrizes('kuji').filter(isKujiBonusPrize);
                 if (bonusList.length === 0) {
                     showToast('⚠️ 통합 관리자 > 피날레 쿠지 경품에서 등급에 "보너스"를 적은 경품을 추가해 주세요!', 'warn');
                     return;
                 }
+                if (!skipConfirm && !STATE.bonusKujiSnapshot) {
+                    const ok = confirm(
+                        `🎁 [스페셜 보너스 모드]로 전환할까요?\n\n` +
+                        `• 기존 행운권 보드는 소멸(보류)되고,\n` +
+                        `• 등록된 전체 구성원 모두에게 동일하게 행운권 1장씩 새로 생성됩니다!\n` +
+                        `(※ 다시 보너스 버튼을 누르면 기존 일반 쿠지 보드로 돌아올 수 있습니다.)`
+                    );
+                    if (!ok) return;
+                }
+                // 기존 일반 쿠지 보드 백업
+                STATE.normalKujiSnapshot = {
+                    board: STATE.finaleBoard,
+                    winners: STATE.finaleWinners,
+                    selectedNum: STATE.finaleSelectedNum,
+                    prizeIdx: STATE.finalePrizeIdx
+                };
+
+                // 시트 전체 임직원 명단이 아직 데모 상태라면 최신 명단 우선 확보
+                if (SheetAPI.isLive() && SheetAPI.employees.length <= DEMO_EMPLOYEES.length && SheetAPI.adminToken) {
+                    try {
+                        showToast('☁️ 전체 구성원 명단을 불러오는 중...', 'info');
+                        await Promise.race([
+                            SheetAPI.listEmployees(),
+                            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))
+                        ]);
+                    } catch (e) {}
+                }
+
+                STATE.finaleBonusMode = true;
+                if (STATE.bonusKujiSnapshot) {
+                    STATE.finaleBoard = STATE.bonusKujiSnapshot.board;
+                    STATE.finaleWinners = STATE.bonusKujiSnapshot.winners;
+                    STATE.finaleSelectedNum = STATE.bonusKujiSnapshot.selectedNum || 1;
+                    STATE.finalePrizeIdx = STATE.bonusKujiSnapshot.prizeIdx || 0;
+                } else {
+                    STATE.finaleBoard = buildKujiBonusPoolEqualOne();
+                    STATE.finaleWinners = [];
+                    STATE.finaleSelectedNum = 1;
+                    STATE.finalePrizeIdx = 0;
+                }
+            } else {
+                // 진행 중인 보너스 보드 저장 후 일반 쿠지 보드 복원
+                STATE.bonusKujiSnapshot = {
+                    board: STATE.finaleBoard,
+                    winners: STATE.finaleWinners,
+                    selectedNum: STATE.finaleSelectedNum,
+                    prizeIdx: STATE.finalePrizeIdx
+                };
+                STATE.finaleBonusMode = false;
+                if (STATE.normalKujiSnapshot) {
+                    STATE.finaleBoard = STATE.normalKujiSnapshot.board;
+                    STATE.finaleWinners = STATE.normalKujiSnapshot.winners;
+                    STATE.finaleSelectedNum = STATE.normalKujiSnapshot.selectedNum || 1;
+                    STATE.finalePrizeIdx = STATE.normalKujiSnapshot.prizeIdx || 0;
+                } else {
+                    STATE.finaleBoard = buildKujiPoolFromEmployees();
+                    STATE.finaleWinners = [];
+                    STATE.finaleSelectedNum = 1;
+                    STATE.finalePrizeIdx = 0;
+                }
             }
-            STATE.finaleBonusMode = nextMode;
-            STATE.finalePrizeIdx = 0;
+
+            STATE.finaleLiveInputStr = String(STATE.finaleSelectedNum);
+            _kujiBoardBuildSig = '';
             _lastKujiPrizeRenderSig = '';
+            _lastKujiWinnersRenderSig = '';
             ensureValidKujiPrizeSelection();
             updateKujiBonusToggleUI();
             renderFinaleKujiUI();
             SoundFX.airShake();
-            showToast(nextMode ? '✨ 스페셜 보너스 경품 모드로 전환되었습니다!' : '🏆 일반 피날레 쿠지 경품 모드로 돌아왔습니다.', 'super');
+            showToast(
+                nextMode
+                    ? `✨ 보너스 모드 ON! 전 임직원 ${STATE.finaleBoard.length}명 공평하게 1인 1매로 시작합니다!`
+                    : '🏆 일반 피날레 쿠지 보드로 돌아왔습니다.',
+                'super'
+            );
             ServerSync.broadcastState(1);
         }
 
@@ -7141,7 +7239,7 @@
                 const strip = document.getElementById('finale-winners-strip');
                 if (strip) {
                     strip.innerHTML = STATE.finaleWinners.length === 0
-                        ? `<div class="text-slate-400 text-[11px] py-2 text-center">총 <span class="text-cyan-300 font-black">${total}</span>장 쿠지 대기 중</div>`
+                        ? `<div class="text-slate-400 text-[11px] py-2 text-center">${STATE.finaleBonusMode ? `🎁 전 임직원 <span class="text-amber-300 font-black">${total}명 (1인 1매)</span> 보너스 대기 중` : `총 <span class="text-cyan-300 font-black">${total}</span>장 쿠지 대기 중`}</div>`
                         : STATE.finaleWinners.map(w => `
                             <div class="flex items-center justify-between gap-2 bg-white/5 border border-amber-400/25 rounded-xl px-2.5 py-1.5">
                                 <span class="font-black text-white truncate"><span class="text-amber-300">#${w.num}</span> ${w.name}님 <span class="text-[10px] text-slate-400">${w.dept||''}</span></span>
@@ -7597,7 +7695,7 @@
             STATE.finalePartnerOpen = false;
             if (activateBonusMode) {
                 const hasBonus = getActivePrizes('kuji').some(isKujiBonusPrize);
-                if (hasBonus) toggleKujiBonusMode(true);
+                if (hasBonus) toggleKujiBonusMode(true, true);
                 else showToast('🎁 보너스 뽑기 준비! 관리자에서 등급에 "보너스"를 적은 경품을 등록하면 바로 진행됩니다.', 'super');
             }
             ServerSync.broadcastState(1);
@@ -7793,8 +7891,8 @@
                 renderFinaleKujiUI();
                 KujiBackup.save(true);
                 ServerSync.broadcastState(1, `${dec.name}님 · ${curPrize.name}`);
-                SheetAPI.logResult(target || dec, curPrize, dec.ticketCode, '피날레쿠지(STOP확정)', 1);
-                SheetAPI.updateTickets(dec.empId, 0, true).catch(() => {});
+                SheetAPI.logResult(target || dec, curPrize, dec.ticketCode, STATE.finaleBonusMode ? '피날레쿠지(보너스확정)' : '피날레쿠지(STOP확정)', 1);
+                if (!STATE.finaleBonusMode) SheetAPI.updateTickets(dec.empId, 0, true).catch(() => {});
             }, 520);
         }
 
@@ -7808,7 +7906,7 @@
                 target.status = 'absent';
                 updateSingleKujiCellDOM(document.getElementById('finale-kuji-board'), target);
             }
-            SheetAPI.deductTickets(dec.empId, 1).catch(() => {});
+            if (!STATE.finaleBonusMode) SheetAPI.deductTickets(dec.empId, 1).catch(() => {});
 
             STATE.kujiPendingDecision = null;
             STATE.phase = 'IDLE';
