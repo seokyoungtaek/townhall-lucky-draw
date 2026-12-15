@@ -1762,10 +1762,31 @@
                     <b>진행 요원이 아래 확인 버튼을 누르면 행운권이 차감되며 시작됩니다.</b>
                 </div>
 
-                <!-- ★ 내 차례일 때 활성화되는 진행 요원 확인 & 행운권 차감 시작 버튼 -->
+                <!-- ★ 진행 요원 확인 버튼 + 2자리 비밀번호(16) 키패드 -->
                 <button id="btn-mc-staff-deduct-start" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 active:scale-95 text-slate-950 font-black text-base shadow-xl border-2 border-white/70">
-                    👮 관리자 확인 완료 (행운권 차감 & 시작)
+                    👮 관리자 확인
                 </button>
+                <div id="mc-q-pin-box" class="hidden bg-slate-950/90 border-2 border-cyan-400/70 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-cyan-300">🔐 관리자 비밀번호</span>
+                        <button id="btn-mc-q-pin-cancel" type="button" class="text-[11px] font-bold text-slate-400 underline">닫기</button>
+                    </div>
+                    <div id="mc-q-pin-dots" class="hidden"></div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button data-qpin="1" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">1</button>
+                        <button data-qpin="2" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">2</button>
+                        <button data-qpin="3" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">3</button>
+                        <button data-qpin="4" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">4</button>
+                        <button data-qpin="5" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">5</button>
+                        <button data-qpin="6" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">6</button>
+                        <button data-qpin="7" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">7</button>
+                        <button data-qpin="8" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">8</button>
+                        <button data-qpin="9" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">9</button>
+                        <button data-qpin="CLR" type="button" class="py-3 rounded-xl bg-slate-700 text-slate-200 font-black text-xs border border-white/15">초기화</button>
+                        <button data-qpin="0" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">0</button>
+                        <button data-qpin="DEL" type="button" class="py-3 rounded-xl bg-rose-600/80 text-white font-black text-base border border-white/15">⌫</button>
+                    </div>
+                </div>
                 <div id="mc-q-err-msg" class="text-xs font-bold text-rose-300 min-h-[14px]"></div>
                 <button id="btn-mc-cancel-queue" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-rose-500/30 border border-white/20 text-slate-200 font-bold text-xs">취소하고 나가기</button>
             </div>
@@ -1940,13 +1961,10 @@
                 <!-- ★ 관리자 전용 2자리 숫자 키패드 PIN 입력창 (16 입력 시 즉시 차감!) -->
                 <div id="mc-dart-pin-box" class="hidden bg-slate-950/90 border-2 border-cyan-400/70 rounded-2xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-black text-cyan-300">🔐 관리자 비밀번호 (2자리)</span>
+                        <span class="text-xs font-black text-cyan-300">🔐 관리자 비밀번호</span>
                         <button id="btn-mc-dart-pin-cancel" type="button" class="text-[11px] font-bold text-slate-400 underline">닫기</button>
                     </div>
-                    <div id="mc-dart-pin-dots" class="flex items-center justify-center gap-3 py-1.5">
-                        <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
-                        <span class="w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent"></span>
-                    </div>
+                    <div id="mc-dart-pin-dots" class="hidden"></div>
                     <div class="grid grid-cols-3 gap-2">
                         <button data-dpin="1" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">1</button>
                         <button data-dpin="2" type="button" class="py-3 rounded-xl bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-white font-black text-xl border border-white/15">2</button>
@@ -1975,7 +1993,7 @@
                     다음 대기자를 위해 연결이 자동 종료되었습니다.
                 </p>
                 <div class="bg-slate-950/75 border border-white/15 rounded-2xl p-3 text-xs text-amber-200 leading-relaxed">
-                    🔒 원활한 행사 운영을 위해 <b>방금 플레이한 분은 즉시 새로고침하여 대기열에 연속 진입할 수 없으며</b>, 다른 참가자 2팀 진행 후 다시 참여하실 수 있습니다.
+                    ✨ 다시 참여하시려면 다음 순서에 맞춰 QR코드를 다시 스캔해 주세요!
                 </div>
                 <button id="btn-mc-close-window" type="button" class="w-full py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-black text-xs">창 닫기</button>
             </div>
@@ -2163,27 +2181,8 @@
         function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
         function resolveImgSrc(val) { const s = String(val || '').trim(); if (!s) return ''; return /^(https?:|data:|\.|\/)/.test(s) ? s : './' + s; }
 
-        // ★ 연속 재참여(새로고침 어뷰징) 방어 쿨다운 검사기
+        // ★ 현장 진행 요원 PIN(16) 확인 방식 사용으로 90초 연속 참여 제한 비활성화
         function checkCooldownBlocked(empId, clientId, slot = 1) {
-            const now = Date.now();
-            const curTurn = slot === 2 ? APP.turnCounterP2 : APP.turnCounterP1;
-            const keys = [empId ? `EMP_${String(empId).toUpperCase()}` : null, clientId ? `CID_${clientId}` : null].filter(Boolean);
-            for (const k of keys) {
-                const cd = APP.cooldownMap[k];
-                if (!cd) continue;
-                const turnsPassed = curTurn - cd.finishedTurn;
-                const timePassed = now - cd.finishedAt;
-                if (turnsPassed < COOLDOWN_TURNS_REQUIRED && timePassed < COOLDOWN_TIME_MS) {
-                    const remainTurns = Math.max(1, COOLDOWN_TURNS_REQUIRED - turnsPassed);
-                    const remainSec = Math.ceil((COOLDOWN_TIME_MS - timePassed) / 1000);
-                    return {
-                        blocked: true,
-                        reason: `방금 플레이를 마쳤습니다! 다음 대기자 ${remainTurns}팀 진행 후(또는 ${remainSec}초 뒤) 다시 참여하실 수 있습니다.`
-                    };
-                } else {
-                    delete APP.cooldownMap[k];
-                }
-            }
             return { blocked: false };
         }
 
@@ -2545,7 +2544,6 @@
                 if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
                 if (markCompleted) {
                     sessionCompletedDone = true;
-                    localStorage.setItem(localCooldownKey, JSON.stringify({ ts: Date.now(), empId: foundEmp?.empId || '' }));
                 }
                 if (connectedToHost) {
                     Net.pub(tCmd, { clientId: myClientId, type: markCompleted ? 'COMPLETE_SESSION' : 'LEAVE' });
@@ -2554,19 +2552,38 @@
             };
 
             const checkLocalCooldown = () => {
-                try {
-                    const raw = localStorage.getItem(localCooldownKey);
-                    if (!raw) return null;
-                    const data = JSON.parse(raw);
-                    const elapsed = Date.now() - (data.ts || 0);
-                    if (elapsed < COOLDOWN_TIME_MS) return Math.ceil((COOLDOWN_TIME_MS - elapsed) / 1000);
-                    localStorage.removeItem(localCooldownKey);
-                } catch (e) {}
+                localStorage.removeItem(localCooldownKey);
                 return null;
             };
 
-            // ★ 대기 순번 + 소속 + 실시간 시간 + 사용/예상 잔여 행운권 + 진행 요원 확인 시 차감 화면
-            const renderStaffConfirmScreen = (empObj, playCnt, queuePosNum = 0, readyNow = false) => {
+            const CLAW_STAFF_PIN = '16';
+            let qPinBuf = '', qDeductingLock = false;
+            const renderQPinDots = () => {
+                const dots = document.querySelectorAll('#mc-q-pin-dots span');
+                dots.forEach((dot, idx) => {
+                    const filled = idx < qPinBuf.length;
+                    dot.className = filled
+                        ? 'w-4 h-4 rounded-full border-2 border-cyan-300 bg-cyan-300 shadow-[0_0_10px_#22d3ee]'
+                        : 'w-4 h-4 rounded-full border-2 border-cyan-300/60 bg-transparent';
+                });
+            };
+            const resetQPinUI = () => {
+                qPinBuf = '';
+                qDeductingLock = false;
+                renderQPinDots();
+                document.getElementById('mc-q-pin-box')?.classList.add('hidden');
+                const staffBtn = document.getElementById('btn-mc-staff-deduct-start');
+                const isFree = (hostPlayMode === 'free' || channelKey.startsWith('free_'));
+                if (staffBtn) {
+                    staffBtn.classList.remove('hidden');
+                    staffBtn.disabled = false;
+                    staffBtn.style.opacity = '1';
+                    staffBtn.textContent = isFree ? `🎮 자율 모드 시작 (${selectedPlays}회)` : '👮 관리자 확인';
+                }
+            };
+
+            // ★ 소속 + 실시간 시간 + 사용/예상 잔여 행운권 + 진행 요원 PIN(16) 확인 후 차감 화면
+            const renderStaffConfirmScreen = (empObj, playCnt) => {
                 const isFree = (hostPlayMode === 'free' || channelKey.startsWith('free_'));
                 const curTickets = isFree ? 0 : Math.max(0, Number(empObj?.tickets) || 0);
                 const estRemain = isFree ? '-' : `${Math.max(0, curTickets - playCnt)}장`;
@@ -2582,26 +2599,13 @@
                 if (qClockTimer) clearInterval(qClockTimer);
                 qClockTimer = setInterval(updateClock, 1000);
 
-                const staffBtn = document.getElementById('btn-mc-staff-deduct-start');
-                const pillLbl = document.getElementById('mc-q-status-label');
-                const posEl = document.getElementById('mc-q-pos');
-                const guideEl = document.getElementById('mc-q-guide-box');
-
-                if (readyNow || queuePosNum <= 0) {
-                    inQueueWaiting = false; isActiveTurn = true;
-                    pillLbl.textContent = '🟢 내 차례 도착! 진행 요원 확인 대기';
-                    posEl.textContent = '바로 시작!';
-                    guideEl.innerHTML = '진행 요원(관리자)에게 이 화면을 보여주세요!<br><b>진행 요원이 아래 버튼을 누르면 행운권이 차감되며 시작됩니다.</b>';
-                    staffBtn.disabled = false; staffBtn.style.opacity = '1';
-                    staffBtn.textContent = isFree ? `👮 관리자 확인 완료 (${playCnt}회 시작)` : `👮 관리자 확인 완료 (${playCnt}장 차감 & 시작)`;
-                } else {
-                    inQueueWaiting = true; isActiveTurn = false;
-                    pillLbl.textContent = '⏳ 스마트 대기열 대기 중 (아직 차감 전)';
-                    posEl.textContent = `${queuePosNum}번째`;
-                    guideEl.innerHTML = '화면을 켜두고 잠시만 기다려주세요!<br><b>내 차례가 되면 아래 진행 요원 확인 버튼이 자동으로 열립니다.</b>';
-                    staffBtn.disabled = true; staffBtn.style.opacity = '0.38';
-                    staffBtn.textContent = `⏳ 대기 순번 ${queuePosNum}번째 · 차례 대기 중`;
-                }
+                inQueueWaiting = false; isActiveTurn = true;
+                document.getElementById('mc-q-status-label').textContent = '🟢 진행 요원 확인 대기 (아직 차감 전)';
+                document.getElementById('mc-q-pos').textContent = '바로 시작!';
+                document.getElementById('mc-q-guide-box').innerHTML = isFree
+                    ? '아래 버튼을 눌러 자율 체험을 시작하세요!'
+                    : '진행 요원(관리자)에게 이 화면을 보여주세요!<br><b>진행 요원이 비밀번호를 입력해야 행운권이 차감되며 시작됩니다.</b>';
+                resetQPinUI();
                 showView('mc-queue-view');
             };
 
@@ -3037,13 +3041,17 @@
                 }
             });
 
-            // 2) 진행 요원(관리자): 내 차례에 [👮 관리자 확인 완료] 터치 시 비로소 행운권 차감 & 조이패드 시작!
-            document.getElementById('btn-mc-staff-deduct-start').addEventListener('click', async () => {
-                if (!isActiveTurn || !connectedToHost) return;
+            const executeClawDeductAndStart = async () => {
+                if (qDeductingLock || !isActiveTurn || !connectedToHost) return;
                 const staffBtn = document.getElementById('btn-mc-staff-deduct-start');
                 const errEl = document.getElementById('mc-q-err-msg');
                 const isFree = (hostPlayMode === 'free' || channelKey.startsWith('free_'));
-                staffBtn.disabled = true; errEl.textContent = '';
+                if (!isFree && (!foundEmp || selectedPlays < 1)) return;
+
+                qDeductingLock = true;
+                document.getElementById('mc-q-pin-box')?.classList.add('hidden');
+                if (staffBtn) { staffBtn.classList.remove('hidden'); staffBtn.disabled = true; staffBtn.textContent = '⚡ 행운권 차감 및 조이패드 시작 중...'; }
+                errEl.textContent = '';
 
                 if (isFree) {
                     if (qClockTimer) { clearInterval(qClockTimer); qClockTimer = null; }
@@ -3055,10 +3063,8 @@
                     return;
                 }
 
-                if (!foundEmp || selectedPlays < 1) { staffBtn.disabled = false; return; }
                 const cancelQBtn = document.getElementById('btn-mc-cancel-queue');
                 if (cancelQBtn) cancelQBtn.disabled = true;
-                staffBtn.textContent = '⚡ 행운권 차감 및 조이패드 시작 중...';
                 if (!foundEmp._activeReqId) {
                     foundEmp._activeReqId = `CLAW_${foundEmp.empId}_${myClientId}_${Date.now()}`;
                 }
@@ -3067,9 +3073,8 @@
                     if (!res.ok) {
                         delete foundEmp._activeReqId;
                         errEl.textContent = res.error || '행운권이 부족합니다!';
-                        staffBtn.disabled = false;
                         if (cancelQBtn) cancelQBtn.disabled = false;
-                        staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
+                        resetQPinUI();
                         return;
                     }
                     if (cancelQBtn) cancelQBtn.disabled = false;
@@ -3082,12 +3087,58 @@
                     sendStartWithRetry({ employee: foundEmp, playCount: selectedPlays, txId: res.txId || '', ts: Date.now() });
                     navigator.vibrate?.([40, 25, 60]);
                     showView('mc-joypad-view');
-               } catch (e) {
-                    errEl.textContent = e?.message || '구글 시트 차감 오류! 다시 눌러주세요.';
-                    staffBtn.disabled = false;
+                } catch (e) {
+                    errEl.textContent = e?.message || '구글 시트 차감 오류! 다시 시도해 주세요.';
                     if (cancelQBtn) cancelQBtn.disabled = false;
-                    staffBtn.textContent = `👮 관리자 확인 완료 (${selectedPlays}장 차감 & 시작)`;
+                    resetQPinUI();
                 }
+            };
+
+            // 2) 진행 요원(관리자): [👮 관리자 확인] 터치 -> 2자리(16) 비밀번호 입력 시 비로소 행운권 차감 & 조이패드 시작!
+            document.getElementById('btn-mc-staff-deduct-start').addEventListener('click', () => {
+                if (!isActiveTurn || !connectedToHost || qDeductingLock) return;
+                const isFree = (hostPlayMode === 'free' || channelKey.startsWith('free_'));
+                if (isFree) { executeClawDeductAndStart(); return; }
+                qPinBuf = '';
+                renderQPinDots();
+                document.getElementById('mc-q-err-msg').textContent = '';
+                document.getElementById('btn-mc-staff-deduct-start').classList.add('hidden');
+                document.getElementById('mc-q-pin-box')?.classList.remove('hidden');
+            });
+
+            document.getElementById('btn-mc-q-pin-cancel')?.addEventListener('click', () => {
+                document.getElementById('mc-q-err-msg').textContent = '';
+                resetQPinUI();
+            });
+
+            document.querySelectorAll('[data-qpin]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (qDeductingLock) return;
+                    const key = btn.dataset.qpin;
+                    const errEl = document.getElementById('mc-q-err-msg');
+                    navigator.vibrate?.(12);
+                    if (key === 'CLR') {
+                        qPinBuf = '';
+                        errEl.textContent = '';
+                    } else if (key === 'DEL') {
+                        qPinBuf = qPinBuf.slice(0, -1);
+                        errEl.textContent = '';
+                    } else if (qPinBuf.length < 2) {
+                        qPinBuf += key;
+                        errEl.textContent = '';
+                    }
+                    renderQPinDots();
+                    if (qPinBuf.length === 2) {
+                        if (qPinBuf === CLAW_STAFF_PIN) {
+                            executeClawDeductAndStart();
+                        } else {
+                            navigator.vibrate?.([50, 30, 50]);
+                            errEl.textContent = '❌ 관리자 비밀번호가 일치하지 않습니다.';
+                            qPinBuf = '';
+                            setTimeout(renderQPinDots, 180);
+                        }
+                    }
+                });
             });
 
             let freeSelectedPlays = 3;
@@ -3922,18 +3973,10 @@
                             finalePrizeIdx: STATE.finalePrizeIdx, finaleTotal: STATE.finaleBoard.length
                         });
                     } else {
-                        // 피날레 쿠지는 운영자 1명 전용! 이미 접속 중이면 다른 사람 진입 완전 차단
-                        if (APP.activeGame === 'kuji') {
-                            Net.pub(T.ackPrefix + msg.clientId, {
-                                ok: false, playerName: '피날레 쿠지 진행자'
-                            });
-                            return;
-                        }
-                        // 스크린 랜덤 뽑기는 앞사람 플레이 중일 때 스마트 대기열 사전 인증 모드로 안내
+                        // ★ 온라인 대기열 비활성화: 현재 플레이 중일 때는 현장 줄서기 순서 유지를 위해 즉시 진입 차단
                         Net.pub(T.ackPrefix + msg.clientId, {
-                            ok: true, queueMode: true, playMode: APP.selectedMode, gasUrl: SheetAPI.gasUrl,
-                            eventTitle: CONFIG.eventTitle, serverName: getCurrentServerLabel(slot),
-                            activeGame: APP.activeGame
+                            ok: false,
+                            playerName: APP.activeGame === 'kuji' ? '피날레 쿠지 진행자' : (activeCli?.player ? maskName(activeCli.player.name) : '다른 참가자')
                         });
                     }
                     return;
