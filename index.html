@@ -2395,14 +2395,16 @@
                     clean: true, connectTimeout: 4500, reconnectPeriod: 1500, keepalive: 20
                 });
                 const scheduleFailover = () => {
-                    if (this.failoverTimer) return;
+                    // ★ 종이 QR과 브로커가 어긋나는 현상 방지:
+                    // PC가 아직 첫 접속 전일 때만 자동으로 살아있는 브로커 탐색(연결된 뒤엔 동일 브로커 유지)
+                    if (IS_MOBILE_CONTROLLER || this.everConnected || this.failoverTimer) return;
                     this.failoverTimer = setTimeout(() => {
                         this.failoverTimer = null;
-                        if (!this.connected) {
+                        if (!this.connected && !this.everConnected) {
                             this.brokerIdx = (this.brokerIdx + 1) % MQTT_BROKERS.length;
                             this.connect(this._onReady);
                         }
-                    }, 4800);
+                    }, 5200);
                 };
                 scheduleFailover();
                 this.client.on('connect', () => {
@@ -2425,6 +2427,11 @@
                 this.client.on('close', handleDisconnect);
                 this.client.on('error', () => { if (!this.connected) handleDisconnect(); });
                 this.client.on('message', (topic, payload) => { try { const d = JSON.parse(payload.toString()); this.handlers.forEach(fn => fn(topic, d)); } catch (e) {} });
+            },
+            reconnectSameBroker() {
+                this.connected = false;
+                if (this.failoverTimer) { clearTimeout(this.failoverTimer); this.failoverTimer = null; }
+                this.connect(this._onReady);
             },
             forceSwitchBroker() {
                 this.connected = false;
@@ -2491,7 +2498,7 @@
             let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, hasSeenActivePlays = false, sessionCompletedDone = false, currentHostGame = 'claw', hostPlayMode = 'event';
             let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '', kujiMaxNum = 2000, kujiPeelOpen = false, kujiOpenedSet = new Set(), kujiAlertTimer = null, lastKujiPrizesSig = '';
             let kujiFreshEntry = true, kujiLastTypedAt = 0, kujiExpectingRandom = false;
-            let hbTimer = null, claimTimeout = null, lastWinVibeCode = '', qClockTimer = null, hostWaitTimedOut = false;
+            let hbTimer = null, claimTimeout = null, lastWinVibeCode = '', qClockTimer = null, hostWaitTimedOut = false, netRetryTapCount = 0;
             const pendingTxKey = 'cj_claw_ptx_' + channelKey;
             let pendingTx = null, startRetryTimer = null, zeroStuckCount = 0;
             try {
@@ -2991,7 +2998,19 @@
                 else sendCmd('HEARTBEAT', inQueueWaiting ? 1 : 0);
             });
             document.getElementById('btn-mc-retry').addEventListener('click', () => {
-                if (!Net.connected || hostWaitTimedOut) {
+                if (!Net.connected) {
+                    netRetryTapCount++;
+                    if (netRetryTapCount === 1) {
+                        setStatus('🔄', '보안 서버 강제 재접속 중...', '잠시만 기다려 주세요. 통신선을 새로 연결하고 있습니다.');
+                        Net.reconnectSameBroker();
+                    } else {
+                        setStatus('🔄', '다른 보안 서버 탐색 중...', '가장 빠른 통신 서버로 강제 재연결하고 있습니다.');
+                        Net.forceSwitchBroker();
+                    }
+                    return;
+                }
+                netRetryTapCount = 0;
+                if (hostWaitTimedOut) {
                     hostWaitTimedOut = false;
                     setStatus('🔄', '다른 보안 서버 탐색 중...', '가장 빠른 통신 서버로 강제 재연결하고 있습니다.');
                     Net.forceSwitchBroker();
@@ -3488,12 +3507,20 @@
                 });
             });
 
+            let dartNetRetryCount = 0;
             document.getElementById('btn-mc-retry').addEventListener('click', () => {
                 if (!Net.connected) {
-                    setStatus('🔄', '보안 서버 재연결 중...', '가장 빠른 통신 서버로 강제 재연결하고 있습니다.');
-                    Net.forceSwitchBroker();
+                    dartNetRetryCount++;
+                    if (dartNetRetryCount === 1) {
+                        setStatus('🔄', '보안 서버 강제 재접속 중...', '통신선을 새로 연결하고 있습니다.');
+                        Net.reconnectSameBroker();
+                    } else {
+                        setStatus('🔄', '다른 보안 서버 탐색 중...', '가장 빠른 통신 서버로 강제 재연결하고 있습니다.');
+                        Net.forceSwitchBroker();
+                    }
                     return;
                 }
+                dartNetRetryCount = 0;
                 bootCheck();
             });
             document.getElementById('btn-mc-close-window')?.addEventListener('click', () => { window.close(); setStatus('🎉', '참여 완료', '이 브라우저 창을 닫아주세요.'); });
@@ -8601,6 +8628,7 @@
             pending: { M: null, F: null },
             turnCount: { M: 0, F: 0 },
             cooldowns: {},
+            recentFallback: {},
             logs: (() => { try { return JSON.parse(localStorage.getItem('cj_dart_logs_v80') || '[]'); } catch (e) { return []; } })(),
 
             renderLogStrip() {
@@ -8694,6 +8722,8 @@
 
                 // ★ 스마트폰 화면에서 진행 요원이 [관리자 확인 완료]를 눌렀을 때 PC 현황판도 자동 완료 & 턴 카운트 반영!
                 if (kind === 'cmd' && msg.type === 'DART_STAFF_CONFIRMED' && msg.employee) {
+                    const rf = this.recentFallback[z];
+                    if (rf && rf.cid === msg.clientId && Date.now() - rf.ts < 15000) return;
                     this.turnCount[z]++;
                     const now = Date.now(), turn = this.turnCount[z];
                     if (msg.employee.empId) this.cooldowns[`E_${String(msg.employee.empId).toUpperCase()}`] = { turn, ts: now };
@@ -8753,6 +8783,7 @@
                             return;
                         }
                         if (!this.pending[z] || this.pending[z].reqId !== p.reqId) return;
+                        this.recentFallback[z] = { cid: p.clientId, ts: Date.now() };
                         const updatedEmp = res.employee || p.employee;
                         this.turnCount[z]++;
                         const now = Date.now(), turn = this.turnCount[z];
@@ -9117,6 +9148,7 @@
             // 키보드 컨트롤: 1인용은 WASD+화살표 모두 1P, 2인용은 WASD+Space = 1P / 화살표+Enter = 2P!
             window.addEventListener('keydown', e => {
                 if (!APP.activeGame || !APP.isHost) return;
+                if (STATE.finalePartnerOpen || STATE.finaleHiddenOpen) return;
                 if (!document.getElementById('admin-modal').classList.contains('hidden') || !document.getElementById('pin-modal').classList.contains('hidden') || !document.getElementById('connect-modal').classList.contains('hidden') || !document.getElementById('free-config-modal').classList.contains('hidden')) return;
                 const isDual = APP.playerCount === 2 && APP.activeGame === 'claw';
                 if (e.code==='KeyA') handleMoveInput(-1, null);
