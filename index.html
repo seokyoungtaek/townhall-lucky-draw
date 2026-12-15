@@ -1053,33 +1053,37 @@
             </div>
 
             <!-- 1P / 2P QR 호출 버튼 2열 -->
+            <!-- 1P / 2P QR 호출 버튼 2열 -->
             <div class="w-full pt-3 border-t border-white/15 grid grid-cols-2 gap-2">
                 <button id="btn-pillar-qr-p1" type="button" class="w-full py-2.5 px-2 rounded-2xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-300/60 text-cyan-200 font-black text-xs shadow">
-                    📱 1P QR<br><span id="pillar-q-p1" class="text-[10px] text-white font-bold">대기열 0명</span>
+                    📱 1P QR<br><span id="pillar-q-p1" class="text-[10px] text-white font-bold">터치하여 열기</span>
                 </button>
                 <button id="btn-pillar-qr-p2" type="button" class="w-full py-2.5 px-2 rounded-2xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/60 text-rose-200 font-black text-xs shadow">
-                    📱 2P QR<br><span id="pillar-q-p2" class="text-[10px] text-white font-bold">대기열 0명</span>
+                    📱 2P QR<br><span id="pillar-q-p2" class="text-[10px] text-white font-bold">터치하여 열기</span>
                 </button>
             </div>
 
-            <!-- ★ <1P, 2P> 실시간 대기열 등록자 명단 2열 보드 -->
+            <!-- ★ <1P, 2P> 실시간 당첨 명단 2열 보드 + 초기화 버튼 -->
             <div class="w-full flex-1 min-h-0 pt-3 border-t border-white/15 flex flex-col gap-2 text-left">
-                <div class="text-[11px] font-black text-amber-300 text-center tracking-wider">⏳ 실시간 대기열 명단</div>
+                <div class="flex items-center justify-between gap-1 px-0.5">
+                    <span class="text-[11px] font-black text-amber-300 tracking-wider">🏆 실시간 당첨 명단</span>
+                    <button id="btn-pillar-clear-winners" type="button" title="실시간 당첨 명단 초기화" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-rose-500/80 border border-white/20 text-[10px] font-black text-slate-200 transition">🗑️ 초기화</button>
+                </div>
                 <div class="grid grid-cols-2 gap-2 flex-1 min-h-0">
                     <div class="bg-slate-950/75 border border-cyan-400/40 rounded-2xl p-2.5 flex flex-col min-h-0">
                         <div class="text-[11px] font-black text-cyan-300 mb-1.5 flex items-center justify-between shrink-0">
-                            <span>&lt;1P&gt;</span><span id="pillar-q-cnt-1" class="text-white">0명</span>
+                            <span>&lt;1P&gt;</span><span id="pillar-q-cnt-1" class="text-white">0건</span>
                         </div>
-                        <div id="pillar-q-names-p1" class="space-y-1 flex-1 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
-                            <div class="text-slate-500 text-[10px]">대기자 없음</div>
+                        <div id="pillar-q-names-p1" class="space-y-1.5 flex-1 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
+                            <div class="text-slate-500 text-[10px]">당첨자 없음</div>
                         </div>
                     </div>
                     <div class="bg-slate-950/75 border border-rose-400/40 rounded-2xl p-2.5 flex flex-col min-h-0">
                         <div class="text-[11px] font-black text-rose-300 mb-1.5 flex items-center justify-between shrink-0">
-                            <span>&lt;2P&gt;</span><span id="pillar-q-cnt-2" class="text-white">0명</span>
+                            <span>&lt;2P&gt;</span><span id="pillar-q-cnt-2" class="text-white">0건</span>
                         </div>
-                        <div id="pillar-q-names-p2" class="space-y-1 flex-1 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
-                            <div class="text-slate-500 text-[10px]">대기자 없음</div>
+                        <div id="pillar-q-names-p2" class="space-y-1.5 flex-1 overflow-y-auto custom-scroll text-[11px] font-bold text-slate-300">
+                            <div class="text-slate-500 text-[10px]">당첨자 없음</div>
                         </div>
                     </div>
                 </div>
@@ -4397,19 +4401,6 @@
             },
 
             updateRemoteHUD(slot = 1) {
-                const renderQueueListBox = (qArr, boxId, cntId) => {
-                    const box = document.getElementById(boxId), cnt = document.getElementById(cntId);
-                    if (cnt) cnt.textContent = `${qArr.length}명`;
-                    if (!box) return;
-                    if (qArr.length === 0) {
-                        box.innerHTML = `<div class="text-slate-500 text-[10px]">대기자 없음</div>`;
-                    } else {
-                        box.innerHTML = qArr.map((q, idx) =>
-                            `<div class="flex items-center justify-between text-[11px] bg-white/5 px-1.5 py-0.5 rounded"><span class="text-white truncate">${idx + 1}. ${q.employee?.name || '참가자'}</span><span class="text-amber-300 text-[10px] shrink-0">${q.playCount}회</span></div>`
-                        ).join('');
-                    }
-                };
-
                 if (slot === 2) {
                     const w = document.getElementById('hud-remote-wrap-p2'), t = document.getElementById('hud-remote-text-p2');
                     if (APP.isHost && APP.activeClientP2) {
@@ -4417,15 +4408,10 @@
                         t.textContent = APP.activeClientP2.player ? `📱 ${APP.activeClientP2.player.name}님` : '📱 2P 연결됨';
                     } else w.classList.add('hidden');
 
-                    const qp = document.getElementById('hud-queue-pill-p2');
-                    if (APP.queueP2.length > 0) {
-                        qp.classList.remove('hidden');
-                        document.getElementById('hud-queue-count-p2').textContent = APP.queueP2.length;
-                        document.getElementById('hud-queue-next-p2').textContent = APP.queueP2[0].employee?.name || '대기자';
-                    } else qp.classList.add('hidden');
+                    document.getElementById('hud-queue-pill-p2')?.classList.add('hidden');
                     const pil2 = document.getElementById('pillar-q-p2');
-                    if (pil2) pil2.textContent = `대기열 ${APP.queueP2.length}명`;
-                    renderQueueListBox(APP.queueP2, 'pillar-q-names-p2', 'pillar-q-cnt-2');
+                    if (pil2) pil2.textContent = APP.activeClientP2?.player ? `🎮 ${APP.activeClientP2.player.name}님` : '터치하여 열기';
+                    ClawWinnersBoard.render();
                     return;
                 }
 
@@ -4435,15 +4421,10 @@
                     t.textContent = APP.activeClient.player ? `📱 ${APP.activeClient.player.name}님` : '📱 1:1 연결됨';
                 } else w.classList.add('hidden');
 
-                const qp = document.getElementById('hud-queue-pill');
-                if (APP.queueP1.length > 0) {
-                    qp.classList.remove('hidden');
-                    document.getElementById('hud-queue-count').textContent = APP.queueP1.length;
-                    document.getElementById('hud-queue-next').textContent = APP.queueP1[0].employee?.name || '대기자';
-                } else qp.classList.add('hidden');
+                document.getElementById('hud-queue-pill')?.classList.add('hidden');
                 const pil1 = document.getElementById('pillar-q-p1');
-                if (pil1) pil1.textContent = `대기열 ${APP.queueP1.length}명`;
-                renderQueueListBox(APP.queueP1, 'pillar-q-names-p1', 'pillar-q-cnt-1');
+                if (pil1) pil1.textContent = APP.activeClient?.player ? `🎮 ${APP.activeClient.player.name}님` : '터치하여 열기';
+                ClawWinnersBoard.render();
             },
 
             broadcastFastClaw() {
@@ -7603,7 +7584,7 @@
                 };
                 const bonusCards = [
                     { emoji: '🔥', name: '다이슨 온풍기', qty: '3명', sub: '따뜻한 겨울을 책임질 프리미엄 온풍기', img: findBonusImg('온풍기'), grad: 'from-orange-500/30 to-rose-600/20 border-orange-300/75' },
-                    { emoji: '💨', name: '다이슨 헤어드라이기', qty: '3명', sub: '초고속 프리미엄 헤어 케어', img: findBonusImg('드라이'), grad: 'from-sky-500/30 to-indigo-600/20 border-sky-300/75' },
+                    { emoji: '💨', name: '다이슨 헤어드라이기', qty: '2명', sub: '초고속 프리미엄 헤어 케어', img: findBonusImg('드라이'), grad: 'from-sky-500/30 to-indigo-600/20 border-sky-300/75' },
                     { emoji: '✨', name: '다이슨 에어랩', qty: '2명', sub: '모두가 꿈꾸는 워너비 스타일러', img: findBonusImg('에어랩'), grad: 'from-fuchsia-500/30 to-amber-500/20 border-fuchsia-300/75' }
                 ];
                 html = `
@@ -8027,6 +8008,71 @@
             if (APP.activeGame === 'claw') handleClawAction();
             else if (APP.activeGame === 'kuji') { if (STATE.finalePeelOpen) closeFinalePeelModal(); else triggerFinalePeelSelected(); }
         }
+        const ClawWinnersBoard = {
+            key: 'cj_claw_dual_winners_v80',
+            data: (() => {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem('cj_claw_dual_winners_v80') || 'null');
+                    if (parsed && Array.isArray(parsed[1]) && Array.isArray(parsed[2])) return parsed;
+                } catch (e) {}
+                return { 1: [], 2: [] };
+            })(),
+            save() {
+                try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {}
+            },
+            add(slot, player, prize) {
+                const s = slot === 2 ? 2 : 1;
+                this.data[s].unshift({
+                    name: player?.name || '자율체험',
+                    tier: prize?.tier || '당첨',
+                    prizeName: prize?.name || '경품',
+                    time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })
+                });
+                if (this.data[s].length > 60) this.data[s].length = 60;
+                this.save();
+                this.render();
+            },
+            render() {
+                [1, 2].forEach(s => {
+                    const box = document.getElementById(`pillar-q-names-p${s}`);
+                    const cnt = document.getElementById(`pillar-q-cnt-${s}`);
+                    const arr = this.data[s] || [];
+                    if (cnt) cnt.textContent = `${arr.length}건`;
+                    if (!box) return;
+                    if (arr.length === 0) {
+                        box.innerHTML = `<div class="text-slate-500 text-[10px]">당첨자 없음</div>`;
+                        return;
+                    }
+                    box.innerHTML = '';
+                    arr.forEach(item => {
+                        const row = document.createElement('div');
+                        row.className = 'bg-white/5 border border-white/10 px-2 py-1.5 rounded-xl flex flex-col gap-0.5';
+                        const top = document.createElement('div');
+                        top.className = 'flex items-center justify-between gap-1';
+                        const nm = document.createElement('span');
+                        nm.className = 'text-white font-black text-[11px] truncate';
+                        nm.textContent = item.name;
+                        const tr = document.createElement('span');
+                        tr.className = 'px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[9px] font-black shrink-0';
+                        tr.textContent = item.tier;
+                        top.append(nm, tr);
+                        const pr = document.createElement('div');
+                        pr.className = 'text-[10px] text-sky-200 font-bold truncate';
+                        pr.textContent = `${item.prizeName} · ${item.time}`;
+                        row.append(top, pr);
+                        box.appendChild(row);
+                    });
+                });
+            },
+            clear() {
+                if (!confirm('중앙 실시간 당첨 명단(1P · 2P)을 모두 초기화하시겠습니까?')) return;
+                this.data = { 1: [], 2: [] };
+                localStorage.removeItem(this.key);
+                this.render();
+                showToast('🗑️ 실시간 당첨 명단이 초기화되었습니다!', 'info');
+            }
+        };
+
         function triggerWinFlow(prize, gameLabel, slot = 1) {
             const code = `#CJ-${String(Math.floor(100+Math.random()*900))}`;
             SoundFX.win();
@@ -8034,12 +8080,14 @@
                 DualSlot2P.state.lastPrize = prize;
                 DualSlot2P.state.lastTicketCode = code;
                 DualSlot2P.state.phase = 'REVEALING';
+                ClawWinnersBoard.add(2, DualSlot2P.state.currentPlayer, prize);
                 ServerSync.broadcastState(2, prize.name);
                 showPrizeOverlayVisual(prize, code, true, 2);
                 SheetAPI.logResult(DualSlot2P.state.currentPlayer, prize, code, gameLabel, 2);
                 return;
             }
             STATE.lastPrize = prize; STATE.lastTicketCode = code; STATE.phase = 'REVEALING';
+            if (APP.activeGame === 'claw') ClawWinnersBoard.add(1, STATE.currentPlayer, prize);
             ServerSync.broadcastState(1, prize.name);
             showPrizeOverlayVisual(prize, code, true, 1);
             SheetAPI.logResult(STATE.currentPlayer, prize, code, gameLabel, 1);
@@ -9289,6 +9337,7 @@
             document.getElementById('btn-connect-mobile-p2')?.addEventListener('click', () => openQrModal(null, null, 2));
             document.getElementById('btn-pillar-qr-p1')?.addEventListener('click', () => openSlotQrOverlay(1));
             document.getElementById('btn-pillar-qr-p2')?.addEventListener('click', () => openSlotQrOverlay(2));
+            document.getElementById('btn-pillar-clear-winners')?.addEventListener('click', () => ClawWinnersBoard.clear());
             [1, 2].forEach(slot => {
                 document.getElementById(`btn-close-slot-qr-${slot}`)?.addEventListener('click', () => closeSlotQrOverlay(slot));
                 document.getElementById(`btn-cp-slot-qr-${slot}`)?.addEventListener('click', () => {
