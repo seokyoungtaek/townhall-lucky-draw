@@ -648,6 +648,8 @@
                     <h1 id="kiosk-main-title" class="title-font text-3xl text-white tracking-wider text-center leading-tight drop-shadow">스크린 랜덤 뽑기</h1>
                 </div>
                 <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                    <button id="btn-manual-add1-p1" type="button" title="1P 비상 수동 +1회 충전" class="px-2 h-7 rounded-full bg-black/30 hover:bg-amber-400 hover:text-slate-950 border border-white/25 text-white/85 font-black text-[11px] transition">⚡+1</button>
+                    <button id="btn-manual-add3-p1" type="button" title="1P 비상 수동 +3회 충전" class="px-2 h-7 rounded-full bg-black/30 hover:bg-amber-400 hover:text-slate-950 border border-white/25 text-amber-200 font-black text-[11px] transition">⚡+3</button>
                     <button id="btn-take-host" class="hidden px-2.5 h-8 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] shadow">👑 호스트</button>
                     <button id="btn-connect-mobile" class="hidden glass-menu-btn px-3 h-8 rounded-full text-xs font-black !bg-slate-900/65">📱 컨트롤러 QR</button>
                     <button id="btn-free-settings" class="hidden glass-menu-btn px-2.5 h-8 rounded-full text-[11px] font-black !bg-emerald-600/80">⚙️ 설정</button>
@@ -1095,6 +1097,10 @@
             <header class="relative px-1 pb-2 flex items-center justify-center shrink-0 z-10 min-h-[44px]">
                 <div class="flex items-center gap-2 px-9">
                     <h1 id="kiosk-main-title-p2" class="title-font text-3xl text-white tracking-wider text-center leading-tight drop-shadow">스크린 랜덤 뽑기</h1>
+                </div>
+                <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                    <button id="btn-manual-add1-p2" type="button" title="2P 비상 수동 +1회 충전" class="px-2 h-7 rounded-full bg-black/30 hover:bg-amber-400 hover:text-slate-950 border border-white/25 text-white/85 font-black text-[11px] transition">⚡+1</button>
+                    <button id="btn-manual-add3-p2" type="button" title="2P 비상 수동 +3회 충전" class="px-2 h-7 rounded-full bg-black/30 hover:bg-amber-400 hover:text-slate-950 border border-white/25 text-amber-200 font-black text-[11px] transition">⚡+3</button>
                 </div>
             </header>
 
@@ -4661,6 +4667,10 @@
             document.getElementById('btn-connect-mobile').classList.toggle('hidden', isDual || APP.selectedMode !== 'free');
             document.getElementById('hud-spectator-badge').classList.toggle('hidden', APP.isHost);
             document.getElementById('btn-take-host').classList.toggle('hidden', APP.isHost);
+            const showManualCharge = APP.isHost && APP.activeGame === 'claw';
+            ['btn-manual-add1-p1','btn-manual-add3-p1','btn-manual-add1-p2','btn-manual-add3-p2'].forEach(id => {
+                document.getElementById(id)?.classList.toggle('hidden', !showManualCharge);
+            });
 
             switchVisibleGameView(APP.activeGame);
             applyThemeSettings();
@@ -9339,6 +9349,30 @@
             document.getElementById('btn-pillar-qr-p1')?.addEventListener('click', () => openSlotQrOverlay(1));
             document.getElementById('btn-pillar-qr-p2')?.addEventListener('click', () => openSlotQrOverlay(2));
             document.getElementById('btn-pillar-clear-winners')?.addEventListener('click', () => ClawWinnersBoard.clear());
+            const triggerManualCharge = (slot, qty) => {
+                if (!APP.isHost || APP.activeGame !== 'claw') return;
+                SoundFX.init();
+                if (slot === 2) {
+                    if (!DualSlot2P.ready) return;
+                    if (!DualSlot2P.state.currentPlayer) DualSlot2P.state.currentPlayer = { empId: 'MANUAL', name: '현장 수동참여', dept: '관리자충전' };
+                    DualSlot2P.state.playsLeft += qty;
+                    if (DualSlot2P.state.phase === 'IDLE') DualSlot2P.resetTurnTimer();
+                    DualSlot2P.updateHUD();
+                    ServerSync.broadcastState(2);
+                    showToast(`⚡ [2P] 관리자 수동 +${qty}회 충전! (남은 ${DualSlot2P.state.playsLeft}회)`, 'super', 2);
+                    return;
+                }
+                if (!STATE.currentPlayer) STATE.currentPlayer = { empId: 'MANUAL', name: '현장 수동참여', dept: '관리자충전' };
+                STATE.playsLeft += qty;
+                if (STATE.phase === 'IDLE') { lastWarnSec = 6; resetTurnTimer(); }
+                updateStageHUD();
+                ServerSync.broadcastState(1);
+                showToast(`⚡ [1P] 관리자 수동 +${qty}회 충전! (남은 ${STATE.playsLeft}회)`, 'super', 1);
+            };
+            document.getElementById('btn-manual-add1-p1')?.addEventListener('click', () => triggerManualCharge(1, 1));
+            document.getElementById('btn-manual-add3-p1')?.addEventListener('click', () => triggerManualCharge(1, 3));
+            document.getElementById('btn-manual-add1-p2')?.addEventListener('click', () => triggerManualCharge(2, 1));
+            document.getElementById('btn-manual-add3-p2')?.addEventListener('click', () => triggerManualCharge(2, 3));
             [1, 2].forEach(slot => {
                 document.getElementById(`btn-close-slot-qr-${slot}`)?.addEventListener('click', () => closeSlotQrOverlay(slot));
                 document.getElementById(`btn-cp-slot-qr-${slot}`)?.addEventListener('click', () => {
