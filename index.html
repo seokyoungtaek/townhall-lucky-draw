@@ -754,7 +754,7 @@
                             </div>
                             <div class="flex items-center justify-center font-mono title-font text-6xl xl:text-[72px] text-amber-100 leading-tight py-1 drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
                                 <span class="select-none mr-1 text-yellow-300">#</span>
-                                <input id="finale-selected-num" type="text" inputmode="numeric" maxlength="4" value="1" autocomplete="off" title="클릭하여 번호를 직접 입력하세요 (히든: 2027)" class="w-[180px] bg-transparent border-0 outline-none text-center font-mono title-font text-6xl xl:text-[72px] text-amber-100 tracking-wider placeholder-amber-100/35 focus:text-white leading-tight" placeholder="----">
+                                <input id="finale-selected-num" type="text" inputmode="numeric" maxlength="4" value="1" autocomplete="off" title="클릭하여 번호를 직접 입력하세요 (히든: 3000)" class="w-[180px] bg-transparent border-0 outline-none text-center font-mono title-font text-6xl xl:text-[72px] text-amber-100 tracking-wider placeholder-amber-100/35 focus:text-white leading-tight" placeholder="----">
                             </div>
                         </div>
 
@@ -822,41 +822,7 @@
                         <button id="btn-close-finale-peel" type="button" class="hidden"></button>
                     </div>
 
-                    <!-- ★ 히든 번호 #2027 전용: 전 임직원 서프라이즈 그랜드 피날레 모달 -->
-                    <div id="hidden-finale-overlay" class="hidden absolute inset-0 z-[55] flex-col items-center justify-center p-5 sm:p-8 overflow-hidden" style="background: radial-gradient(circle at 50% 40%, rgba(251,191,36,0.38), rgba(15,10,38,0.95) 58%, #050714 100%);">
-                        <div class="sunburst-spin"></div>
-                        <div class="stage-spotlight-a"></div>
-                        <div class="stage-spotlight-b"></div>
-                        <div id="hidden-confetti-layer" class="absolute inset-0 z-30 pointer-events-none overflow-hidden"></div>
-
-                        <div class="relative z-10 w-[min(94vw,1280px)] rounded-[40px] p-[7px] bg-gradient-to-r from-yellow-300 via-rose-400 to-cyan-300 shadow-[0_35px_95px_rgba(0,0,0,0.85),0_0_80px_rgba(251,191,36,0.45)]" style="animation: jellyBounce 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards;">
-                            <div class="rounded-[34px] px-8 sm:px-14 py-8 sm:py-10 text-center bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white flex flex-col items-center gap-5">
-                                <div class="inline-flex items-center gap-2.5 px-6 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black text-sm sm:text-base tracking-widest shadow-xl">
-                                    <span>✨</span><span>2027 SPECIAL SURPRISE · FOR ALL EMPLOYEES</span><span>✨</span>
-                                </div>
-
-                                <h2 id="hidden-finale-title" class="title-font text-4xl sm:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-amber-300 to-rose-300 leading-tight drop-shadow">
-                                    🎭 전 임직원 특별 선물 · 뮤지컬 티켓 1인 2매!
-                                </h2>
-
-                                <div class="w-full max-w-[780px] max-h-[38vh] min-h-[200px] flex items-center justify-center my-1">
-                                    <img id="hidden-finale-img" alt="뮤지컬 티켓" class="hidden max-w-full max-h-[38vh] w-auto h-auto object-contain rounded-3xl drop-shadow-[0_22px_45px_rgba(251,191,36,0.4)]" style="animation: gentleFloat 3.4s ease-in-out infinite;">
-                                    <div id="hidden-finale-img-fb" class="hidden text-[140px] leading-none drop-shadow-2xl" style="animation: gentleFloat 3.4s ease-in-out infinite;">🎭🎟️</div>
-                                </div>
-
-                                <p id="hidden-finale-message" class="w-full px-2 text-lg sm:text-2xl xl:text-[26px] font-bold text-amber-100 leading-relaxed whitespace-pre-line break-keep drop-shadow">
-                                    2026년 한 해 동안 고생하신 모든 CJ메조미디어 × DXE 임직원 여러분께
-                                    감사의 마음을 담아 전 임직원 뮤지컬 티켓(1인 2매)을 드립니다!
-                                </p>
-
-                                <button id="btn-close-hidden-finale" type="button" class="mt-2 px-10 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-black text-base transition">
-                                    확인 (쿠지 화면으로 돌아가기)
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ★ 히든 번호 #2026 전용: 파트너스(토스·네이버·카카오) 감사 & 스페셜 보너스 뽑기 쇼케이스 모달 -->
+                    <!-- ★ 히든 번호 #3000 전용: 파트너스(토스·네이버·카카오) 감사 & 스페셜 보너스 뽑기 쇼케이스 모달 -->
                     <div id="partner-finale-overlay" class="hidden absolute inset-0 z-[56] flex-col items-center justify-center p-2 sm:p-4 overflow-hidden" style="background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.28), rgba(10,12,32,0.96) 58%, #050714 100%);">
                         <div class="sunburst-spin"></div>
                         <div class="stage-spotlight-a"></div>
@@ -1486,13 +1452,7 @@
                                     <div class="font-black text-xs text-amber-800">🏆 피날레 이치방 쿠지 (<span class="asrv-badge">1서버</span>)</div>
                                     <button id="btn-reset-finale" type="button" class="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-black">🔄 피날레 쿠지 보드 리셋</button>
                                     <div class="pt-2 border-t border-slate-200 space-y-1.5">
-                                        <div class="font-black text-[11px] text-rose-700">✨ 히든 번호 #2027 (전 임직원 서프라이즈)</div>
-                                        <input id="admin-hidden-title" type="text" placeholder="피날레 타이틀 (예: 전 임직원 뮤지컬 티켓 1인 2매!)" class="w-full px-2 py-1 rounded-lg border text-xs font-bold bg-white">
-                                        <input id="admin-hidden-image" type="text" placeholder="티켓 PNG 파일명/URL (예: musical_ticket.png)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-xs font-mono bg-white">
-                                        <textarea id="admin-hidden-msg" rows="2" placeholder="전 임직원 대상 감사 멘트 (엔터로 줄바꿈 가능)" class="w-full px-2 py-1 rounded-lg border text-xs font-bold bg-white resize-none leading-snug"></textarea>
-                                    </div>
-                                    <div class="pt-2 border-t border-slate-200 space-y-1.5">
-                                        <div class="font-black text-[11px] text-indigo-700">🤝 히든 번호 #2026 (토스·네이버·카카오 파트너스 사진)</div>
+                                        <div class="font-black text-[11px] text-indigo-700">🤝 히든 번호 #3000 (토스·네이버·카카오 파트너스 사진)</div>
                                         <div class="grid grid-cols-2 gap-1.5">
                                             <input id="admin-p26-toss-snack" type="text" placeholder="토스 간식배포 사진 (예: toss_snack.png)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-[11px] font-mono bg-white">
                                             <input id="admin-p26-toss-dyson" type="text" placeholder="토스 다이슨 사진 (예: toss_dyson.png)" class="w-full px-2 py-1 rounded-lg border border-sky-300 text-[11px] font-mono bg-white">
@@ -1914,7 +1874,7 @@
                     <div class="switch-oled-bezel">
                         <div class="switch-oled-screen !p-2.5 relative">
                             <div class="flex items-center justify-between border-b border-white/10 pb-1 shrink-0">
-                                <span class="text-[11px] font-black text-amber-300">🎫 2. 번호 입력 (1~<span id="mc-kuji-max">2000</span>)</span>
+                                <span class="text-[11px] font-black text-amber-300">🎫 2. 번호 입력 (1~<span id="mc-kuji-max">2999</span>)</span>
                                 <button id="btn-mc-kuji-leave" type="button" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-black text-slate-300">종료</button>
                             </div>
                             <div id="mc-kuji-alert" class="hidden my-1 px-2.5 py-1 rounded-xl bg-rose-600/95 border border-rose-200 text-white text-[11px] font-black text-center shadow-lg animate-bounce">
@@ -2556,7 +2516,7 @@
             const tLock = `${MQTT_PREFIX}/${channelKey}/lock`, tReq = `${MQTT_PREFIX}/${channelKey}/req`, tAck = `${MQTT_PREFIX}/${channelKey}/ack/${myClientId}`, tCmd = `${MQTT_PREFIX}/${channelKey}/cmd`, tState = `${MQTT_PREFIX}/${channelKey}/state`, tAdmin = `${MQTT_PREFIX}/${channelKey}/admin`;
 
             let foundEmp = null, selectedPlays = 1, connectedToHost = false, isQueueMode = false, inQueueWaiting = false, isActiveTurn = false, sessionStarted = false, hasSeenActivePlays = false, sessionCompletedDone = false, currentHostGame = 'claw', hostPlayMode = 'event';
-            let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '', kujiMaxNum = 2000, kujiPeelOpen = false, kujiOpenedSet = new Set(), kujiAlertTimer = null, lastKujiPrizesSig = '';
+            let kujiPrizes = [], kujiSelectedPrizeIdx = 0, kujiNumStr = '', kujiMaxNum = 2999, kujiPeelOpen = false, kujiOpenedSet = new Set(), kujiAlertTimer = null, lastKujiPrizesSig = '';
             let kujiFreshEntry = true, kujiLastTypedAt = 0, kujiExpectingRandom = false;
             let hbTimer = null, claimTimeout = null, lastWinVibeCode = '', qClockTimer = null, hostWaitTimedOut = false, netRetryTapCount = 0;
             const pendingTxKey = 'cj_claw_ptx_' + channelKey;
@@ -2755,7 +2715,7 @@
                     sendCmd('KUJI_TYPING', '');
                     return;
                 }
-                const isHiddenPrefix = '2027'.startsWith(kujiNumStr) || '2026'.startsWith(kujiNumStr);
+                const isHiddenPrefix = '3000'.startsWith(kujiNumStr);
                 let n = Number(kujiNumStr);
                 if (!isHiddenPrefix && n > kujiMaxNum) {
                     n = kujiMaxNum;
@@ -2763,8 +2723,8 @@
                     showMobileKujiAlert(`ℹ️ 최대 번호는 ${kujiMaxNum}번입니다.`);
                 }
                 if (disp) disp.textContent = `#${kujiNumStr}`;
-                if (kujiNumStr === '2027' || kujiNumStr === '2026') {
-                    if (tag) { tag.textContent = kujiNumStr === '2026' ? '🤝 PARTNERS' : '✨ SPECIAL'; tag.className = 'text-[11px] font-black text-yellow-300 animate-pulse'; }
+                if (kujiNumStr === '3000') {
+                    if (tag) { tag.textContent = '🤝 PARTNERS'; tag.className = 'text-[11px] font-black text-yellow-300 animate-pulse'; }
                 } else {
                     updateMobileKujiOpenStatus(n);
                 }
@@ -3356,7 +3316,7 @@
                     showMobileKujiAlert('🔢 먼저 뜯을 쿠지 번호를 입력하거나 랜덤을 눌러주세요!');
                     return;
                 }
-                if (kujiNumStr === '2027' || kujiNumStr === '2026') {
+                if (kujiNumStr === '3000') {
                     kujiFreshEntry = true;
                     navigator.vibrate?.([60, 30, 60, 30, 150]);
                     sendCmd('KUJI_PEEL', 1);
@@ -4212,9 +4172,9 @@
                         const rawStr = String(msg.value ?? '').replace(/[^0-9]/g, '');
                         STATE.finaleLiveInputStr = rawStr;
                         if (rawStr) {
-                            if ('2027'.startsWith(rawStr) || '2026'.startsWith(rawStr)) {
+                            if ('3000'.startsWith(rawStr)) {
                                 STATE.finaleLiveInputStr = rawStr;
-                                if (rawStr === '2027' || rawStr === '2026') STATE.finaleSelectedNum = Number(rawStr);
+                                if (rawStr === '3000') STATE.finaleSelectedNum = 3000;
                                 else if (Number(rawStr) <= (STATE.finaleBoard.length || 1)) STATE.finaleSelectedNum = Number(rawStr);
                             } else {
                                 const num = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(rawStr) || 1));
@@ -4224,13 +4184,12 @@
                             SoundFX.tick();
                         }
                         renderFinaleKujiUI(true);
-                        if (rawStr && rawStr !== '2027' && rawStr !== '2026') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                        if (rawStr && rawStr !== '3000') scrollKujiBoardToNum(STATE.finaleSelectedNum);
                         if (msg.type === 'KUJI_NUM') this.broadcastState(1);
                     } else if (slot === 1 && msg.type === 'KUJI_RANDOM') {
                         runKujiRandomSpin();
                     } else if (slot === 1 && msg.type === 'KUJI_PEEL') {
                         if (STATE.finalePartnerOpen) advancePartnerShowcase2026();
-                        else if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
                         else if (STATE.phase === 'KUJI_DECISION') showToast('🔥 묻고 더블로! 또는 🏆 경품 확정! 버튼을 선택해 주세요!', 'warn');
                         else if (STATE.phase === 'REVEALING') closePrizeReveal();
                         else if (STATE.finalePeelOpen) closeFinalePeelModal();
@@ -6821,10 +6780,10 @@
         function buildKujiPoolFromEmployees() {
             const pool = [];
             SheetAPI.employees.forEach(emp => {
-                // ★ 시트 F열(잔여수량) 기준으로 쿠지 티켓 자동 생성
+                // ★ 시트 F열(잔여수량) 기준으로 쿠지 티켓 자동 생성 (3000번은 히든 쇼케이스 예약)
                 const cnt = Math.max(0, Number(emp.tickets || 0));
                 for (let k = 0; k < cnt; k++) {
-                    if (pool.length < 2000) {
+                    if (pool.length < 2999) {
                         pool.push({ empId: String(emp.empId), name: emp.name, dept: emp.dept || '-' });
                     }
                 }
@@ -6862,23 +6821,7 @@
             return pool.map((emp, idx) => ({ num: idx + 1, empId: emp.empId, name: emp.name, dept: emp.dept, opened: false, status: 'ready', wonPrizeName: '', wonEmoji: '' }));
         }
 
-        function preloadHiddenFinaleAsset() {
-            const src = resolveImgSrc(CONFIG.hiddenImage || '');
-            if (!src) return Promise.resolve(null);
-            return new Promise(resolve => {
-                const img = new Image();
-                img.onload = () => {
-                    if (img.decode) img.decode().catch(() => {}).finally(() => resolve(src));
-                    else resolve(src);
-                };
-                img.onerror = () => resolve(null);
-                img.src = src;
-                if (img.complete && img.naturalWidth > 0) resolve(src);
-            });
-        }
-
         async function initFinaleKujiBoard(forceRebuild = false) {
-            preloadHiddenFinaleAsset();
             if (!forceRebuild && STATE.finaleBoard.length > 0) {
                 ensureValidKujiPrizeSelection();
                 renderFinaleKujiUI();
@@ -7242,7 +7185,7 @@
             // 3. 우측 100% 풀하이트 뽑기판 (부분 업데이트 + 이벤트 위임으로 1,500개 메모리·랙 최소화!)
             const boardEl = document.getElementById('finale-kuji-board');
             if (boardEl) {
-                const cols = total > 950 ? 28 : (total > 500 ? 24 : (total > 200 ? 20 : 16));
+                const cols = total > 1900 ? 30 : (total > 950 ? 28 : (total > 500 ? 24 : (total > 200 ? 20 : 16)));
                 const cellHeight = total > 950 ? 'h-11 text-[11px]' : (total > 500 ? 'h-12 text-xs' : (total > 200 ? 'h-14 text-sm' : 'h-16 text-base'));
                 boardEl.className = 'retro-kuji-board flex-1 min-h-0 w-full h-full overflow-y-auto custom-scroll p-3.5 rounded-3xl';
                 boardEl.style.setProperty('--kuji-cols', String(cols));
@@ -7349,124 +7292,7 @@
             ServerSync.broadcastState(1, `${target.name}님 · ${curPrize.name}`);
         }
 
-        // ★ 히든 번호 #2027: 전 임직원 특별 선물 그랜드 피날레 (시트/로그 저장 없음 · 언제든 발동!)
-        function triggerHiddenFinale2027() {
-            if (STATE.finaleDrawing) return;
-            SoundFX.init();
-            STATE.finaleDrawing = true;
-            STATE.finalePeelOpen = true;
-
-            // ★ 시네마틱 시작과 동시에 이미지 프리로드 + 디코딩 완료까지 대기 (최대 3.5초)
-            const assetReadyPromise = Promise.race([
-                preloadHiddenFinaleAsset(),
-                new Promise(res => setTimeout(() => res(null), 3500))
-            ]);
-
-            const ov = document.getElementById('finale-peel-overlay');
-            const stage = document.getElementById('kuji-split-stage');
-            const flash = document.getElementById('kuji-flash-bang');
-            const statusEl = document.getElementById('finale-stage-status');
-            const bannerEl = document.getElementById('finale-peel-prize-banner');
-            const numL = document.getElementById('finale-slot-number-l'), numR = document.getElementById('finale-slot-number-r');
-            const scrL = document.getElementById('finale-scramble-name-l'), scrR = document.getElementById('finale-scramble-name-r');
-
-            if (bannerEl) bannerEl.textContent = '✨ 2027 HIDDEN GRAND FINALE ✨';
-            if (numL) numL.textContent = '#2027';
-            if (numR) numR.textContent = '#2027';
-            if (stage) stage.classList.remove('charging', 'zipping', 'ripping');
-            if (flash) flash.classList.remove('boom');
-            if (statusEl) statusEl.textContent = '✨ 전 임직원을 위한 마지막 히든 서프라이즈가 열립니다!!';
-            if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
-
-            SoundFX.setTension(true);
-            clearInterval(_kujiScrambleTimer);
-            if (stage) stage.classList.add('charging');
-            if (scrL) scrL.textContent = '🎁 FOR ALL EMPLOYEES 🎁';
-            if (scrR) scrR.textContent = '🎁 FOR ALL EMPLOYEES 🎁';
-
-            const notes = ['C4','E4','G4','B4','C5','E5','G5','C6'];
-            [0, 170, 340, 500, 650, 790, 920, 1040].forEach((ms, i) => {
-                setTimeout(() => SoundFX.mono(notes[i], '16n'), ms);
-            });
-
-            setTimeout(() => {
-                if (statusEl) statusEl.textContent = '⚡ 2027년으로 향하는 황금 티켓 개봉 중!!';
-                if (stage) stage.classList.add('zipping');
-                SoundFX.tear();
-            }, 1100);
-
-            setTimeout(() => {
-                if (scrL) scrL.textContent = '🎉 SURPRISE!! 🎉';
-                if (scrR) scrR.textContent = '🎉 SURPRISE!! 🎉';
-                if (stage) { stage.classList.remove('charging', 'zipping'); stage.classList.add('ripping'); }
-                SoundFX.polyPlay(['C5','E5','G5','C6'], '4n');
-                setTimeout(() => { if (flash) flash.classList.add('boom'); }, 220);
-            }, 1700);
-
-            setTimeout(async () => {
-                if (statusEl) statusEl.textContent = '✨ 서프라이즈 티켓을 펼치는 중...';
-                const loadedSrc = await assetReadyPromise;
-
-                if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
-                if (stage) stage.classList.remove('charging', 'zipping', 'ripping');
-                if (flash) flash.classList.remove('boom');
-                SoundFX.setTension(false);
-
-                SoundFX.win();
-                setTimeout(() => SoundFX.polyPlay(['F5','A5','C6','F6'], '4n'), 360);
-                setTimeout(() => SoundFX.polyPlay(['G5','B5','D6','G6'], '2n'), 680);
-
-                STATE.finalePeelOpen = false;
-                STATE.finaleDrawing = false;
-                STATE.finaleHiddenOpen = true;
-
-                const tEl = document.getElementById('hidden-finale-title');
-                const mEl = document.getElementById('hidden-finale-message');
-                const imgEl = document.getElementById('hidden-finale-img');
-                const fbEl = document.getElementById('hidden-finale-img-fb');
-                if (tEl) tEl.textContent = CONFIG.hiddenTitle || DEFAULT_CONFIG.hiddenTitle;
-                if (mEl) mEl.textContent = CONFIG.hiddenMessage || DEFAULT_CONFIG.hiddenMessage;
-
-                if (imgEl && fbEl) {
-                    if (loadedSrc) {
-                        imgEl.src = loadedSrc; imgEl.classList.remove('hidden'); fbEl.classList.add('hidden');
-                    } else {
-                        imgEl.classList.add('hidden'); fbEl.classList.remove('hidden');
-                    }
-                }
-
-                const layer = document.getElementById('hidden-confetti-layer');
-                if (layer) {
-                    layer.innerHTML = '';
-                    const colors = ['#fde047','#facc15','#f43f5e','#38bdf8','#a855f7','#4ade80','#ffffff'];
-                    for (let i = 0; i < 64; i++) {
-                        const c = document.createElement('div');
-                        c.className = 'confetti-piece';
-                        const sz = 9 + Math.random() * 11;
-                        c.style.width = `${sz}px`; c.style.height = `${sz * 1.7}px`;
-                        c.style.left = `${Math.random() * 100}%`;
-                        c.style.top = `${-10 - Math.random() * 60}px`;
-                        c.style.background = colors[i % colors.length];
-                        c.style.animationDuration = `${1.8 + Math.random() * 2.0}s`;
-                        c.style.animationDelay = `${Math.random() * 0.8}s`;
-                        layer.appendChild(c);
-                    }
-                }
-
-                const hov = document.getElementById('hidden-finale-overlay');
-                if (hov) { hov.classList.remove('hidden'); hov.classList.add('flex'); }
-                ServerSync.broadcastState(1);
-            }, 2120);
-        }
-
-        function closeHiddenFinale2027() {
-            const hov = document.getElementById('hidden-finale-overlay');
-            if (hov) { hov.classList.add('hidden'); hov.classList.remove('flex'); }
-            STATE.finaleHiddenOpen = false;
-            ServerSync.broadcastState(1);
-        }
-
-        // ★ 히든 번호 #2026 전용: 토스 · 네이버 · 카카오 파트너스 감사 & 스페셜 보너스 뽑기 쇼케이스!
+        // ★ 히든 번호 #3000 전용: 토스 · 네이버 · 카카오 파트너스 감사 & 스페셜 보너스 뽑기 쇼케이스!
         function getPartner2026Config() {
             return { ...DEFAULT_CONFIG.partner2026, ...(CONFIG.partner2026 || {}) };
         }
@@ -7602,7 +7428,7 @@
                 };
                 const bonusCards = [
                     { emoji: '🔥', name: '다이슨 온풍기', qty: '3명', sub: '따뜻한 겨울을 책임질 프리미엄 온풍기', img: findBonusImg('온풍기'), grad: 'from-orange-500/30 to-rose-600/20 border-orange-300/75' },
-                    { emoji: '💨', name: '다이슨 헤어드라이기', qty: '2명', sub: '초고속 프리미엄 헤어 케어', img: findBonusImg('드라이'), grad: 'from-sky-500/30 to-indigo-600/20 border-sky-300/75' },
+                    { emoji: '💨', name: '다이슨 헤어드라이기', qty: '3명', sub: '초고속 프리미엄 헤어 케어', img: findBonusImg('드라이'), grad: 'from-sky-500/30 to-indigo-600/20 border-sky-300/75' },
                     { emoji: '✨', name: '다이슨 에어랩', qty: '2명', sub: '모두가 꿈꾸는 워너비 스타일러', img: findBonusImg('에어랩'), grad: 'from-fuchsia-500/30 to-amber-500/20 border-fuchsia-300/75' }
                 ];
                 html = `
@@ -7696,8 +7522,8 @@
             const scrL = document.getElementById('finale-scramble-name-l'), scrR = document.getElementById('finale-scramble-name-r');
 
             if (bannerEl) bannerEl.textContent = '🤝 2026 PARTNERS SPECIAL BONUS 🤝';
-            if (numL) numL.textContent = '#2026';
-            if (numR) numR.textContent = '#2026';
+            if (numL) numL.textContent = '#3000';
+            if (numR) numR.textContent = '#3000';
             if (stage) stage.classList.remove('charging', 'zipping', 'ripping');
             if (flash) flash.classList.remove('boom');
             if (statusEl) statusEl.textContent = '✨ TOSS · NAVER · KAKAO 스페셜 파트너스 무대가 열립니다!!';
@@ -7778,12 +7604,8 @@
         // ★ 1~3등: 3-Stage 시네마틱 절취선 뜯기 모션 유지 / 4등 이하: 시간 텀 없이 즉시 메인 당첨 모달 오픈!
         function triggerFinalePeelSelected() {
             if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
-            if (STATE.finaleLiveInputStr === '2026' || STATE.finaleSelectedNum === 2026) {
+            if (STATE.finaleLiveInputStr === '3000' || STATE.finaleSelectedNum === 3000) {
                 triggerPartnerShowcase2026();
-                return;
-            }
-            if (STATE.finaleLiveInputStr === '2027' || STATE.finaleSelectedNum === 2027) {
-                triggerHiddenFinale2027();
                 return;
             }
             const prizes = getVisibleKujiPrizes();
@@ -9215,7 +9037,6 @@
             });
             document.getElementById('btn-kuji-decision-redraw')?.addEventListener('click', handleKujiDecisionRedraw);
             document.getElementById('btn-kuji-close-done')?.addEventListener('click', closePrizeReveal);
-            document.getElementById('btn-close-hidden-finale')?.addEventListener('click', closeHiddenFinale2027);
             document.getElementById('btn-close-partner-finale')?.addEventListener('click', () => closePartnerShowcase2026(false));
             document.getElementById('btn-partner-prev')?.addEventListener('click', () => {
                 if (STATE.finalePartnerSlide > 0) { SoundFX.tick(); renderPartnerSlide2026(STATE.finalePartnerSlide - 1); }
@@ -9233,9 +9054,9 @@
                     const raw = kujiNumInput.value.replace(/[^0-9]/g, '').slice(0, 4);
                     kujiNumInput.value = raw;
                     STATE.finaleLiveInputStr = raw;
-                    if (raw === '2027' || raw === '2026') {
-                        STATE.finaleSelectedNum = Number(raw);
-                    } else if (raw && !'2027'.startsWith(raw) && !'2026'.startsWith(raw)) {
+                    if (raw === '3000') {
+                        STATE.finaleSelectedNum = 3000;
+                    } else if (raw && !'3000'.startsWith(raw)) {
                         const n = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(raw) || 1));
                         STATE.finaleSelectedNum = n;
                     } else if (raw && Number(raw) <= (STATE.finaleBoard.length || 1)) {
@@ -9243,7 +9064,7 @@
                     }
                     SoundFX.tick();
                     renderFinaleKujiUI(false);
-                    if (raw && raw !== '2027' && raw !== '2026') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                    if (raw && raw !== '3000') scrollKujiBoardToNum(STATE.finaleSelectedNum);
                 });
                 kujiNumInput.addEventListener('keydown', e => {
                     e.stopPropagation();
@@ -9251,14 +9072,13 @@
                         e.preventDefault();
                         kujiNumInput.blur();
                         if (STATE.finalePartnerOpen) advancePartnerShowcase2026();
-                        else if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
                         else if (STATE.phase === 'REVEALING') closePrizeReveal();
                         else triggerFinalePeelSelected();
                     }
                 });
             }
 
-            // 2) 화면 아무 곳에서나 한글/영문/넘패드 무관하게 바로 숫자키 2026 / 2027 + Enter 입력
+            // 2) 화면 아무 곳에서나 한글/영문/넘패드 무관하게 바로 숫자키 3000 + Enter 입력
             let pcKujiBuf = '', pcKujiBufTimer = null;
             window.addEventListener('keydown', e => {
                 if (APP.activeGame !== 'kuji' || !APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
@@ -9270,7 +9090,6 @@
                     if (e.key === 'ArrowLeft' && STATE.finalePartnerSlide > 0) { e.preventDefault(); SoundFX.tick(); renderPartnerSlide2026(STATE.finalePartnerSlide - 1); return; }
                     return;
                 }
-                if (e.key === 'Escape' && STATE.finaleHiddenOpen) { closeHiddenFinale2027(); return; }
 
                 const codeDigit = e.code.match(/^(?:Digit|Numpad)([0-9])$/)?.[1] || (/^[0-9]$/.test(e.key) ? e.key : null);
                 if (codeDigit !== null) {
@@ -9279,12 +9098,12 @@
                     if (pcKujiBuf.length >= 4) pcKujiBuf = '';
                     pcKujiBuf += codeDigit;
                     STATE.finaleLiveInputStr = pcKujiBuf;
-                    if (pcKujiBuf === '2027' || pcKujiBuf === '2026') STATE.finaleSelectedNum = Number(pcKujiBuf);
-                    else if (!'2027'.startsWith(pcKujiBuf) && !'2026'.startsWith(pcKujiBuf)) STATE.finaleSelectedNum = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(pcKujiBuf) || 1));
+                    if (pcKujiBuf === '3000') STATE.finaleSelectedNum = 3000;
+                    else if (!'3000'.startsWith(pcKujiBuf)) STATE.finaleSelectedNum = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(pcKujiBuf) || 1));
                     else if (Number(pcKujiBuf) <= (STATE.finaleBoard.length || 1)) STATE.finaleSelectedNum = Number(pcKujiBuf);
                     SoundFX.tick();
                     renderFinaleKujiUI(true);
-                    if (pcKujiBuf !== '2027' && pcKujiBuf !== '2026') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                    if (pcKujiBuf !== '3000') scrollKujiBoardToNum(STATE.finaleSelectedNum);
                     pcKujiBufTimer = setTimeout(() => { pcKujiBuf = ''; }, 3500);
                 } else if (e.key === 'Backspace' && pcKujiBuf) {
                     e.preventDefault();
@@ -9294,8 +9113,7 @@
                 } else if (e.key === 'Enter') {
                     e.preventDefault();
                     if (document.activeElement?.blur) document.activeElement.blur();
-                    if (STATE.finaleHiddenOpen) closeHiddenFinale2027();
-                    else if (STATE.phase === 'REVEALING') closePrizeReveal();
+                    if (STATE.phase === 'REVEALING') closePrizeReveal();
                     else triggerFinalePeelSelected();
                 }
             });
@@ -9303,7 +9121,7 @@
             // 키보드 컨트롤: 1인용은 WASD+화살표 모두 1P, 2인용은 WASD+Space = 1P / 화살표+Enter = 2P!
             window.addEventListener('keydown', e => {
                 if (!APP.activeGame || !APP.isHost) return;
-                if (STATE.finalePartnerOpen || STATE.finaleHiddenOpen) return;
+                if (STATE.finalePartnerOpen) return;
                 if (!document.getElementById('admin-modal').classList.contains('hidden') || !document.getElementById('pin-modal').classList.contains('hidden') || !document.getElementById('connect-modal').classList.contains('hidden') || !document.getElementById('free-config-modal').classList.contains('hidden')) return;
                 const isDual = APP.playerCount === 2 && APP.activeGame === 'claw';
                 if (e.code==='KeyA') handleMoveInput(-1, null);
