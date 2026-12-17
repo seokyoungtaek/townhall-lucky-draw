@@ -1658,12 +1658,24 @@
                 </div>
 
                 <!-- TAB 4: 서버 접속자 · 대기열 · QR 관리 -->
-                <div id="admin-tab-servers" class="hidden space-y-3">
+                <div id="admin-tab-servers" class="hidden space-y-4">
                     <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-900 font-bold flex flex-wrap items-center justify-between gap-2">
                         <span>💡 <b>[🔓 강제 연결 끊기]</b>를 누르면 현재 플레이어 연결이 해제되고 대기열 다음 참가자에게 차례가 넘어갑니다.</span>
                         <button id="btn-clear-all-cooldowns" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-black text-xs">♻️ 재참여 쿨다운 제한 전체 해제</button>
                     </div>
                     <div id="admin-servers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                    <!-- ★ 관리자 마스터 권한: 타인이 생성한 자율 모드 행사 조회 / 비번 재설정 / 수정 / 삭제 -->
+                    <section class="bg-white rounded-2xl p-4 border-2 border-emerald-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-black text-sm text-emerald-800">🛠️ 자율 모드 사용자 행사 마스터 관리</h3>
+                                <p class="text-[11px] text-slate-500">통합 관리자는 생성자 비밀번호를 몰라도 마스터 권한으로 설정 수정, 비밀번호 초기화, 삭제가 가능합니다.</p>
+                            </div>
+                            <button id="btn-admin-refresh-free" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">🔄 목록 새로고침</button>
+                        </div>
+                        <div id="admin-free-presets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </section>
                 </div>
             </div>
             <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -2651,12 +2663,12 @@
                 if (!this.isLive()) return { ok: false, presets: [] };
                 return await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=listFreePresets&_nc=${Date.now()}`, 0);
             },
-            async verifyFreePreset(id, password) {
+            async verifyFreePreset(id, password, useAdmin = false) {
                 if (!this.isLive()) return { ok: false };
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'verifyFreePreset', id, password })
+                    body: JSON.stringify({ action: 'verifyFreePreset', id, password, adminToken: useAdmin ? (this.adminToken || '') : '' })
                 });
                 return await this.parseJsonSafe(res);
             },
@@ -2665,16 +2677,16 @@
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'saveFreePreset', ...payload })
+                    body: JSON.stringify({ action: 'saveFreePreset', ...payload, adminToken: this.adminToken || '' })
                 });
                 return await this.parseJsonSafe(res);
             },
-            async deleteFreePreset(id, password) {
+            async deleteFreePreset(id, password, useAdmin = false) {
                 if (!this.isLive()) return { ok: false };
                 const res = await fetch(this.gasUrl, {
                     method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'deleteFreePreset', id, password })
+                    body: JSON.stringify({ action: 'deleteFreePreset', id, password, adminToken: useAdmin ? (this.adminToken || '') : '' })
                 });
                 return await this.parseJsonSafe(res);
             }
@@ -2719,7 +2731,7 @@
                 APP.freePresets = items;
                 return gameFilter ? items.filter(x => x.game === gameFilter) : items;
             },
-            async save({ id, game, eventName, creatorName, password, newPassword = '', settings }) {
+            async save({ id, game, eventName, creatorName, password = '', newPassword = '', settings }) {
                 const presetId = id || ('FP_' + Date.now().toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2, 5).toUpperCase());
                 const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
                 const cleanSettings = ensurePrizesByGame({ ...makeDefaultServerSetting(), ...JSON.parse(JSON.stringify(settings)) });
@@ -2731,18 +2743,19 @@
                 }
                 const all = this.readLocalAll();
                 const idx = all.findIndex(x => x.id === presetId);
-                const passHash = await this.hashPw(finalPw, presetId);
+                const passHash = finalPw ? (await this.hashPw(finalPw, presetId)) : (idx !== -1 ? all[idx].passHash : '');
                 const rec = { id: presetId, game, eventName, creatorName, passHash, updatedAt: nowStr, settings: cleanSettings };
                 if (idx !== -1) all[idx] = rec; else all.unshift(rec);
                 this.writeLocalAll(all);
                 return { ok: true, id: presetId, password: finalPw, meta: { id: presetId, game, eventName, creatorName, updatedAt: nowStr }, settings: cleanSettings };
             },
-            async verifyAndLoad(id, password) {
+            async verifyAndLoad(id, password, useAdmin = false) {
                 const pw = String(password || '').trim();
-                if (!pw) return { ok: false, error: '비밀번호를 입력해 주세요.' };
+                const isAdmin = Boolean(useAdmin && SheetAPI.adminToken);
+                if (!pw && !isAdmin) return { ok: false, error: '비밀번호를 입력해 주세요.' };
                 if (SheetAPI.isLive()) {
                     try {
-                        const res = await SheetAPI.verifyFreePreset(id, pw);
+                        const res = await SheetAPI.verifyFreePreset(id, pw, isAdmin);
                         if (res?.ok && res.preset) {
                             const merged = ensurePrizesByGame({ ...makeDefaultServerSetting(), ...(res.preset.settings || {}) });
                             return { ok: true, meta: res.preset, settings: merged };
@@ -2754,17 +2767,20 @@
                 }
                 const local = this.readLocalAll().find(x => x.id === id);
                 if (!local) return { ok: false, error: '해당 자율 모드 설정을 찾을 수 없습니다.' };
-                const h = await this.hashPw(pw, id);
-                if (h !== local.passHash) return { ok: false, error: '비밀번호가 일치하지 않습니다.' };
+                if (!isAdmin) {
+                    const h = await this.hashPw(pw, id);
+                    if (h !== local.passHash) return { ok: false, error: '비밀번호가 일치하지 않습니다.' };
+                }
                 return { ok: true, meta: local, settings: ensurePrizesByGame({ ...makeDefaultServerSetting(), ...(local.settings || {}) }) };
             },
-            async remove(id, password) {
+            async remove(id, password, useAdmin = false) {
                 const pw = String(password || '').trim();
-                if (!pw) return { ok: false, error: '삭제할 행사의 비밀번호를 입력해 주세요.' };
+                const isAdmin = Boolean(useAdmin && SheetAPI.adminToken);
+                if (!pw && !isAdmin) return { ok: false, error: '삭제할 행사의 비밀번호를 입력해 주세요.' };
                 if (SheetAPI.isLive()) {
-                    const res = await SheetAPI.deleteFreePreset(id, pw);
+                    const res = await SheetAPI.deleteFreePreset(id, pw, isAdmin);
                     if (!res?.ok && res?.error && res.error.indexOf('찾을 수 없') === -1) return { ok: false, error: res.error };
-                } else {
+                } else if (!isAdmin) {
                     const local = this.readLocalAll().find(x => x.id === id);
                     if (local && (await this.hashPw(pw, id)) !== local.passHash) return { ok: false, error: '비밀번호가 일치하지 않습니다.' };
                 }
@@ -4912,7 +4928,7 @@
             document.getElementById('entry-free-msg').textContent = '';
             updateEntryModeUI(); renderEntryServers();
             const m = document.getElementById('entry-modal'); m.classList.remove('hidden'); m.classList.add('flex');
-            await renderFreePresetGrid();
+            if (APP.selectedMode === 'free') await renderFreePresetGrid();
         }
 
         async function renderFreePresetGrid() {
@@ -5031,7 +5047,7 @@
 
         async function confirmEnterGame(skipFreeVerify = false) {
             // ★ 자율 모드 입장 시 선택한 사용자 프리셋 비밀번호 검증 필수!
-            if (APP.selectedMode === 'free' && !skipFreeVerify) {
+            if (APP.selectedMode === 'free' && skipFreeVerify !== true) {
                 const msgEl = document.getElementById('entry-free-msg');
                 if (!APP.selectedFreePresetId) {
                     msgEl.textContent = '입장할 자율 모드 행사를 선택하거나 [+ 새 자율 모드 만들기]를 눌러주세요.';
@@ -5079,7 +5095,15 @@
                 }
             }
             document.getElementById('entry-modal').classList.add('hidden'); document.getElementById('entry-modal').classList.remove('flex');
-            
+            if (APP.lastEnteredMode && APP.lastEnteredMode !== APP.selectedMode) {
+                STATE.finaleBoard = [];
+                STATE.finaleWinners = [];
+                STATE.finaleBonusMode = false;
+                STATE.normalKujiSnapshot = null;
+                STATE.bonusKujiSnapshot = null;
+                _kujiBoardBuildSig = '';
+            }
+            APP.lastEnteredMode = APP.selectedMode;
             SoundFX.init(); APP.activeGame = APP.pendingGame;
             if (APP.activeGame !== 'claw' || !isDesktopViewport()) APP.playerCount = 1;
 
@@ -9274,6 +9298,80 @@
                 });
                 box.appendChild(card);
             });
+            renderAdminFreePresetsList();
+        }
+
+        async function renderAdminFreePresetsList() {
+            const box = document.getElementById('admin-free-presets-list');
+            if (!box) return;
+            box.innerHTML = '<div class="col-span-full text-center py-3 text-xs text-slate-400 font-bold">자율 모드 행사 목록을 불러오는 중...</div>';
+            const list = await FreePresetStore.list(null);
+            box.innerHTML = '';
+            if (list.length === 0) {
+                box.innerHTML = '<div class="col-span-full text-center py-4 text-xs text-slate-400 font-bold">저장된 자율 모드 행사가 없습니다.</div>';
+                return;
+            }
+            list.forEach(item => {
+                const gBadge = item.game === 'kuji' ? '🏆 쿠지' : '🕹️ 랜덤뽑기';
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col justify-between gap-2';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-black text-slate-900 truncate">${item.eventName}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${gBadge} · 생성자 <b class="text-slate-700">${item.creatorName || '-'}</b> · ${item.updatedAt || ''}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-200/70">
+                        <button data-fp-edit type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black">⚙️ 마스터 수정</button>
+                        <button data-fp-resetpw type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-black">🔑 비번 재설정</button>
+                        <button data-fp-del type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black">🗑️ 삭제</button>
+                    </div>`;
+
+                card.querySelector('[data-fp-edit]').addEventListener('click', async () => {
+                    const res = await FreePresetStore.verifyAndLoad(item.id, '', true);
+                    if (!res.ok) { alert(res.error || '불러오기 실패'); return; }
+                    document.getElementById('admin-modal').classList.add('hidden');
+                    document.getElementById('admin-modal').classList.remove('flex');
+                    if (APP.activeGame) exitToLobby();
+                    APP.pendingGame = item.game || 'claw';
+                    APP.selectedMode = 'free';
+                    APP.playerCount = 1;
+                    APP.activeFreePresetId = item.id;
+                    APP.activeFreePresetMeta = res.meta;
+                    APP.activeFreePresetPw = '';
+                    APP.freeSettings = res.settings;
+                    STATE.finaleBoard = []; STATE.finaleWinners = []; STATE.finaleBonusMode = false;
+                    _kujiBoardBuildSig = '';
+                    await confirmEnterGame(true);
+                    openFreeConfigModal();
+                    showToast(`👑 관리자 마스터 권한으로 [${item.eventName}] 편집을 열었습니다!`, 'super');
+                });
+
+                card.querySelector('[data-fp-resetpw]').addEventListener('click', async () => {
+                    const np = prompt(`[${item.eventName}]의 새 비밀번호를 입력하세요 (4자리 이상):`, '0000');
+                    if (np === null) return;
+                    if (np.trim().length < 4) { alert('비밀번호는 4자리 이상으로 입력해 주세요.'); return; }
+                    const loaded = await FreePresetStore.verifyAndLoad(item.id, '', true);
+                    if (!loaded.ok) { alert(loaded.error || '불러오기 실패'); return; }
+                    const saved = await FreePresetStore.save({
+                        id: item.id, game: item.game, eventName: item.eventName, creatorName: item.creatorName,
+                        password: '', newPassword: np.trim(), settings: loaded.settings
+                    });
+                    if (!saved.ok) { alert(saved.error || '재설정 실패'); return; }
+                    showToast(`🔑 [${item.eventName}] 비밀번호가 재설정되었습니다!`, 'super');
+                });
+
+                card.querySelector('[data-fp-del]').addEventListener('click', async () => {
+                    if (!confirm(`⚠️ [${item.eventName}] (생성자: ${item.creatorName}) 행사를 강제 삭제하시겠습니까?`)) return;
+                    const res = await FreePresetStore.remove(item.id, '', true);
+                    if (!res.ok) { alert(res.error || '삭제 실패'); return; }
+                    showToast(`🗑️ [${item.eventName}] 삭제 완료!`, 'info');
+                    renderAdminFreePresetsList();
+                });
+
+                box.appendChild(card);
+            });
         }
         function updateSheetBadge() { const b = document.getElementById('sheet-sync-badge'); b.textContent = SheetAPI.isLive() ? '🟢 구글 시트 실시간 연동 중' : '🟡 로컬 데모 모드 (2024001~2024005)'; b.className = `px-2.5 py-0.5 rounded-full text-[11px] font-black ${SheetAPI.isLive()?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}`; }
         async function refreshAdminEmployees() {
@@ -9766,27 +9864,6 @@
             document.getElementById('btn-free-cfg-save').addEventListener('click', () => applyAndPersistFreeConfig(false));
             document.getElementById('btn-free-new-game').addEventListener('click', () => applyAndPersistFreeConfig(true));
 
-            document.getElementById('btn-free-new-game').addEventListener('click', () => {
-                applyFreeConfigFromDOM();
-                STATE.phase = 'IDLE'; STATE.grabbedCapsule = null; STATE.airShakeUsed = false;
-                if (STATE.playsLeft <= 0 && APP.activeGame !== 'kuji') STATE.playsLeft = 5;
-                if (APP.activeGame === 'claw' && renderer) {
-                    spawnHybridCapsules(APP.freeSettings.capsuleCount);
-                    resetTurnTimer();
-                    if (APP.playerCount === 2 && DualSlot2P.ready) {
-                        DualSlot2P.state.phase = 'IDLE'; DualSlot2P.state.playsLeft = 5;
-                        DualSlot2P.spawnCapsules(APP.freeSettings.capsuleCount);
-                        DualSlot2P.resetTurnTimer(); DualSlot2P.updateHUD();
-                    }
-                } else if (APP.activeGame === 'kuji') {
-                    STATE.finaleBoard = []; STATE.finaleWinners = [];
-                    initFinaleKujiBoard(true);
-                }
-                updateStageHUD();
-                document.getElementById('free-config-modal').classList.add('hidden'); document.getElementById('free-config-modal').classList.remove('flex');
-                showToast('🔄 설정이 반영된 새 게임을 시작합니다!', 'super');
-            });
-
             document.getElementById('btn-take-host').addEventListener('click', () => requireAdminPin(() => {
                 APP.isHost = true; document.getElementById('hud-spectator-badge').classList.add('hidden'); document.getElementById('btn-take-host').classList.add('hidden');
                 updateStageHUD(); ServerSync.attachCurrentChannel(); showToast('👑 메인 호스트로 전환되었습니다!', 'super');
@@ -10143,6 +10220,7 @@
             document.getElementById('tab-btn-servers').addEventListener('click', () => switchAdminTab('servers'));
 
             document.getElementById('btn-clear-all-cooldowns')?.addEventListener('click', () => ServerSync.clearAllCooldowns());
+            document.getElementById('btn-admin-refresh-free')?.addEventListener('click', () => renderAdminFreePresetsList());
 
             // ★ 관리자 설정 내 모든 숫자 입력칸(글자 크기, 로고 크기, 제한시간, 속도 등) Max/Min 초과 입력 원천 차단
             document.querySelectorAll('#admin-modal input[type="number"]').forEach(inp => {
