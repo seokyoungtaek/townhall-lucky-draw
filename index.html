@@ -689,7 +689,7 @@
                 </div>
                 <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                     <button id="btn-take-host" class="hidden px-2.5 h-8 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] shadow">👑 호스트</button>
-                    <button id="btn-connect-mobile" class="hidden glass-menu-btn px-3 h-8 rounded-full text-xs font-black !bg-slate-900/65">📱 컨트롤러 QR</button>
+                    <button id="btn-connect-mobile" title="컨트롤러 QR 열기" class="hidden glass-menu-btn px-2.5 h-8 rounded-full text-[11px] font-black !bg-slate-900/65">📱 QR</button>
                     <button id="btn-free-settings" class="hidden glass-menu-btn px-2.5 h-8 rounded-full text-[11px] font-black !bg-emerald-600/80">⚙️ 설정</button>
                 </div>
             </header>
@@ -5028,12 +5028,16 @@
                 ? gs.customFooterBrand
                 : (CONFIG.footerBrand || 'CJ MEZZOMEDIA\n× DXE');
             const tSize = Math.max(16, Math.min(120, Number(CONFIG.titleSize) || 36));
+            let finalTitleSize = tSize;
+            if (isFree && APP.activeGame === 'claw' && APP.playerCount === 1 && titleTxt.length > 8) {
+                finalTitleSize = Math.min(tSize, Math.max(18, Math.round(250 / titleTxt.length)));
+            }
 
             ['kiosk-main-title', 'kiosk-main-title-p2'].forEach(id => {
                 const el = document.getElementById(id); if (!el) return;
                 el.textContent = titleTxt;
                 el.style.color = CONFIG.titleColor || '#ffffff';
-                el.style.setProperty('font-size', `${tSize}px`, 'important');
+                el.style.setProperty('font-size', `${finalTitleSize}px`, 'important');
                 el.style.lineHeight = '1';
                 el.style.whiteSpace = 'nowrap';
             });
@@ -5123,9 +5127,9 @@
                 APP.isHost = !(st && st.hostId && st.hostId !== LOCAL_DEVICE_ID && (Date.now()-(st.ts||0)<15000));
                 STATE.playsLeft = 0;
             } else {
-                const rnd = Math.random().toString(36).slice(2, 7).toUpperCase();
-                APP.channelKey = `free_${rnd}_P1`;
-                APP.channelKeyP2 = `free_${rnd}_P2`;
+                const presetTag = APP.activeFreePresetId || Math.random().toString(36).slice(2, 7).toUpperCase();
+                APP.channelKey = `free_${presetTag}_${APP.activeGame}_P1`;
+                APP.channelKeyP2 = `free_${presetTag}_${APP.activeGame}_P2`;
                 APP.isHost = true;
                 STATE.playsLeft = APP.activeGame === 'kuji' ? 0 : 5;
                 STATE.airShakeUsed = false;
@@ -5931,8 +5935,9 @@
             const total = Math.max(20, Math.min(400, Number(totalCount) || 120));
             STATE.remainingCapsules = total;
             const radius = 0.42;
-            const activeCount = Math.min(total, 66), bedCount = Math.max(0, total - activeCount);
-            currentBedHeight = bedCount > 0 ? Math.min(3.4, 0.9 + (bedCount / 334) * 2.5) : 0;
+            const activeCount = total <= 80 ? total : 66;
+            const bedCount = Math.max(0, total - activeCount);
+            currentBedHeight = bedCount > 0 ? Math.min(3.2, 0.35 + (bedCount / 334) * 2.85) : 0;
             applyClawStyle(style);
             const isInChute = (x, z) => (x < BOX.chuteX + 1.8 && z > BOX.chuteZ - 1.85);
 
@@ -6292,12 +6297,13 @@
                 document.getElementById('gauge-pointer').style.left = `${STATE.gaugePos}%`; activeMotion = true;
             } else if (STATE.phase === 'DROPPING') {
                 clawPos.y -= 5.8 * dt; activeMotion = true;
-                const hp = getClawHeadWorldPos(); let stopY = Math.max(1.55, currentBedHeight + 0.68);
+                const hp = getClawHeadWorldPos(); let stopY = currentBedHeight + 1.24;
                 for (const cap of capsules) {
                     const distXZ = Math.hypot(cap.body.position.x - hp.x, cap.body.position.z - hp.z);
-                    if (distXZ < 0.72) stopY = Math.max(stopY, cap.body.position.y + 0.68);
+                    if (distXZ < 0.76) stopY = Math.max(stopY, cap.body.position.y + 0.80);
                 }
                 if (clawPos.y <= stopY) { clawPos.y = stopY; STATE.phase = 'CLOSING'; STATE.phaseTimer = 0.46; targetClawOpenAngle = 0.14; SoundFX.grab(); evaluateClawGrab(); }
+            }
             } else if (STATE.phase === 'CLOSING') {
                 STATE.phaseTimer -= dt; holdGrabbedCapsule(); activeMotion = true;
                 if (STATE.phaseTimer <= 0) STATE.phase = 'LIFTING';
@@ -6403,7 +6409,7 @@
         }
 
         function evaluateClawGrab() {
-            const gs = getActiveGameSettings(), hp = getClawHeadWorldPos(), grabY = clawPos.y - 0.68;
+            const gs = getActiveGameSettings(), hp = getClawHeadWorldPos(), grabY = clawPos.y - 0.82;
             let bestCap = null, bestOv = 0;
             for (const cap of capsules) {
                 if (Math.abs(cap.body.position.y - grabY) < 1.15) {
@@ -6434,7 +6440,7 @@
         function holdGrabbedCapsule() {
             const c = STATE.grabbedCapsule; if (!c) return;
             const hp = getClawHeadWorldPos();
-            const pocketY = clawPos.y - 0.68;
+            const pocketY = clawPos.y - 0.82;
             c.body.position.x += (hp.x - c.body.position.x) * 0.36;
             c.body.position.y += (pocketY - c.body.position.y) * 0.36;
             c.body.position.z += (hp.z - c.body.position.z) * 0.36;
@@ -6720,8 +6726,8 @@
                 const gs = getActiveGameSettings(), style = gs.capsuleStyle || 'gacha';
                 const total = Math.max(20, Math.min(400, Number(totalCount) || 120));
                 this.state.remainingCapsules = total;
-                const radius = 0.42, activeCount = Math.min(total, 58), bedCount = Math.max(0, total - activeCount);
-                this.currentBedHeight = bedCount > 0 ? Math.min(3.2, 0.9 + (bedCount / 340) * 2.3) : 0;
+                const radius = 0.42, activeCount = total <= 80 ? total : 58, bedCount = Math.max(0, total - activeCount);
+                this.currentBedHeight = bedCount > 0 ? Math.min(3.2, 0.35 + (bedCount / 340) * 2.85) : 0;
                 applyClawStyle(style, this.clawStyleRefs);
                 const isInChute = (x, z) => (x < BOX.chuteX + 1.8 && z > BOX.chuteZ - 1.85);
 
@@ -6903,7 +6909,7 @@
             },
 
             evaluateGrab() {
-                const gs = getActiveGameSettings(), hp = this.getHeadPos(), grabY = this.clawPos.y - 0.68;
+                const gs = getActiveGameSettings(), hp = this.getHeadPos(), grabY = this.clawPos.y - 0.82;
                 let bestCap = null, bestOv = 0;
                 for (const cap of this.capsules) {
                     if (Math.abs(cap.body.position.y - grabY) < 1.15) {
@@ -6936,7 +6942,7 @@
 
             holdGrabbed() {
                 const c = this.state.grabbedCapsule; if (!c) return;
-                const hp = this.getHeadPos(), pocketY = this.clawPos.y - 0.68;
+                const hp = this.getHeadPos(), pocketY = this.clawPos.y - 0.82;
                 c.body.position.x += (hp.x - c.body.position.x) * 0.36;
                 c.body.position.y += (pocketY - c.body.position.y) * 0.36;
                 c.body.position.z += (hp.z - c.body.position.z) * 0.36;
@@ -7101,9 +7107,9 @@
                         document.getElementById('gauge-pointer-p2').style.left = `${this.state.gaugePos}%`;
                     } else if (this.state.phase === 'DROPPING') {
                         this.clawPos.y -= 5.8 * dt;
-                        let stopY = Math.max(1.55, this.currentBedHeight + 0.68);
+                        let stopY = this.currentBedHeight + 1.24;
                         for (const cap of this.capsules) {
-                            if (Math.hypot(cap.body.position.x - hx, cap.body.position.z - hz) < 0.72) stopY = Math.max(stopY, cap.body.position.y + 0.68);
+                            if (Math.hypot(cap.body.position.x - hx, cap.body.position.z - hz) < 0.76) stopY = Math.max(stopY, cap.body.position.y + 0.80);
                         }
                         if (this.clawPos.y <= stopY) {
                             this.clawPos.y = stopY; this.state.phase = 'CLOSING'; this.state.phaseTimer = 0.46;
@@ -7189,7 +7195,7 @@
                         }
                     }
 
-                    const maxX = BOX.width / 2 - 0.52, maxZ = BOX.depth / 2 - 0.52, minY = this.currentBedHeight + 0.42;
+                    const maxX = 3.52, maxZ = 2.12, minY = this.currentBedHeight + 0.42;
                     for (const cap of this.capsules) {
                         if (cap !== this.state.grabbedCapsule) {
                             if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; if (cap.body.velocity.x < 0) cap.body.velocity.x *= -0.2; }
@@ -10463,7 +10469,7 @@
                 if (chuteLidBody) chuteLidBody.collisionResponse = (STATE.phase !== 'RELEASING_CHUTE');
                 world.step(dt < 0.011 ? 1 / 144 : 1 / 60, dt, 3);
                 updateClawVisuals(dt);
-                const maxX = BOX.width / 2 - 0.52, maxZ = BOX.depth / 2 - 0.52, minY = currentBedHeight + 0.42;
+                const maxX = 3.52, maxZ = 2.12, minY = currentBedHeight + 0.42;
                 for (const cap of capsules) {
                     if (cap !== STATE.grabbedCapsule) {
                         if (cap.body.position.x < -maxX) { cap.body.position.x = -maxX; if (cap.body.velocity.x < 0) cap.body.velocity.x *= -0.2; }
