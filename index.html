@@ -11,6 +11,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Montserrat:wght@700;900&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -615,6 +616,45 @@
                     <div class="flex items-center justify-between"><div id="entry-step3-title" class="text-xs font-bold text-sky-300">STEP 3. 행사 서버 선택 (1~4서버)</div><span class="text-xs text-slate-400">운영 중 서버는 실시간 관전</span></div>
                     <div id="entry-server-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                 </div>
+
+                <!-- ★ 자율 모드: 저장된 사용자 행사 선택(서버 1~4 스타일) + 신규 생성 + 비밀번호 인증 -->
+                <div id="entry-free-preset-section" class="hidden space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="entry-free-step-title" class="text-xs font-bold text-emerald-300">STEP 3. 내 자율 모드 행사 선택 / 생성</div>
+                        <button id="btn-toggle-create-free" type="button" class="px-3 py-1 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/60 text-emerald-200 text-[11px] font-black transition">+ 새 자율 모드 만들기</button>
+                    </div>
+
+                    <!-- 신규 자율 모드 생성 폼 -->
+                    <div id="entry-free-create-box" class="hidden bg-slate-950/85 border-2 border-emerald-400/60 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-emerald-300">✨ 새 자율 모드 행사 만들기</span>
+                            <button id="btn-cancel-create-free" type="button" class="text-[11px] text-slate-400 hover:text-white font-bold">취소</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input id="free-create-event" type="text" maxlength="40" placeholder="행사명 (예: 마케팅팀 워크샵 뽑기)" class="px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-white text-xs font-bold focus:outline-none focus:border-emerald-400">
+                            <input id="free-create-creator" type="text" maxlength="20" placeholder="생성자 이름 (예: 홍길동)" class="px-3 py-2 rounded-xl bg-slate-900 border border-white/20 text-white text-xs font-bold focus:outline-none focus:border-emerald-400">
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="free-create-pw" type="password" maxlength="16" autocomplete="new-password" placeholder="전용 비밀번호 설정 (4자리 이상)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-emerald-400/50 text-white text-xs font-black focus:outline-none focus:border-emerald-400">
+                            <button id="btn-submit-create-free" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shrink-0">생성 및 입장 →</button>
+                        </div>
+                    </div>
+
+                    <!-- 저장된 자율 모드 프리셋 목록 (2열 카드 그리드) -->
+                    <div id="entry-free-preset-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-52 overflow-y-auto custom-scroll pr-0.5"></div>
+
+                    <!-- 선택한 프리셋 비밀번호 인증 바 -->
+                    <div id="entry-free-pw-box" class="hidden bg-slate-950/80 border border-emerald-400/50 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-black text-emerald-300 truncate">🔐 <span id="entry-free-selected-name">선택된 행사</span> 접속 비밀번호</span>
+                            <button id="btn-delete-free-preset" type="button" class="text-[11px] font-black text-rose-400 hover:text-rose-300 shrink-0">🗑️ 행사 삭제</button>
+                        </div>
+                        <input id="entry-free-pw-input" type="password" maxlength="16" autocomplete="off" placeholder="설정하신 비밀번호를 입력하세요" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-white/25 text-white text-xs font-black tracking-widest focus:outline-none focus:border-emerald-400">
+                    </div>
+
+                    <div id="entry-free-msg" class="text-xs font-bold text-rose-400 min-h-[16px] text-center"></div>
+                </div>
+
                 <button id="btn-confirm-enter" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-black text-base shadow-xl">선택한 서버로 입장하기 →</button>
             </div>
         </div>
@@ -708,6 +748,7 @@
                         <div class="shrink-0 flex items-center justify-between gap-1.5">
                             <button id="btn-kuji-back-lobby" type="button" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-black">← 로비</button>
                             <div class="flex items-center gap-1.5">
+                                <button id="btn-kuji-free-settings" type="button" class="hidden px-2.5 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black shadow">⚙️ 설정</button>
                                 <button id="btn-kuji-bonus-toggle" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/70 text-amber-200 text-[11px] font-black shadow transition">🎁 보너스</button>
                                 <button id="btn-finale-sync-sheet" type="button" class="px-2.5 py-1 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-black shadow">🔄 시트</button>
                                 <button id="btn-kuji-open-qr" type="button" class="px-2.5 py-1 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-[11px] font-black shadow">📱 QR</button>
@@ -851,6 +892,28 @@
                                     <div id="partner-slide-counter" class="text-xs sm:text-sm font-black text-slate-400 tracking-widest">1 / 4 · 키보드 ← → 또는 Enter</div>
                                     <button id="btn-partner-next" type="button" class="px-8 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm sm:text-base shadow-xl transition">다음 파트너스 ▶</button>
                                 </div>
+                            </div>
+                       </div>
+                    </div>
+
+                    <!-- ★ 자율 모드 전용: 사용자 커스텀 히든 넘버 스페셜 공개 모달 -->
+                    <div id="free-hidden-overlay" class="hidden absolute inset-0 z-[57] flex-col items-center justify-center p-4 overflow-hidden" style="background: radial-gradient(circle at 50% 40%, rgba(251,191,36,0.34), rgba(10,12,32,0.96) 58%, #050714 100%);">
+                        <div class="sunburst-spin"></div>
+                        <div class="stage-spotlight-a"></div>
+                        <div class="stage-spotlight-b"></div>
+                        <div id="free-hidden-confetti" class="absolute inset-0 z-20 pointer-events-none overflow-hidden"></div>
+                        <div class="relative z-30 w-[min(92vw,920px)] rounded-[36px] p-[6px] bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-400 shadow-[0_35px_95px_rgba(0,0,0,0.88)]" style="animation: jellyBounce 0.55s cubic-bezier(0.34,1.56,0.64,1) forwards;">
+                            <div class="rounded-[31px] bg-gradient-to-b from-slate-900 via-[#111633] to-slate-950 px-6 sm:px-10 py-7 text-center text-white space-y-5">
+                                <div class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs sm:text-sm tracking-widest shadow-lg">
+                                    <span>✨</span><span id="free-hidden-badge">HIDDEN NUMBER #777</span><span>✨</span>
+                                </div>
+                                <h2 id="free-hidden-title" class="title-font text-3xl sm:text-5xl text-yellow-300 leading-tight drop-shadow">🎉 스페셜 히든 당첨!</h2>
+                                <div id="free-hidden-img-wrap" class="w-full h-[260px] sm:h-[340px] flex items-center justify-center">
+                                    <img id="free-hidden-img" class="hidden max-w-full max-h-full object-contain rounded-2xl drop-shadow-[0_20px_38px_rgba(0,0,0,0.75)]" alt="">
+                                    <span id="free-hidden-emoji" class="text-[140px] leading-none drop-shadow-2xl">🎁</span>
+                                </div>
+                                <p id="free-hidden-msg" class="text-base sm:text-xl font-bold text-slate-100 whitespace-pre-line leading-relaxed break-keep"></p>
+                                <button id="btn-close-free-hidden" type="button" class="w-full max-w-md mx-auto py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-lg shadow-xl">확인 (쿠지 보드로 돌아가기)</button>
                             </div>
                         </div>
                     </div>
@@ -1615,53 +1678,229 @@
         </div>
     </div>
 
-    <!-- FREE-MODE USER CONFIG MODAL -->
-    <div id="free-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div class="bg-white text-slate-800 rounded-3xl w-full max-w-2xl max-h-[90dvh] flex flex-col shadow-2xl border-2 border-emerald-400 overflow-hidden">
-            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-5 py-4 flex items-center justify-between shrink-0">
-                <div><h2 class="font-black text-lg">🛠️ 자율 모드 게임 & 경품 설정</h2><p class="text-xs text-emerald-100">캡슐 수량, 확률, 겹침 기준, 테마, 경품을 자유롭게 커스터마이징하세요!</p></div>
-                <button id="btn-close-free-cfg" class="w-8 h-8 rounded-full bg-white/15 font-bold">✕</button>
-            </div>
-            <div class="p-4 overflow-y-auto custom-scroll space-y-4 bg-slate-50 flex-1">
-                <div class="bg-white p-4 rounded-2xl border space-y-2.5">
-                    <div class="flex justify-between text-xs font-bold"><span>캡슐 수량 (최대 400개)</span><span id="free-cap-val" class="text-emerald-600 font-black">220개</span></div>
-                    <input id="free-cap-count" type="range" min="30" max="400" step="10" class="w-full accent-emerald-600">
-                    <div class="flex justify-between text-xs font-bold"><span>기본 성공 확률</span><span id="free-win-val" class="text-emerald-600 font-black">65%</span></div>
-                    <input id="free-win-rate" type="range" min="0" max="100" step="5" class="w-full accent-emerald-600">
-                    <div class="flex justify-between text-xs font-bold"><span>겹침 판정 기준</span><span id="free-ov-val" class="text-emerald-600 font-black">50%</span></div>
-                    <input id="free-ov-threshold" type="range" min="30" max="85" step="5" class="w-full accent-emerald-600">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                        <select id="free-capsule-style" class="px-2 py-1.5 rounded-lg border border-sky-300 bg-sky-50 text-xs font-bold">
-                            <option value="gacha">🫧 가챠 캡슐</option>
-                            <option value="orb">🔮 3D 글래스 구슬</option>
-                            <option value="macaron">🧁 마카롱</option>
-                            <option value="pokeball">🔴 몬스터볼</option>
-                            <option value="giftbox">🎁 선물상자</option>
-                        </select>
-                        <select id="free-frame-theme" class="px-2 py-1.5 rounded-lg border text-xs font-bold">
-                            <option value="pat-sunburst">패턴: ☀️ 선버스트</option>
-                            <option value="pat-stripe">패턴: 🎪 스트라이프</option>
-                            <option value="pat-dots">패턴: ✨ 도트</option>
-                            <option value="pat-checker">패턴: 🏁 체크</option>
-                            <option value="pat-diamond">패턴: 💎 다이아</option>
-                            <option value="pat-smooth">패턴: 🌊 심플</option>
-                        </select>
-                        <select id="free-interior-theme" class="px-2 py-1.5 rounded-lg border text-xs font-bold"><option value="underwater">3D: 🌊 물속</option><option value="sky">3D: ☁️ 하늘</option><option value="park">3D: 🌳 공원</option><option value="galaxy">3D: 🌌 갤럭시</option></select>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <label class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border text-xs font-bold"><span>메인색</span><input id="free-frame-c1" type="color" value="#38bdf8" class="w-7 h-5 cursor-pointer"></label>
-                        <label class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border text-xs font-bold"><span>포인트색</span><input id="free-frame-c2" type="color" value="#0284c7" class="w-7 h-5 cursor-pointer"></label>
-                        <button id="btn-free-add-plays" type="button" class="py-1.5 rounded-xl bg-amber-400 text-amber-950 text-xs font-black">🎮 +5회 충전</button>
-                    </div>
+    <!-- ★ FREE-MODE UNIFIED GAME-SCOPED CONFIG MODAL (관리자 동일 방식 + 본인 프리셋 영구 저장) -->
+    <div id="free-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-5">
+        <div class="bg-white text-slate-800 rounded-3xl w-full max-w-5xl max-h-[92dvh] flex flex-col shadow-2xl border-2 border-emerald-400 overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-700 to-teal-800 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div>
+                    <h2 id="free-cfg-modal-title" class="font-black text-lg sm:text-xl">🛠️ 자율 모드 전용 설정</h2>
+                    <p id="free-cfg-modal-sub" class="text-xs text-emerald-100 mt-0.5">현재 실행 중인 게임에 해당하는 옵션만 설정하며, 본인 비밀번호로 안전하게 저장됩니다.</p>
                 </div>
-                <div class="bg-white p-4 rounded-2xl border space-y-2">
-                    <div class="flex items-center justify-between"><h4 class="font-black text-xs text-emerald-700">🎁 자율 모드 경품 설정</h4><button id="btn-free-add-prize" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">+ 상품 추가</button></div>
+                <button id="btn-close-free-cfg" class="w-9 h-9 rounded-full bg-white/15 font-bold">✕</button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4 bg-slate-50 flex-1">
+                <!-- 프리셋 기본 정보 (행사명 / 생성자 / 비밀번호 변경) -->
+                <section class="bg-white rounded-2xl p-3.5 border border-emerald-200 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold text-emerald-700 mb-1">행사명 (자율 모드 목록 표시명)</label>
+                        <input id="free-meta-event" type="text" maxlength="40" class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 text-xs font-black">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">생성자 이름</label>
+                        <input id="free-meta-creator" type="text" maxlength="20" class="w-full px-3 py-1.5 rounded-xl border text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-700 mb-1">새 비밀번호 변경 (비워두면 유지)</label>
+                        <input id="free-meta-newpw" type="password" maxlength="16" autocomplete="new-password" placeholder="변경 시에만 입력" class="w-full px-3 py-1.5 rounded-xl border border-rose-300 text-xs font-black text-center">
+                    </div>
+                </section>
+
+                <!-- ★ A. 스크린 랜덤 뽑기 전용 3컬럼 패널 (관리자 탭과 동일 UI/규칙) -->
+                <section id="free-pnl-claw-wrap" class="bg-white rounded-2xl p-4 border-2 border-sky-200 space-y-3">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                            <div class="font-black text-xs text-sky-800">🕹️ 스크린 랜덤 뽑기 운영 규칙</div>
+                            <div class="flex justify-between text-[11px] font-bold"><span>캡슐 수량 (최대 400)</span><span id="free-cap-val">220개</span></div>
+                            <input id="free-cap-count" type="range" min="20" max="400" step="10" class="w-full accent-sky-600">
+                            <div class="flex justify-between text-[11px] font-bold"><span>기본 성공확률</span><span id="free-win-val">65%</span></div>
+                            <input id="free-win-rate" type="range" min="0" max="100" step="5" class="w-full accent-sky-600">
+                            <div class="flex justify-between text-[11px] font-bold"><span>겹침 판정 기준</span><span id="free-ov-val">50%</span></div>
+                            <input id="free-ov-threshold" type="range" min="30" max="85" step="5" class="w-full accent-sky-600">
+                            <div class="grid grid-cols-3 gap-1.5 pt-1">
+                                <div><label class="block text-[10px] font-bold text-slate-500">제한시간(초)</label><input id="free-turn-time" type="number" min="10" max="120" value="30" class="w-full px-1.5 py-1 rounded-lg border text-xs font-black bg-white text-center"></div>
+                                <div><label class="block text-[10px] font-bold text-slate-500">스페셜(%)</label><input id="free-special-ratio" type="number" min="0" max="80" value="22" class="w-full px-1.5 py-1 rounded-lg border text-xs font-black bg-white text-center"></div>
+                                <div><label class="block text-[10px] font-bold text-slate-500">집게속도</label><input id="free-claw-speed" type="number" min="2" max="8" step="0.2" value="4.4" class="w-full px-1.5 py-1 rounded-lg border text-xs font-black bg-white text-center"></div>
+                            </div>
+                            <div class="pt-1">
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">캡슐 & 집게 디자인</label>
+                                <select id="free-capsule-style" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                                    <option value="gacha">🫧 기본 투톤 가챠 캡슐</option>
+                                    <option value="orb">🔮 3D 글래스 구슬</option>
+                                    <option value="macaron">🧁 달콤 마카롱 캡슐</option>
+                                    <option value="pokeball">🔴 포켓몬 몬스터볼 캡슐</option>
+                                    <option value="giftbox">🎁 리본 선물상자 캡슐</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 gap-2">
+                                <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer"><input id="free-use-gauge" type="checkbox" class="accent-indigo-600 w-4 h-4"><span>타이밍 스탑 게이지</span></label>
+                                <button id="btn-free-add-plays" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-black shrink-0">🎮 +5회 충전</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+                            <div class="font-black text-xs text-cyan-800">🎥 3D 카메라 & CLAW CAM</div>
+                            <div class="flex justify-between text-[11px] font-bold"><span>메인 화각 (FOV)</span><span id="free-cam-fov-val">34°</span></div>
+                            <input id="free-cam-fov" type="range" min="26" max="50" step="1" value="34" class="w-full accent-cyan-600">
+                            <div class="flex justify-between text-[11px] font-bold"><span>카메라 거리</span><span id="free-cam-dist-val">20.2</span></div>
+                            <input id="free-cam-dist" type="range" min="15" max="28" step="0.5" value="20.2" class="w-full accent-cyan-600">
+                            <div class="flex justify-between text-[11px] font-bold"><span>카메라 높이</span><span id="free-cam-height-val">6.7</span></div>
+                            <input id="free-cam-height" type="range" min="4.5" max="9.5" step="0.2" value="6.7" class="w-full accent-cyan-600">
+                            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200">
+                                <div>
+                                    <div class="flex justify-between text-[10px] font-bold text-cyan-800"><span>CAM 줌 배속</span><span id="free-cctv-zoom-val">1.0x</span></div>
+                                    <input id="free-cctv-zoom" type="range" min="0.6" max="2.5" step="0.1" value="1.0" class="w-full accent-cyan-600">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[10px] font-bold text-cyan-800"><span>CAM 크기</span><span id="free-cctv-size-val">160px</span></div>
+                                    <input id="free-cctv-size" type="range" min="100" max="300" step="4" value="160" class="w-full accent-cyan-600">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">우측 상단 CLAW CAM 모드</label>
+                                <select id="free-cctv-mode" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                                    <option value="zoom">🎯 초근접 탑뷰 (기본)</option>
+                                    <option value="wide">🌐 전체 바닥 광각 뷰</option>
+                                    <option value="off">🚫 CLAW CAM 숨기기</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                            <div class="font-black text-xs text-indigo-800">🎨 프레임 패턴 · 컬러 · 3D 공간</div>
+                            <select id="free-frame-theme" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                                <option value="pat-sunburst">패턴: ☀️ 팝 선버스트 (투톤)</option>
+                                <option value="pat-stripe">패턴: 🎪 페스티벌 스트라이프</option>
+                                <option value="pat-dots">패턴: ✨ 파티 도트</option>
+                                <option value="pat-checker">패턴: 🏁 모던 체크</option>
+                                <option value="pat-diamond">패턴: 💎 럭셔리 다이아</option>
+                                <option value="pat-smooth">패턴: 🌊 심플 그라데이션</option>
+                            </select>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>메인색</span><input id="free-frame-c1" type="color" value="#38bdf8" class="w-6 h-5 cursor-pointer"></label>
+                                <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>포인트색</span><input id="free-frame-c2" type="color" value="#0369a1" class="w-6 h-5 cursor-pointer"></label>
+                            </div>
+                            <select id="free-interior-theme" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                                <option value="underwater">3D 공간: 🌊 물속 아쿠아리움</option>
+                                <option value="sky">3D 공간: ☁️ 몽글몽글 하늘</option>
+                                <option value="park">3D 공간: 🌳 햇살 가득 공원</option>
+                                <option value="galaxy">3D 공간: 🌌 드림 갤럭시</option>
+                            </select>
+                            <div class="pt-1 border-t border-slate-200 space-y-1.5">
+                                <input id="free-claw-title" type="text" placeholder="상단 타이틀 (예: 팀 워크샵 랜덤 뽑기)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                                <textarea id="free-claw-brand" rows="2" placeholder="하단 브랜드 문구 (2줄 엔터 가능)" class="w-full px-2.5 py-1 rounded-lg border text-xs font-bold bg-white resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ★ B. 피날레 이치방 쿠지 전용 3컬럼 패널 (엑셀 명단/뽑기개수 + 커스텀 히든 넘버 + 쿠지 디자인) -->
+                <section id="free-pnl-kuji-wrap" class="hidden bg-white rounded-2xl p-4 border-2 border-amber-300 space-y-3">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                        <!-- 1) 참가자 명단 (엑셀 업로드) & 뽑기 개수 -->
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                            <div class="font-black text-xs text-amber-800">📋 쿠지 보드 구성 (개수 / 엑셀 명단)</div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button id="btn-free-kuji-mode-count" type="button" class="py-1.5 rounded-lg text-[11px] font-black bg-amber-500 text-white shadow">🔢 개수 직접 지정</button>
+                                <button id="btn-free-kuji-mode-excel" type="button" class="py-1.5 rounded-lg text-[11px] font-black bg-white border text-slate-600">📊 엑셀 명단 업로드</button>
+                            </div>
+
+                            <!-- 개수 직접 지정 박스 -->
+                            <div id="free-kuji-count-box" class="space-y-2 pt-1">
+                                <div class="flex justify-between text-[11px] font-bold"><span>총 뽑기 개수 (10~1500장)</span><span id="free-kuji-count-val" class="text-amber-700 font-black">100장</span></div>
+                                <input id="free-kuji-total-count" type="number" min="5" max="1500" value="100" class="w-full px-3 py-1.5 rounded-lg border border-amber-300 text-xs font-black bg-white text-center">
+                                <input id="free-kuji-count-prefix" type="text" maxlength="16" value="행운번호" placeholder="참가자 표시명 접두어 (예: 행운번호)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                            </div>
+
+                            <!-- 엑셀 다운/업로드 박스 -->
+                            <div id="free-kuji-excel-box" class="hidden space-y-2 pt-1">
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button id="btn-free-excel-down" type="button" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black">📥 엑셀 양식 다운</button>
+                                    <button id="btn-free-excel-up" type="button" class="py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black">📤 엑셀 파일 업로드</button>
+                                    <input id="free-excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+                                </div>
+                                <div id="free-kuji-excel-summary" class="text-[11px] font-black text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5">
+                                    등록된 명단 없음 (양식 다운 후 업로드하세요)
+                                </div>
+                                <div id="free-kuji-excel-preview" class="max-h-24 overflow-y-auto custom-scroll text-[10px] bg-white border rounded-lg p-1.5 space-y-0.5 text-slate-600"></div>
+                            </div>
+                        </div>
+
+                        <!-- 2) 커스텀 히든 넘버 설정 -->
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <div class="font-black text-xs text-rose-700">🌟 커스텀 히든 넘버 설정</div>
+                                <label class="flex items-center gap-1.5 text-[11px] font-black cursor-pointer">
+                                    <input id="free-hidden-enabled" type="checkbox" class="accent-rose-600 w-4 h-4"><span>사용</span>
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">히든 번호 (숫자 1~4자리)</label>
+                                    <input id="free-hidden-num" type="text" inputmode="numeric" maxlength="4" placeholder="예: 777 또는 3000" class="w-full px-2.5 py-1.5 rounded-lg border border-rose-300 text-xs font-black bg-white text-center">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">이미지 파일 / URL</label>
+                                    <input id="free-hidden-img-in" type="text" placeholder="예: special.png 또는 URL" class="w-full px-2 py-1.5 rounded-lg border text-xs font-mono bg-white">
+                                </div>
+                            </div>
+                            <input id="free-hidden-title-in" type="text" placeholder="히든 타이틀 (예: 전 팀원 특별 간식!)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                            <textarea id="free-hidden-msg-in" rows="2" placeholder="히든 넘버 공개 시 표시될 축하 메시지" class="w-full px-2.5 py-1 rounded-lg border text-xs bg-white resize-none"></textarea>
+                        </div>
+
+                        <!-- 3) 피날레 쿠지 디자인 커스텀 -->
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                            <div class="font-black text-xs text-amber-800">🎨 피날레 쿠지 디자인 커스텀</div>
+                            <select id="free-kuji-preset" class="w-full px-2 py-1.5 rounded-lg border border-amber-300 text-xs font-bold bg-white">
+                                <option value="custom">✨ 테마 프리셋 (원클릭 적용)</option>
+                                <option value="retro">🎟️ 추억의 문방구 (미드나잇 &amp; 크림판지)</option>
+                                <option value="festival">🔥 연말 페스티벌 (크림슨 &amp; 골드)</option>
+                                <option value="royal">👑 로얄 네이비 갈라 (딥네이비 &amp; 실버)</option>
+                                <option value="emerald">💎 럭셔리 에메랄드 (에메랄드 &amp; 레몬)</option>
+                            </select>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>배경 메인</span><input id="free-kuji-bg1" type="color" value="#16143a" class="w-6 h-5 cursor-pointer"></label>
+                                <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border text-[10px] font-bold"><span>배경 서브</span><input id="free-kuji-bg2" type="color" value="#0d122e" class="w-6 h-5 cursor-pointer"></label>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <label class="flex items-center justify-between bg-white px-1.5 py-1 rounded-lg border text-[10px] font-bold"><span>판지색</span><input id="free-kuji-board" type="color" value="#ece6a8" class="w-5 h-5 cursor-pointer"></label>
+                                <label class="flex items-center justify-between bg-white px-1.5 py-1 rounded-lg border text-[10px] font-bold"><span>딱지1</span><input id="free-kuji-t1" type="color" value="#433a8a" class="w-5 h-5 cursor-pointer"></label>
+                                <label class="flex items-center justify-between bg-white px-1.5 py-1 rounded-lg border text-[10px] font-bold"><span>딱지2</span><input id="free-kuji-t2" type="color" value="#251e57" class="w-5 h-5 cursor-pointer"></label>
+                            </div>
+                            <select id="free-kuji-symbol" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                                <option value="✦">딱지 심볼: ✦ 클래식 스파클</option>
+                                <option value="★">딱지 심볼: ★ 레트로 별</option>
+                                <option value="🎟️">딱지 심볼: 🎟️ 행운권 티켓</option>
+                                <option value="👑">딱지 심볼: 👑 골드 크라운</option>
+                                <option value="🎁">딱지 심볼: 🎁 선물 상자</option>
+                            </select>
+                            <input id="free-kuji-title" type="text" placeholder="좌측 상단 쿠지 타이틀 (비워두면 행사명 표시)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ★ 공통: 현재 게임 전용 경품 · 재고 · 확률 편집기 (관리자 모드와 100% 동일 규격) -->
+                <section class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h4 id="free-prize-editor-heading" class="font-black text-xs text-emerald-700">🎁 자율 모드 전용 경품 · 재고 · 확률</h4>
+                            <span id="free-prize-summary" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black">총 7종</span>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button id="btn-free-reset-prizes" type="button" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-black">🔄 기본 경품(1~7등)</button>
+                            <button id="btn-free-add-prize" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">+ 상품 추가</button>
+                        </div>
+                    </div>
                     <div id="free-prize-list" class="space-y-1.5"></div>
-                </div>
+                </section>
             </div>
-            <div class="p-4 bg-white border-t flex items-center justify-end gap-2">
-                <button id="btn-free-new-game" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm">🔄 새 게임</button>
-                <button id="btn-free-cfg-save" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm">적용하기</button>
+
+            <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span id="free-cfg-save-status" class="text-xs font-bold text-slate-500">저장 시 내 비밀번호로 보호된 자율 모드 프리셋에 영구 보관됩니다.</span>
+                <div class="flex items-center gap-2">
+                    <button id="btn-free-new-game" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm">🔄 저장 & 보드/캡슐 새로 시작</button>
+                    <button id="btn-free-cfg-save" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-md">💾 내 설정 저장 및 적용</button>
+                </div>
             </div>
         </div>
     </div>
@@ -2074,6 +2313,18 @@
             camFov: 34, camDist: 20.2, camHeight: 6.7, cctvMode: 'zoom', cctvZoom: 1.0, cctvSize: 160,
             frameTheme: 'pat-sunburst', frameC1: '#38bdf8', frameC2: '#0284c7', interiorTheme: 'underwater',
             kujiBgC1: '#16143a', kujiBgC2: '#0d122e', kujiBoardColor: '#ece6a8', kujiTicketC1: '#433a8a', kujiTicketC2: '#251e57', kujiTicketSymbol: '✦',
+            // ★ 자율 모드 개인화 확장 필드
+            customGameTitle: '',
+            customFooterBrand: '',
+            kujiDrawMode: 'count', // 'count' | 'excel'
+            kujiTotalCount: 100,
+            kujiCountPrefix: '행운번호',
+            kujiCustomList: [],    // [{ empId, name, dept, tickets }]
+            kujiHiddenEnabled: false,
+            kujiHiddenNum: '',
+            kujiHiddenTitle: '🎉 스페셜 히든 당첨!',
+            kujiHiddenImage: '',
+            kujiHiddenMessage: '축하합니다! 숨겨진 행운의 번호를 찾으셨습니다!',
             prizesByGame: {
                 claw: JSON.parse(JSON.stringify(DEFAULT_PRIZES)),
                 kuji: JSON.parse(JSON.stringify(DEFAULT_PRIZES))
@@ -2167,7 +2418,12 @@
             turnCounterP1: 0,
             turnCounterP2: 0,
             cooldownMap: {}, // ★ { empId_or_clientId: { finishedTurn, finishedAt, slot } }
-            freeSettings: makeDefaultServerSetting()
+            freeSettings: makeDefaultServerSetting(),
+            freePresets: [],            // 저장된 자율 모드 메타 목록
+            selectedFreePresetId: null, // 입장 모달에서 선택 중인 프리셋 ID
+            activeFreePresetId: null,   // 현재 입장한 자율 모드 프리셋 ID
+            activeFreePresetMeta: null, // { id, game, eventName, creatorName }
+            activeFreePresetPw: ''      // 현재 세션 인증된 비밀번호(메모리 보관, 저장 시 재사용)
         };
         const getActiveGameSettings = () => APP.selectedMode === 'free' ? APP.freeSettings : (CONFIG.serverSettings[APP.selectedServer] || CONFIG.serverSettings.S1);
         const getActivePrizes = (gameOverride = null) => {
@@ -2321,8 +2577,9 @@
                 });
                 return await this.parseJsonSafe(res);
             },
-            async logResult(player, prize, ticketCode, gameLabel, slot = 1) {
-                if (!this.isLive() || !prize) return;
+             async logResult(player, prize, ticketCode, gameLabel, slot = 1) {
+                // ★ 자율 모드에서는 본 행사 구글 시트(당첨로그)에 기록하지 않음!
+                if (APP.selectedMode === 'free' || !this.isLive() || !prize) return;
                 const srvTag = getCurrentServerLabel(slot);
                 try {
                     await fetch(this.gasUrl, {
@@ -2389,6 +2646,130 @@
                     });
                     return await this.parseJsonSafe(res);
                 } catch (e) { return { ok: false }; }
+            },
+            async listFreePresets() {
+                if (!this.isLive()) return { ok: false, presets: [] };
+                return await this.fetchGetJsonWithRetry(`${this.gasUrl}?action=listFreePresets&_nc=${Date.now()}`, 0);
+            },
+            async verifyFreePreset(id, password) {
+                if (!this.isLive()) return { ok: false };
+                const res = await fetch(this.gasUrl, {
+                    method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'verifyFreePreset', id, password })
+                });
+                return await this.parseJsonSafe(res);
+            },
+            async saveFreePreset(payload) {
+                if (!this.isLive()) return { ok: false };
+                const res = await fetch(this.gasUrl, {
+                    method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'saveFreePreset', ...payload })
+                });
+                return await this.parseJsonSafe(res);
+            },
+            async deleteFreePreset(id, password) {
+                if (!this.isLive()) return { ok: false };
+                const res = await fetch(this.gasUrl, {
+                    method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'deleteFreePreset', id, password })
+                });
+                return await this.parseJsonSafe(res);
+            }
+        };
+
+        // ★ 자율 모드 사용자 프리셋 중앙/로컬 하이브리드 저장소 (비밀번호 SHA-256 보호)
+        const FreePresetStore = {
+            LOCAL_KEY: 'cjmezzomedia_free_presets_v1',
+            async hashPw(pw, saltId) {
+                const raw = `${String(pw || '').trim()}_FREE_${String(saltId || '')}`;
+                if (window.crypto?.subtle) {
+                    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+                    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+                return btoa(unescape(encodeURIComponent(raw)));
+            },
+            readLocalAll() {
+                try { return JSON.parse(localStorage.getItem(this.LOCAL_KEY) || '[]'); } catch (e) { return []; }
+            },
+            writeLocalAll(arr) {
+                try { localStorage.setItem(this.LOCAL_KEY, JSON.stringify(arr || [])); } catch (e) {}
+            },
+            async list(gameFilter = null) {
+                let items = [];
+                if (SheetAPI.isLive()) {
+                    try {
+                        const res = await Promise.race([
+                            SheetAPI.listFreePresets(),
+                            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7000))
+                        ]);
+                        if (res?.ok && Array.isArray(res.presets)) items = res.presets;
+                    } catch (e) {}
+                }
+                // 로컬에만 저장된 항목 병합 (오프라인/시트 미배포 대응)
+                const localItems = this.readLocalAll();
+                const idSet = new Set(items.map(x => x.id));
+                localItems.forEach(l => {
+                    if (!idSet.has(l.id)) {
+                        items.push({ id: l.id, game: l.game, eventName: l.eventName, creatorName: l.creatorName, updatedAt: l.updatedAt, localOnly: true });
+                    }
+                });
+                APP.freePresets = items;
+                return gameFilter ? items.filter(x => x.game === gameFilter) : items;
+            },
+            async save({ id, game, eventName, creatorName, password, newPassword = '', settings }) {
+                const presetId = id || ('FP_' + Date.now().toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2, 5).toUpperCase());
+                const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+                const cleanSettings = ensurePrizesByGame({ ...makeDefaultServerSetting(), ...JSON.parse(JSON.stringify(settings)) });
+                const finalPw = (newPassword || '').trim() || String(password || '').trim();
+
+                if (SheetAPI.isLive()) {
+                    const res = await SheetAPI.saveFreePreset({ id: presetId, game, eventName, creatorName, password, newPassword, settings: cleanSettings });
+                    if (!res?.ok) return { ok: false, error: res?.error || '서버 저장 실패' };
+                }
+                const all = this.readLocalAll();
+                const idx = all.findIndex(x => x.id === presetId);
+                const passHash = await this.hashPw(finalPw, presetId);
+                const rec = { id: presetId, game, eventName, creatorName, passHash, updatedAt: nowStr, settings: cleanSettings };
+                if (idx !== -1) all[idx] = rec; else all.unshift(rec);
+                this.writeLocalAll(all);
+                return { ok: true, id: presetId, password: finalPw, meta: { id: presetId, game, eventName, creatorName, updatedAt: nowStr }, settings: cleanSettings };
+            },
+            async verifyAndLoad(id, password) {
+                const pw = String(password || '').trim();
+                if (!pw) return { ok: false, error: '비밀번호를 입력해 주세요.' };
+                if (SheetAPI.isLive()) {
+                    try {
+                        const res = await SheetAPI.verifyFreePreset(id, pw);
+                        if (res?.ok && res.preset) {
+                            const merged = ensurePrizesByGame({ ...makeDefaultServerSetting(), ...(res.preset.settings || {}) });
+                            return { ok: true, meta: res.preset, settings: merged };
+                        }
+                        if (res && res.error && res.error.indexOf('찾을 수 없') === -1) {
+                            return { ok: false, error: res.error };
+                        }
+                    } catch (e) {}
+                }
+                const local = this.readLocalAll().find(x => x.id === id);
+                if (!local) return { ok: false, error: '해당 자율 모드 설정을 찾을 수 없습니다.' };
+                const h = await this.hashPw(pw, id);
+                if (h !== local.passHash) return { ok: false, error: '비밀번호가 일치하지 않습니다.' };
+                return { ok: true, meta: local, settings: ensurePrizesByGame({ ...makeDefaultServerSetting(), ...(local.settings || {}) }) };
+            },
+            async remove(id, password) {
+                const pw = String(password || '').trim();
+                if (!pw) return { ok: false, error: '삭제할 행사의 비밀번호를 입력해 주세요.' };
+                if (SheetAPI.isLive()) {
+                    const res = await SheetAPI.deleteFreePreset(id, pw);
+                    if (!res?.ok && res?.error && res.error.indexOf('찾을 수 없') === -1) return { ok: false, error: res.error };
+                } else {
+                    const local = this.readLocalAll().find(x => x.id === id);
+                    if (local && (await this.hashPw(pw, id)) !== local.passHash) return { ok: false, error: '비밀번호가 일치하지 않습니다.' };
+                }
+                this.writeLocalAll(this.readLocalAll().filter(x => x.id !== id));
+                return { ok: true };
             }
         };
 
@@ -3596,8 +3977,9 @@
             localKey: 'cj_kuji_progress_backup_v80',
             sheetTimer: null,
             localTimer: null,
-            save(syncToSheet = true) {
-                if (!APP.isHost || APP.activeGame !== 'kuji' || !STATE.finaleBoard.length || STATE.finaleBonusMode) return;
+             save(syncToSheet = true) {
+                // ★ 자율 모드에서는 본 행사 쿠지 백업을 덮어쓰지 않음!
+                if (!APP.isHost || APP.activeGame !== 'kuji' || !STATE.finaleBoard.length || STATE.finaleBonusMode || APP.selectedMode === 'free') return;
                 clearTimeout(this.localTimer);
                 this.localTimer = setTimeout(() => {
                     const payload = {
@@ -4170,11 +4552,12 @@
                         STATE.finalePrizeIdx = Math.max(0, Math.min(getVisibleKujiPrizes().length-1, Number(msg.value)||0)); renderFinaleKujiUI(); this.broadcastState(1);
                     } else if (slot === 1 && (msg.type === 'KUJI_TYPING' || msg.type === 'KUJI_NUM')) {
                         const rawStr = String(msg.value ?? '').replace(/[^0-9]/g, '');
+                        const hStr = getActiveKujiHiddenNumStr();
                         STATE.finaleLiveInputStr = rawStr;
                         if (rawStr) {
-                            if ('3000'.startsWith(rawStr)) {
+                            if (hStr && hStr.startsWith(rawStr)) {
                                 STATE.finaleLiveInputStr = rawStr;
-                                if (rawStr === '3000') STATE.finaleSelectedNum = 3000;
+                                if (rawStr === hStr) STATE.finaleSelectedNum = Number(hStr);
                                 else if (Number(rawStr) <= (STATE.finaleBoard.length || 1)) STATE.finaleSelectedNum = Number(rawStr);
                             } else {
                                 const num = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(rawStr) || 1));
@@ -4184,7 +4567,7 @@
                             SoundFX.tick();
                         }
                         renderFinaleKujiUI(true);
-                        if (rawStr && rawStr !== '3000') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                        if (rawStr && rawStr !== hStr) scrollKujiBoardToNum(STATE.finaleSelectedNum);
                         if (msg.type === 'KUJI_NUM') this.broadcastState(1);
                     } else if (slot === 1 && msg.type === 'KUJI_RANDOM') {
                         runKujiRandomSpin();
@@ -4515,14 +4898,67 @@
         // 4. ENTRY & STAGE ROUTING (STEP 1: 운영모드 -> STEP 2: 1인용/2인용 -> STEP 3: 서버 선택)
         function isDesktopViewport() { return window.innerWidth >= 1024; }
 
-        function openEntryModal(g) {
+        async function openEntryModal(g) {
             APP.pendingGame = g;
             if (g === 'kuji' || !isDesktopViewport()) APP.playerCount = 1;
+            APP.selectedFreePresetId = null;
             document.getElementById('entry-game-title').textContent = CONFIG.gameTitles[g] || '스크린 랜덤 뽑기';
             document.getElementById('entry-player-section').classList.toggle('hidden', g !== 'claw');
-            document.getElementById('entry-step3-title').textContent = g === 'claw' ? 'STEP 3. 행사 서버 선택 (1~4서버)' : 'STEP 2. 행사 서버 선택 (1~4서버)';
+            const stepLabel = g === 'claw' ? 'STEP 3.' : 'STEP 2.';
+            document.getElementById('entry-step3-title').textContent = `${stepLabel} 행사 서버 선택 (1~4서버)`;
+            document.getElementById('entry-free-step-title').textContent = `${stepLabel} 내 자율 모드 행사 선택 / 생성`;
+            document.getElementById('entry-free-create-box')?.classList.add('hidden');
+            document.getElementById('entry-free-pw-box')?.classList.add('hidden');
+            document.getElementById('entry-free-msg').textContent = '';
             updateEntryModeUI(); renderEntryServers();
             const m = document.getElementById('entry-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+            await renderFreePresetGrid();
+        }
+
+        async function renderFreePresetGrid() {
+            const grid = document.getElementById('entry-free-preset-grid');
+            if (!grid) return;
+            grid.innerHTML = '<div class="col-span-full text-center py-4 text-xs text-slate-400 font-bold">저장된 자율 모드 행사를 불러오는 중...</div>';
+            const list = await FreePresetStore.list(APP.pendingGame);
+            grid.innerHTML = '';
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-5 px-3 rounded-2xl border border-dashed border-white/20 bg-slate-950/50 text-xs text-slate-300 leading-relaxed">아직 저장된 자율 모드 행사가 없습니다.<br>우측 상단 <b class="text-emerald-300">[+ 새 자율 모드 만들기]</b>로 나만의 행사를 만들어 보세요!</div>';
+                document.getElementById('entry-free-pw-box')?.classList.add('hidden');
+                updateEntryModeUI();
+                return;
+            }
+            if (!APP.selectedFreePresetId || !list.some(x => x.id === APP.selectedFreePresetId)) {
+                APP.selectedFreePresetId = list[0].id;
+            }
+            list.forEach(item => {
+                const isSel = APP.selectedFreePresetId === item.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `text-left p-3.5 rounded-2xl border-2 transition ${isSel ? 'border-emerald-400 bg-emerald-400/15 shadow-lg' : 'border-white/15 bg-slate-800/80 hover:border-white/35'}`;
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="font-black text-sm text-white truncate">${item.eventName}</span>
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 shrink-0">🔒 전용</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-300 mt-1.5">
+                        <span>👤 생성자: <b class="text-white">${item.creatorName || '-'}</b></span>
+                        <span class="text-[10px] text-slate-400">${item.updatedAt || ''}</span>
+                    </div>`;
+                btn.addEventListener('click', () => {
+                    APP.selectedFreePresetId = item.id;
+                    document.getElementById('entry-free-pw-input').value = '';
+                    document.getElementById('entry-free-msg').textContent = '';
+                    renderFreePresetGrid();
+                });
+                grid.appendChild(btn);
+            });
+            const selObj = list.find(x => x.id === APP.selectedFreePresetId);
+            const pwBox = document.getElementById('entry-free-pw-box');
+            if (selObj && pwBox) {
+                document.getElementById('entry-free-selected-name').textContent = `${selObj.eventName} (${selObj.creatorName})`;
+                pwBox.classList.remove('hidden');
+            }
+            updateEntryModeUI();
         }
 
         function updateEntryModeUI() {
@@ -4538,10 +4974,17 @@
             }
 
             document.getElementById('entry-server-section').classList.toggle('hidden', APP.selectedMode !== 'event');
+            document.getElementById('entry-free-preset-section').classList.toggle('hidden', APP.selectedMode !== 'free');
+
             const pTag = APP.pendingGame === 'claw' ? (APP.playerCount === 2 ? ' [2인용 듀얼]' : ' [1인용]') : '';
-            document.getElementById('btn-confirm-enter').textContent = APP.selectedMode === 'event'
-                ? `${CONFIG.servers[APP.selectedServer]}${pTag}로 입장하기 →`
-                : `자율 모드${pTag}로 바로 입장하기 →`;
+            if (APP.selectedMode === 'event') {
+                document.getElementById('btn-confirm-enter').textContent = `${CONFIG.servers[APP.selectedServer]}${pTag}로 입장하기 →`;
+            } else {
+                const sel = APP.freePresets.find(x => x.id === APP.selectedFreePresetId && x.game === APP.pendingGame);
+                document.getElementById('btn-confirm-enter').textContent = sel
+                    ? `🔓 [${sel.eventName}]${pTag} 비밀번호 확인 후 입장 →`
+                    : `먼저 [+ 새 자율 모드 만들기]로 행사를 생성하세요`;
+            }
         }
 
         function renderEntryServers() {
@@ -4560,8 +5003,14 @@
 
         function updateStageTitles() {
             if (!APP.activeGame) return;
-            const titleTxt = CONFIG.gameTitles[APP.activeGame] || '스크린 랜덤 뽑기';
-            const brandTxt = CONFIG.footerBrand || 'CJ MEZZOMEDIA\n× DXE';
+            const gs = getActiveGameSettings();
+            const isFree = APP.selectedMode === 'free';
+            const titleTxt = isFree
+                ? (gs.customGameTitle || APP.activeFreePresetMeta?.eventName || CONFIG.gameTitles[APP.activeGame] || '스크린 랜덤 뽑기')
+                : (CONFIG.gameTitles[APP.activeGame] || '스크린 랜덤 뽑기');
+            const brandTxt = (isFree && gs.customFooterBrand)
+                ? gs.customFooterBrand
+                : (CONFIG.footerBrand || 'CJ MEZZOMEDIA\n× DXE');
             const tSize = Math.max(16, Math.min(120, Number(CONFIG.titleSize) || 36));
 
             ['kiosk-main-title', 'kiosk-main-title-p2'].forEach(id => {
@@ -4580,7 +5029,43 @@
             });
         }
 
-        function confirmEnterGame() {
+        async function confirmEnterGame(skipFreeVerify = false) {
+            // ★ 자율 모드 입장 시 선택한 사용자 프리셋 비밀번호 검증 필수!
+            if (APP.selectedMode === 'free' && !skipFreeVerify) {
+                const msgEl = document.getElementById('entry-free-msg');
+                if (!APP.selectedFreePresetId) {
+                    msgEl.textContent = '입장할 자율 모드 행사를 선택하거나 [+ 새 자율 모드 만들기]를 눌러주세요.';
+                    return;
+                }
+                const pw = (document.getElementById('entry-free-pw-input')?.value || '').trim();
+                if (!pw) {
+                    msgEl.textContent = '해당 행사의 비밀번호를 입력해 주세요.';
+                    document.getElementById('entry-free-pw-input')?.focus();
+                    return;
+                }
+                msgEl.textContent = '🔐 비밀번호 확인 및 설정 불러오는 중...';
+                const btn = document.getElementById('btn-confirm-enter');
+                if (btn) btn.disabled = true;
+                try {
+                    const res = await FreePresetStore.verifyAndLoad(APP.selectedFreePresetId, pw);
+                    if (!res.ok) {
+                        msgEl.textContent = `❌ ${res.error || '비밀번호가 일치하지 않습니다.'}`;
+                        return;
+                    }
+                    APP.activeFreePresetId = res.meta.id;
+                    APP.activeFreePresetMeta = res.meta;
+                    APP.activeFreePresetPw = pw;
+                    APP.freeSettings = res.settings;
+                    STATE.finaleBoard = [];
+                    STATE.finaleWinners = [];
+                    STATE.finaleBonusMode = false;
+                    STATE.normalKujiSnapshot = null;
+                    STATE.bonusKujiSnapshot = null;
+                    _kujiBoardBuildSig = '';
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            }
             if (APP.pendingGame === 'kuji' && APP.selectedMode === 'event') {
                 if (SheetAPI.isLive() && !SheetAPI.adminToken) {
                     requireAdminPin(() => confirmEnterGame());
@@ -4594,6 +5079,7 @@
                 }
             }
             document.getElementById('entry-modal').classList.add('hidden'); document.getElementById('entry-modal').classList.remove('flex');
+            
             SoundFX.init(); APP.activeGame = APP.pendingGame;
             if (APP.activeGame !== 'claw' || !isDesktopViewport()) APP.playerCount = 1;
 
@@ -4673,6 +5159,11 @@
             document.getElementById('game-view-kuji').classList.toggle('hidden', g !== 'kuji');
             document.getElementById('hud-timer-pill').classList.toggle('hidden', g !== 'claw');
             preloadAllActivePrizeImages();
+            // switchVisibleGameView 내부: 자율 모드 쿠지 설정 버튼 노출 & 구글 시트 동기화 버튼 숨김
+            const isFreeKuji = isKuji && APP.selectedMode === 'free';
+            document.getElementById('btn-kuji-free-settings')?.classList.toggle('hidden', !isFreeKuji);
+            document.getElementById('btn-finale-sync-sheet')?.classList.toggle('hidden', isFreeKuji);
+
             if (g === 'claw') { if (!renderer) init3D(); else spawnHybridCapsules(getActiveGameSettings().capsuleCount); onResize(); }
             else if (g === 'kuji') initFinaleKujiBoard();
             updateStageHUD();
@@ -6821,10 +7312,108 @@
             return pool.map((emp, idx) => ({ num: idx + 1, empId: emp.empId, name: emp.name, dept: emp.dept, opened: false, status: 'ready', wonPrizeName: '', wonEmoji: '' }));
         }
 
+        // ★ 자율 모드 전용 쿠지 보드 생성기 (스프레드시트 완전 차단 — 엑셀 명단 또는 지정 개수만 사용!)
+        function buildFreeKujiPool(equalOne = false) {
+            const fs = APP.freeSettings;
+            const pool = [];
+            if (fs.kujiDrawMode === 'excel' && Array.isArray(fs.kujiCustomList) && fs.kujiCustomList.length > 0) {
+                fs.kujiCustomList.forEach((emp, idx) => {
+                    const cnt = equalOne ? 1 : Math.max(1, Math.min(200, Math.floor(Number(emp.tickets) || 1)));
+                    for (let k = 0; k < cnt; k++) {
+                        if (pool.length < 2500) {
+                            pool.push({
+                                empId: String(emp.empId || `U${idx + 1}`).trim(),
+                                name: String(emp.name || `참가자${idx + 1}`).trim(),
+                                dept: String(emp.dept || APP.activeFreePresetMeta?.eventName || '자율참여').trim()
+                            });
+                        }
+                    }
+                });
+            } else {
+                const total = Math.max(5, Math.min(1500, Math.floor(Number(fs.kujiTotalCount) || 100)));
+                const prefix = (fs.kujiCountPrefix || '행운번호').trim();
+                const evLabel = APP.activeFreePresetMeta?.eventName || '자율 모드';
+                for (let i = 1; i <= total; i++) {
+                    pool.push({ empId: `FREE_${i}`, name: `${prefix} ${i}`, dept: evLabel });
+                }
+            }
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            return pool.map((emp, idx) => ({
+                num: idx + 1, empId: emp.empId, name: emp.name, dept: emp.dept,
+                opened: false, status: 'ready', wonPrizeName: '', wonEmoji: ''
+            }));
+        }
+
+        // ★ 현재 모드(행사/자율)에 맞는 활성 히든 넘버 문자열 반환
+        function getActiveKujiHiddenNumStr() {
+            if (APP.selectedMode === 'free') {
+                const fs = APP.freeSettings;
+                if (!fs.kujiHiddenEnabled) return '';
+                return String(fs.kujiHiddenNum || '').replace(/[^0-9]/g, '');
+            }
+            return '3000';
+        }
+
+        // ★ 자율 모드 커스텀 히든 넘버 스페셜 공개 연출
+        function triggerFreeHiddenShowcase() {
+            if (STATE.finaleDrawing) return;
+            const fs = APP.freeSettings;
+            const hNum = getActiveKujiHiddenNumStr();
+            SoundFX.init();
+            SoundFX.win();
+            document.getElementById('free-hidden-badge').textContent = `HIDDEN NUMBER #${hNum}`;
+            document.getElementById('free-hidden-title').textContent = fs.kujiHiddenTitle || '🎉 스페셜 히든 당첨!';
+            document.getElementById('free-hidden-msg').textContent = fs.kujiHiddenMessage || '축하합니다! 숨겨진 행운의 번호를 찾으셨습니다!';
+            const imgEl = document.getElementById('free-hidden-img');
+            const emEl = document.getElementById('free-hidden-emoji');
+            const src = resolveImgSrc(fs.kujiHiddenImage);
+            if (src) {
+                imgEl.src = src; imgEl.classList.remove('hidden'); emEl.classList.add('hidden');
+                imgEl.onerror = () => { imgEl.classList.add('hidden'); emEl.classList.remove('hidden'); };
+            } else {
+                imgEl.classList.add('hidden'); emEl.classList.remove('hidden');
+            }
+            const layer = document.getElementById('free-hidden-confetti');
+            if (layer) {
+                layer.innerHTML = '';
+                const colors = ['#facc15', '#38bdf8', '#f43f5e', '#4ade80', '#a855f7'];
+                for (let i = 0; i < 48; i++) {
+                    const c = document.createElement('div'); c.className = 'confetti-piece';
+                    const sz = 9 + Math.random() * 9;
+                    c.style.width = `${sz}px`; c.style.height = `${sz * 1.6}px`;
+                    c.style.left = `${Math.random() * 100}%`; c.style.top = `${-10 - Math.random() * 50}px`;
+                    c.style.background = colors[i % colors.length];
+                    c.style.animationDuration = `${1.8 + Math.random() * 1.8}s`;
+                    layer.appendChild(c);
+                }
+            }
+            const ov = document.getElementById('free-hidden-overlay');
+            if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+        }
+
         async function initFinaleKujiBoard(forceRebuild = false) {
             if (!forceRebuild && STATE.finaleBoard.length > 0) {
                 ensureValidKujiPrizeSelection();
                 renderFinaleKujiUI();
+                return;
+            }
+            // ★ 자율 모드일 때는 구글 시트를 절대 조회하지 않고 사용자 설정(개수/엑셀 명단)으로 즉시 생성!
+            if (APP.selectedMode === 'free') {
+                STATE.finaleBoard = buildFreeKujiPool(STATE.finaleBonusMode);
+                STATE.finaleSelectedNum = 1;
+                STATE.finaleLiveInputStr = '1';
+                STATE.finalePeelOpen = false;
+                STATE.finaleDrawing = false;
+                STATE.kujiPendingDecision = null;
+                _kujiBoardBuildSig = '';
+                _lastKujiWinnersRenderSig = '';
+                ensureValidKujiPrizeSelection();
+                renderFinaleKujiUI();
+                showToast(`✨ [${APP.activeFreePresetMeta?.eventName || '자율 모드'}] 총 ${STATE.finaleBoard.length}장 쿠지 보드 준비 완료!`, 'super');
+                ServerSync.broadcastState(1);
                 return;
             }
             if (!forceRebuild && STATE.finaleBoard.length === 0) {
@@ -6940,8 +7529,8 @@
                     prizeIdx: STATE.finalePrizeIdx
                 };
 
-                // 시트 전체 임직원 명단이 아직 데모 상태라면 최신 명단 우선 확보
-                if (SheetAPI.isLive() && SheetAPI.employees.length <= DEMO_EMPLOYEES.length && SheetAPI.adminToken) {
+                // 시트 전체 임직원 명단이 아직 데모 상태라면 최신 명단 우선 확보 (행사 모드 전용)
+                if (APP.selectedMode === 'event' && SheetAPI.isLive() && SheetAPI.employees.length <= DEMO_EMPLOYEES.length && SheetAPI.adminToken) {
                     try {
                         showToast('☁️ 전체 구성원 명단을 불러오는 중...', 'info');
                         await Promise.race([
@@ -6958,7 +7547,7 @@
                     STATE.finaleSelectedNum = STATE.bonusKujiSnapshot.selectedNum || 1;
                     STATE.finalePrizeIdx = STATE.bonusKujiSnapshot.prizeIdx || 0;
                 } else {
-                    STATE.finaleBoard = buildKujiBonusPoolEqualOne();
+                    STATE.finaleBoard = APP.selectedMode === 'free' ? buildFreeKujiPool(true) : buildKujiBonusPoolEqualOne();
                     STATE.finaleWinners = [];
                     STATE.finaleSelectedNum = 1;
                     STATE.finalePrizeIdx = 0;
@@ -7117,7 +7706,12 @@
             updateKujiBonusToggleUI();
             const prizes = getVisibleKujiPrizes();
             const titleEl = document.getElementById('kuji-panel-event-title');
-            if (titleEl) titleEl.textContent = STATE.finaleBonusMode ? '✨ 스페셜 보너스 쿠지' : (CONFIG.gameTitles?.kuji || '피날레 이치방 쿠지');
+            if (titleEl) {
+                const baseTitle = APP.selectedMode === 'free'
+                    ? (APP.freeSettings.customGameTitle || APP.activeFreePresetMeta?.eventName || '피날레 이치방 쿠지')
+                    : (CONFIG.gameTitles?.kuji || '피날레 이치방 쿠지');
+                titleEl.textContent = STATE.finaleBonusMode ? '✨ 스페셜 보너스 쿠지' : baseTitle;
+            }
 
             // 1. 경품 쇼케이스 (경품이 바뀌었을 때만 이미지 DOM 갱신해 랙/깜빡임 제거)
             if (prizes.length > 0) {
@@ -7604,8 +8198,10 @@
         // ★ 1~3등: 3-Stage 시네마틱 절취선 뜯기 모션 유지 / 4등 이하: 시간 텀 없이 즉시 메인 당첨 모달 오픈!
         function triggerFinalePeelSelected() {
             if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
-            if (STATE.finaleLiveInputStr === '3000' || STATE.finaleSelectedNum === 3000) {
-                triggerPartnerShowcase2026();
+            const hiddenStr = getActiveKujiHiddenNumStr();
+            if (hiddenStr && (STATE.finaleLiveInputStr === hiddenStr || String(STATE.finaleSelectedNum) === hiddenStr)) {
+                if (APP.selectedMode === 'free') triggerFreeHiddenShowcase();
+                else triggerPartnerShowcase2026();
                 return;
             }
             const prizes = getVisibleKujiPrizes();
@@ -7709,8 +8305,8 @@
                 target.status = 'passed';
                 updateSingleKujiCellDOM(document.getElementById('finale-kuji-board'), target);
             }
-            // 구글 시트에도 1장 차감 반영 (비동기 백그라운드)
-            SheetAPI.deductTickets(dec.empId, 1).catch(() => {});
+            // 구글 시트에도 1장 차감 반영 (행사 모드 전용)
+            if (APP.selectedMode === 'event') SheetAPI.deductTickets(dec.empId, 1).catch(() => {});
 
             STATE.kujiPendingDecision = null;
             STATE.phase = 'IDLE';
@@ -7787,8 +8383,10 @@
                 renderFinaleKujiUI();
                 KujiBackup.save(true);
                 ServerSync.broadcastState(1, `${dec.name}님 · ${curPrize.name}`);
-                SheetAPI.logResult(target || dec, curPrize, dec.ticketCode, STATE.finaleBonusMode ? '피날레쿠지(보너스확정)' : '피날레쿠지(STOP확정)', 1);
-                if (!STATE.finaleBonusMode) SheetAPI.updateTickets(dec.empId, 0, true).catch(() => {});
+                if (APP.selectedMode === 'event') {
+                    SheetAPI.logResult(target || dec, curPrize, dec.ticketCode, STATE.finaleBonusMode ? '피날레쿠지(보너스확정)' : '피날레쿠지(STOP확정)', 1);
+                    if (!STATE.finaleBonusMode) SheetAPI.updateTickets(dec.empId, 0, true).catch(() => {});
+                }
             }, 520);
         }
 
@@ -7802,7 +8400,7 @@
                 target.status = 'absent';
                 updateSingleKujiCellDOM(document.getElementById('finale-kuji-board'), target);
             }
-            if (!STATE.finaleBonusMode) SheetAPI.deductTickets(dec.empId, 1).catch(() => {});
+            if (APP.selectedMode === 'event' && !STATE.finaleBonusMode) SheetAPI.deductTickets(dec.empId, 1).catch(() => {});
 
             STATE.kujiPendingDecision = null;
             STATE.phase = 'IDLE';
@@ -8245,22 +8843,20 @@
                     badge.textContent = `${pct}%`;
                 });
             }
-            if (containerId === 'admin-prize-list') {
-                const sumEl = document.getElementById('admin-prize-summary');
-                if (sumEl) {
-                    const warn = isKujiEditor ? (totalStock === 0) : (totalStock === 0 || totalW === 0);
-                    sumEl.className = warn
-                        ? 'px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-black'
-                        : 'px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black';
-                    if (isKujiEditor) {
-                        sumEl.textContent = warn
-                            ? `⚠️ 재고 확인 필요 · 총 ${listArr.length}종 · 잔여 재고 0개`
-                            : `총 ${listArr.length}종 · 잔여 재고 ${totalStock}개 (수동 경품 선택)`;
-                    } else {
-                        sumEl.textContent = warn
-                            ? `⚠️ 확인 필요 · 총 ${listArr.length}종 · 재고 ${totalStock}개 · 가중치 ${totalW}`
-                            : `총 ${listArr.length}종 · 잔여 재고 ${totalStock}개 · 가중치 합계 ${totalW}`;
-                    }
+            const sumEl = document.getElementById(containerId === 'admin-prize-list' ? 'admin-prize-summary' : 'free-prize-summary');
+            if (sumEl) {
+                const warn = isKujiEditor ? (totalStock === 0) : (totalStock === 0 || totalW === 0);
+                sumEl.className = warn
+                    ? 'px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-black'
+                    : 'px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black';
+                if (isKujiEditor) {
+                    sumEl.textContent = warn
+                        ? `⚠️ 재고 확인 필요 · 총 ${listArr.length}종 · 잔여 재고 0개`
+                        : `총 ${listArr.length}종 · 잔여 재고 ${totalStock}개 (수동 경품 선택)`;
+                } else {
+                    sumEl.textContent = warn
+                        ? `⚠️ 확인 필요 · 총 ${listArr.length}종 · 재고 ${totalStock}개 · 가중치 ${totalW}`
+                        : `총 ${listArr.length}종 · 잔여 재고 ${totalStock}개 · 가중치 합계 ${totalW}`;
                 }
             }
         }
@@ -8379,16 +8975,149 @@
             loadDraftSrvToDOM(APP.selectedServer || 'S1'); updateSheetBadge(); renderAdminServersTab();
             const m = document.getElementById('admin-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
+        let draftFreeKujiList = [], draftFreeKujiMode = 'count';
+
+        function renderFreeKujiExcelPreview() {
+            const sumEl = document.getElementById('free-kuji-excel-summary');
+            const prevEl = document.getElementById('free-kuji-excel-preview');
+            if (!sumEl || !prevEl) return;
+            const totalTickets = draftFreeKujiList.reduce((s, x) => s + Math.max(1, Number(x.tickets) || 1), 0);
+            if (draftFreeKujiList.length === 0) {
+                sumEl.textContent = '등록된 명단 없음 (양식 다운 후 업로드하세요)';
+                prevEl.innerHTML = '<div class="text-slate-400 text-center py-2">업로드된 참가자가 없습니다.</div>';
+                return;
+            }
+            sumEl.textContent = `✅ 총 ${draftFreeKujiList.length}명 · 쿠지 ${totalTickets}장 생성 예정`;
+            prevEl.innerHTML = draftFreeKujiList.slice(0, 60).map(e =>
+                `<div class="flex justify-between gap-2 border-b border-slate-100 pb-0.5"><span class="font-bold truncate">${e.empId} · ${e.name} (${e.dept})</span><span class="font-black text-amber-700 shrink-0">${e.tickets}장</span></div>`
+            ).join('') + (draftFreeKujiList.length > 60 ? `<div class="text-center text-slate-400 pt-1">...외 ${draftFreeKujiList.length - 60}명</div>` : '');
+        }
+
+        function setFreeKujiModeUI(mode) {
+            draftFreeKujiMode = mode === 'excel' ? 'excel' : 'count';
+            document.getElementById('btn-free-kuji-mode-count').className = draftFreeKujiMode === 'count' ? 'py-1.5 rounded-lg text-[11px] font-black bg-amber-500 text-white shadow' : 'py-1.5 rounded-lg text-[11px] font-black bg-white border text-slate-600';
+            document.getElementById('btn-free-kuji-mode-excel').className = draftFreeKujiMode === 'excel' ? 'py-1.5 rounded-lg text-[11px] font-black bg-indigo-600 text-white shadow' : 'py-1.5 rounded-lg text-[11px] font-black bg-white border text-slate-600';
+            document.getElementById('free-kuji-count-box').classList.toggle('hidden', draftFreeKujiMode !== 'count');
+            document.getElementById('free-kuji-excel-box').classList.toggle('hidden', draftFreeKujiMode !== 'excel');
+        }
+
+        function downloadKujiExcelTemplate() {
+            const rows = [
+                ['ID(사번/번호)', '이름', '부서(소속)', '행운권수량'],
+                ['P001', '김민수', '마케팅팀', 3],
+                ['P002', '이서연', '기획팀', 2],
+                ['P003', '박지훈', '개발팀', 5]
+            ];
+            if (typeof XLSX !== 'undefined') {
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                ws['!cols'] = [{ wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 12 }];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, '쿠지참가자명단');
+                XLSX.writeFile(wb, '피날레쿠지_참가자명단_양식.xlsx');
+            } else {
+                const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+                a.download = '피날레쿠지_참가자명단_양식.csv';
+                a.click();
+            }
+            showToast('📥 쿠지 참가자 엑셀 양식을 다운로드했습니다!', 'super');
+        }
+
+        function handleKujiExcelUpload(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    let rows = [];
+                    if (typeof XLSX !== 'undefined') {
+                        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                        const ws = wb.Sheets[wb.SheetNames[0]];
+                        rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    } else {
+                        const text = new TextDecoder('utf-8').decode(ev.target.result);
+                        rows = text.split(/\r?\n/).map(line => line.split(','));
+                    }
+                    const parsed = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const r = rows[i];
+                        if (!r || (!String(r[0] || '').trim() && !String(r[1] || '').trim())) continue;
+                        const empId = String(r[0] || `U${i}`).trim();
+                        const name = String(r[1] || empId).trim();
+                        const dept = String(r[2] || '-').trim();
+                        const tickets = Math.max(1, Math.min(200, Math.floor(Number(r[3]) || 1)));
+                        parsed.push({ empId, name, dept, tickets });
+                    }
+                    if (parsed.length === 0) {
+                        alert('업로드된 파일에서 유효한 참가자 행을 찾지 못했습니다.\n첫 줄 헤더 아래 2행부터 [ID, 이름, 부서, 행운권수량]을 입력해 주세요.');
+                        return;
+                    }
+                    draftFreeKujiList = parsed;
+                    setFreeKujiModeUI('excel');
+                    renderFreeKujiExcelPreview();
+                    showToast(`📤 ${parsed.length}명 명단 업로드 완료! [저장 & 보드/캡슐 새로 시작]을 눌러 반영하세요.`, 'super');
+                } catch (err) {
+                    alert('엑셀 파일을 읽는 중 오류가 발생했습니다. 제공된 양식(.xlsx / .csv)을 사용해 주세요.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
         function openFreeConfigModal() {
             const fs = APP.freeSettings;
-            document.getElementById('free-cap-count').value = fs.capsuleCount; document.getElementById('free-cap-val').textContent = `${fs.capsuleCount}개`;
-            document.getElementById('free-win-rate').value = fs.winRate; document.getElementById('free-win-val').textContent = `${fs.winRate}%`;
-            document.getElementById('free-ov-threshold').value = fs.overlapThreshold; document.getElementById('free-ov-val').textContent = `${fs.overlapThreshold}%`;
-            document.getElementById('free-capsule-style').value = fs.capsuleStyle || 'gacha';
-            document.getElementById('free-frame-theme').value = fs.frameTheme && fs.frameTheme.startsWith('pat-') ? fs.frameTheme : 'pat-sunburst';
-            document.getElementById('free-frame-c1').value = fs.frameC1 || '#38bdf8';
-            document.getElementById('free-frame-c2').value = fs.frameC2 || '#0284c7';
-            document.getElementById('free-interior-theme').value = fs.interiorTheme || 'underwater';
+            const isKuji = APP.activeGame === 'kuji';
+            document.getElementById('free-cfg-modal-title').textContent = isKuji ? '🏆 자율 모드 · 피날레 이치방 쿠지 전용 설정' : '🕹️ 자율 모드 · 스크린 랜덤 뽑기 전용 설정';
+            document.getElementById('free-pnl-claw-wrap').classList.toggle('hidden', isKuji);
+            document.getElementById('free-pnl-kuji-wrap').classList.toggle('hidden', !isKuji);
+            document.getElementById('free-prize-editor-heading').textContent = isKuji ? '🎁 피날레 쿠지 전용 경품 · 재고 · 연출' : '🎁 스크린 랜덤 뽑기 전용 경품 · 재고 · 확률';
+
+            document.getElementById('free-meta-event').value = APP.activeFreePresetMeta?.eventName || '내 자율 행사';
+            document.getElementById('free-meta-creator').value = APP.activeFreePresetMeta?.creatorName || '';
+            document.getElementById('free-meta-newpw').value = '';
+
+            if (!isKuji) {
+                document.getElementById('free-cap-count').value = fs.capsuleCount; document.getElementById('free-cap-val').textContent = `${fs.capsuleCount}개`;
+                document.getElementById('free-win-rate').value = fs.winRate; document.getElementById('free-win-val').textContent = `${fs.winRate}%`;
+                document.getElementById('free-ov-threshold').value = fs.overlapThreshold; document.getElementById('free-ov-val').textContent = `${fs.overlapThreshold}%`;
+                document.getElementById('free-turn-time').value = fs.turnTimeLimit || 30;
+                document.getElementById('free-special-ratio').value = fs.specialRatio ?? 22;
+                document.getElementById('free-claw-speed').value = fs.clawSpeed || 4.4;
+                document.getElementById('free-capsule-style').value = fs.capsuleStyle || 'gacha';
+                document.getElementById('free-use-gauge').checked = Boolean(fs.useTimingGauge);
+                document.getElementById('free-cam-fov').value = fs.camFov || 34; document.getElementById('free-cam-fov-val').textContent = `${fs.camFov || 34}°`;
+                document.getElementById('free-cam-dist').value = fs.camDist || 20.2; document.getElementById('free-cam-dist-val').textContent = fs.camDist || 20.2;
+                document.getElementById('free-cam-height').value = fs.camHeight || 6.7; document.getElementById('free-cam-height-val').textContent = fs.camHeight || 6.7;
+                document.getElementById('free-cctv-zoom').value = fs.cctvZoom || 1.0; document.getElementById('free-cctv-zoom-val').textContent = `${Number(fs.cctvZoom || 1.0).toFixed(1)}x`;
+                document.getElementById('free-cctv-size').value = fs.cctvSize || 160; document.getElementById('free-cctv-size-val').textContent = `${fs.cctvSize || 160}px`;
+                document.getElementById('free-cctv-mode').value = fs.cctvMode || 'zoom';
+                document.getElementById('free-frame-theme').value = fs.frameTheme && fs.frameTheme.startsWith('pat-') ? fs.frameTheme : 'pat-sunburst';
+                document.getElementById('free-frame-c1').value = fs.frameC1 || '#38bdf8';
+                document.getElementById('free-frame-c2').value = fs.frameC2 || '#0284c7';
+                document.getElementById('free-interior-theme').value = fs.interiorTheme || 'underwater';
+                document.getElementById('free-claw-title').value = fs.customGameTitle || '';
+                document.getElementById('free-claw-brand').value = fs.customFooterBrand || '';
+            } else {
+                document.getElementById('free-kuji-total-count').value = fs.kujiTotalCount || 100;
+                document.getElementById('free-kuji-count-val').textContent = `${fs.kujiTotalCount || 100}장`;
+                document.getElementById('free-kuji-count-prefix').value = fs.kujiCountPrefix || '행운번호';
+                draftFreeKujiList = JSON.parse(JSON.stringify(fs.kujiCustomList || []));
+                setFreeKujiModeUI(fs.kujiDrawMode || 'count');
+                renderFreeKujiExcelPreview();
+                document.getElementById('free-hidden-enabled').checked = Boolean(fs.kujiHiddenEnabled);
+                document.getElementById('free-hidden-num').value = fs.kujiHiddenNum || '';
+                document.getElementById('free-hidden-img-in').value = fs.kujiHiddenImage || '';
+                document.getElementById('free-hidden-title-in').value = fs.kujiHiddenTitle || '🎉 스페셜 히든 당첨!';
+                document.getElementById('free-hidden-msg-in').value = fs.kujiHiddenMessage || '';
+                document.getElementById('free-kuji-preset').value = 'custom';
+                document.getElementById('free-kuji-bg1').value = fs.kujiBgC1 || '#16143a';
+                document.getElementById('free-kuji-bg2').value = fs.kujiBgC2 || '#0d122e';
+                document.getElementById('free-kuji-board').value = fs.kujiBoardColor || '#ece6a8';
+                document.getElementById('free-kuji-t1').value = fs.kujiTicketC1 || '#433a8a';
+                document.getElementById('free-kuji-t2').value = fs.kujiTicketC2 || '#251e57';
+                document.getElementById('free-kuji-symbol').value = fs.kujiTicketSymbol || '✦';
+                document.getElementById('free-kuji-title').value = fs.customGameTitle || '';
+            }
+
             ensurePrizesByGame(fs);
             draftFreePrizes = JSON.parse(JSON.stringify(fs.prizesByGame[APP.activeGame || 'claw'] || DEFAULT_PRIZES));
             renderPrizeEditor('free-prize-list', draftFreePrizes);
@@ -8820,13 +9549,64 @@
             });
             document.getElementById('btn-close-entry').addEventListener('click', () => { document.getElementById('entry-modal').classList.add('hidden'); document.getElementById('entry-modal').classList.remove('flex'); });
             document.getElementById('entry-mode-event').addEventListener('click', () => { APP.selectedMode = 'event'; updateEntryModeUI(); });
-            document.getElementById('entry-mode-free').addEventListener('click', () => { APP.selectedMode = 'free'; updateEntryModeUI(); });
+            document.getElementById('entry-mode-free').addEventListener('click', () => { APP.selectedMode = 'free'; updateEntryModeUI(); renderFreePresetGrid(); });
             document.getElementById('entry-players-1')?.addEventListener('click', () => { APP.playerCount = 1; updateEntryModeUI(); });
             document.getElementById('entry-players-2')?.addEventListener('click', () => {
                 if (!isDesktopViewport()) { showToast('2인용 듀얼 모드는 데스크톱 화면에서만 지원됩니다!', 'warn'); return; }
                 APP.playerCount = 2; updateEntryModeUI();
             });
-            document.getElementById('btn-confirm-enter').addEventListener('click', confirmEnterGame);
+            document.getElementById('btn-confirm-enter').addEventListener('click', () => confirmEnterGame(false));
+
+            // ★ 자율 모드 신규 생성 / 삭제 / Enter 입장 이벤트
+            document.getElementById('btn-toggle-create-free')?.addEventListener('click', () => {
+                document.getElementById('entry-free-create-box')?.classList.toggle('hidden');
+                document.getElementById('free-create-event')?.focus();
+            });
+            document.getElementById('btn-cancel-create-free')?.addEventListener('click', () => {
+                document.getElementById('entry-free-create-box')?.classList.add('hidden');
+            });
+            document.getElementById('btn-submit-create-free')?.addEventListener('click', async () => {
+                const evName = (document.getElementById('free-create-event')?.value || '').trim();
+                const creator = (document.getElementById('free-create-creator')?.value || '').trim();
+                const pw = (document.getElementById('free-create-pw')?.value || '').trim();
+                const msgEl = document.getElementById('entry-free-msg');
+                if (!evName) { msgEl.textContent = '행사명을 입력해 주세요.'; return; }
+                if (!creator) { msgEl.textContent = '생성자 이름을 입력해 주세요.'; return; }
+                if (pw.length < 4) { msgEl.textContent = '비밀번호는 4자리 이상으로 설정해 주세요.'; return; }
+                msgEl.textContent = '✨ 자율 모드 행사를 저장하는 중...';
+                const initSettings = makeDefaultServerSetting();
+                initSettings.customGameTitle = evName;
+                const saved = await FreePresetStore.save({ game: APP.pendingGame, eventName: evName, creatorName: creator, password: pw, settings: initSettings });
+                if (!saved.ok) { msgEl.textContent = `❌ ${saved.error || '저장 실패'}`; return; }
+                APP.activeFreePresetId = saved.id;
+                APP.activeFreePresetMeta = saved.meta;
+                APP.activeFreePresetPw = pw;
+                APP.freeSettings = saved.settings;
+                STATE.finaleBoard = []; STATE.finaleWinners = []; STATE.finaleBonusMode = false;
+                _kujiBoardBuildSig = '';
+                document.getElementById('free-create-event').value = '';
+                document.getElementById('free-create-creator').value = '';
+                document.getElementById('free-create-pw').value = '';
+                document.getElementById('entry-free-create-box')?.classList.add('hidden');
+                confirmEnterGame(true);
+                showToast(`✨ [${evName}] 생성 완료! ⚙️ 설정 버튼에서 자유롭게 커스터마이징하세요!`, 'super');
+            });
+            document.getElementById('btn-delete-free-preset')?.addEventListener('click', async () => {
+                if (!APP.selectedFreePresetId) return;
+                const pw = (document.getElementById('entry-free-pw-input')?.value || '').trim();
+                const msgEl = document.getElementById('entry-free-msg');
+                if (!pw) { msgEl.textContent = '삭제하려면 먼저 비밀번호를 입력해 주세요.'; return; }
+                if (!confirm('선택한 자율 모드 행사를 영구 삭제하시겠습니까?')) return;
+                const res = await FreePresetStore.remove(APP.selectedFreePresetId, pw);
+                if (!res.ok) { msgEl.textContent = `❌ ${res.error}`; return; }
+                APP.selectedFreePresetId = null;
+                document.getElementById('entry-free-pw-input').value = '';
+                msgEl.textContent = '🗑️ 삭제되었습니다.';
+                await renderFreePresetGrid();
+            });
+            document.getElementById('entry-free-pw-input')?.addEventListener('keydown', e => {
+                if (e.key === 'Enter') { e.preventDefault(); confirmEnterGame(false); }
+            });
             document.getElementById('btn-lobby-admin').addEventListener('click', () => requireAdminPin(openAdminModal));
             document.getElementById('btn-back-lobby').addEventListener('click', exitToLobby);
             document.getElementById('btn-air-shake').addEventListener('click', triggerAirShake);
@@ -8847,36 +9627,144 @@
                 renderPrizeEditor('free-prize-list', draftFreePrizes);
             });
 
-            function applyFreeConfigFromDOM() {
+            document.getElementById('btn-kuji-free-settings')?.addEventListener('click', openFreeConfigModal);
+            document.getElementById('btn-close-free-hidden')?.addEventListener('click', () => {
+                const ov = document.getElementById('free-hidden-overlay');
+                if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+            });
+            document.getElementById('free-cam-fov')?.addEventListener('input', e => { document.getElementById('free-cam-fov-val').textContent = `${e.target.value}°`; });
+            document.getElementById('free-cam-dist')?.addEventListener('input', e => { document.getElementById('free-cam-dist-val').textContent = e.target.value; });
+            document.getElementById('free-cam-height')?.addEventListener('input', e => { document.getElementById('free-cam-height-val').textContent = e.target.value; });
+            document.getElementById('free-cctv-zoom')?.addEventListener('input', e => { document.getElementById('free-cctv-zoom-val').textContent = `${Number(e.target.value).toFixed(1)}x`; });
+            document.getElementById('free-cctv-size')?.addEventListener('input', e => { document.getElementById('free-cctv-size-val').textContent = `${e.target.value}px`; });
+            document.getElementById('free-kuji-total-count')?.addEventListener('input', e => { document.getElementById('free-kuji-count-val').textContent = `${e.target.value}장`; });
+            document.getElementById('btn-free-kuji-mode-count')?.addEventListener('click', () => setFreeKujiModeUI('count'));
+            document.getElementById('btn-free-kuji-mode-excel')?.addEventListener('click', () => setFreeKujiModeUI('excel'));
+            document.getElementById('btn-free-excel-down')?.addEventListener('click', downloadKujiExcelTemplate);
+            document.getElementById('btn-free-excel-up')?.addEventListener('click', () => document.getElementById('free-excel-file-input')?.click());
+            document.getElementById('free-excel-file-input')?.addEventListener('change', e => {
+                handleKujiExcelUpload(e.target.files?.[0]);
+                e.target.value = '';
+            });
+            document.getElementById('btn-free-reset-prizes')?.addEventListener('click', () => {
+                draftFreePrizes = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
+                renderPrizeEditor('free-prize-list', draftFreePrizes);
+            });
+            document.getElementById('free-kuji-preset')?.addEventListener('change', e => {
+                const presets = {
+                    retro:    { bg1:'#16143a', bg2:'#0d122e', board:'#ece6a8', t1:'#433a8a', t2:'#251e57', sym:'✦' },
+                    festival: { bg1:'#3b071e', bg2:'#170510', board:'#fef3c7', t1:'#be123c', t2:'#881337', sym:'★' },
+                    royal:    { bg1:'#0f172a', bg2:'#020617', board:'#e2e8f0', t1:'#1d4ed8', t2:'#1e3a8a', sym:'👑' },
+                    emerald:  { bg1:'#064e3b', bg2:'#022c22', board:'#fef9c3', t1:'#047857', t2:'#065f46', sym:'🎟️' }
+                };
+                const p = presets[e.target.value]; if (!p) return;
+                document.getElementById('free-kuji-bg1').value = p.bg1;
+                document.getElementById('free-kuji-bg2').value = p.bg2;
+                document.getElementById('free-kuji-board').value = p.board;
+                document.getElementById('free-kuji-t1').value = p.t1;
+                document.getElementById('free-kuji-t2').value = p.t2;
+                document.getElementById('free-kuji-symbol').value = p.sym;
+            });
+
+            async function applyAndPersistFreeConfig(resetGameAfter = false) {
+                const isKuji = APP.activeGame === 'kuji';
                 const prevStyle = APP.freeSettings.capsuleStyle || 'gacha';
-                APP.freeSettings.capsuleCount = Number(document.getElementById('free-cap-count').value) || 220;
-                APP.freeSettings.winRate = Number(document.getElementById('free-win-rate').value);
-                APP.freeSettings.overlapThreshold = Number(document.getElementById('free-ov-threshold').value) || 50;
-                APP.freeSettings.capsuleStyle = document.getElementById('free-capsule-style').value || 'gacha';
-                applyClawStyle(APP.freeSettings.capsuleStyle);
-                APP.freeSettings.frameTheme = document.getElementById('free-frame-theme').value;
-                APP.freeSettings.frameC1 = document.getElementById('free-frame-c1').value || '#38bdf8';
-                APP.freeSettings.frameC2 = document.getElementById('free-frame-c2').value || '#0284c7';
-                APP.freeSettings.interiorTheme = document.getElementById('free-interior-theme').value;
+                const evName = (document.getElementById('free-meta-event')?.value || '').trim() || (APP.activeFreePresetMeta?.eventName || '내 자율 행사');
+                const creator = (document.getElementById('free-meta-creator')?.value || '').trim() || (APP.activeFreePresetMeta?.creatorName || '사용자');
+                const newPw = (document.getElementById('free-meta-newpw')?.value || '').trim();
+                if (newPw && newPw.length < 4) { alert('새 비밀번호는 4자리 이상으로 입력해 주세요.'); return; }
+
+                if (!isKuji) {
+                    APP.freeSettings.capsuleCount = Number(document.getElementById('free-cap-count').value) || 220;
+                    APP.freeSettings.winRate = Number(document.getElementById('free-win-rate').value);
+                    APP.freeSettings.overlapThreshold = Number(document.getElementById('free-ov-threshold').value) || 50;
+                    APP.freeSettings.turnTimeLimit = Math.max(10, Math.min(120, Number(document.getElementById('free-turn-time').value) || 30));
+                    APP.freeSettings.specialRatio = Math.max(0, Math.min(80, Number(document.getElementById('free-special-ratio').value) ?? 22));
+                    APP.freeSettings.clawSpeed = Math.max(2, Math.min(8, Number(document.getElementById('free-claw-speed').value) || 4.4));
+                    APP.freeSettings.capsuleStyle = document.getElementById('free-capsule-style').value || 'gacha';
+                    APP.freeSettings.useTimingGauge = document.getElementById('free-use-gauge').checked;
+                    APP.freeSettings.camFov = Math.max(26, Math.min(50, Number(document.getElementById('free-cam-fov').value) || 34));
+                    APP.freeSettings.camDist = Math.max(15, Math.min(28, Number(document.getElementById('free-cam-dist').value) || 20.2));
+                    APP.freeSettings.camHeight = Math.max(4.5, Math.min(9.5, Number(document.getElementById('free-cam-height').value) || 6.7));
+                    APP.freeSettings.cctvZoom = Math.max(0.6, Math.min(2.5, Number(document.getElementById('free-cctv-zoom').value) || 1.0));
+                    APP.freeSettings.cctvSize = Math.max(100, Math.min(300, Number(document.getElementById('free-cctv-size').value) || 160));
+                    APP.freeSettings.cctvMode = document.getElementById('free-cctv-mode').value || 'zoom';
+                    APP.freeSettings.frameTheme = document.getElementById('free-frame-theme').value;
+                    APP.freeSettings.frameC1 = document.getElementById('free-frame-c1').value || '#38bdf8';
+                    APP.freeSettings.frameC2 = document.getElementById('free-frame-c2').value || '#0284c7';
+                    APP.freeSettings.interiorTheme = document.getElementById('free-interior-theme').value;
+                    APP.freeSettings.customGameTitle = (document.getElementById('free-claw-title').value || '').trim();
+                    APP.freeSettings.customFooterBrand = (document.getElementById('free-claw-brand').value || '').trim();
+                } else {
+                    APP.freeSettings.kujiDrawMode = draftFreeKujiMode;
+                    APP.freeSettings.kujiTotalCount = Math.max(5, Math.min(1500, Number(document.getElementById('free-kuji-total-count').value) || 100));
+                    APP.freeSettings.kujiCountPrefix = (document.getElementById('free-kuji-count-prefix').value || '').trim() || '행운번호';
+                    APP.freeSettings.kujiCustomList = JSON.parse(JSON.stringify(draftFreeKujiList));
+                    APP.freeSettings.kujiHiddenEnabled = document.getElementById('free-hidden-enabled').checked;
+                    APP.freeSettings.kujiHiddenNum = (document.getElementById('free-hidden-num').value || '').replace(/[^0-9]/g, '').slice(0, 4);
+                    APP.freeSettings.kujiHiddenImage = (document.getElementById('free-hidden-img-in').value || '').trim();
+                    APP.freeSettings.kujiHiddenTitle = (document.getElementById('free-hidden-title-in').value || '').trim() || '🎉 스페셜 히든 당첨!';
+                    APP.freeSettings.kujiHiddenMessage = (document.getElementById('free-hidden-msg-in').value || '').trim();
+                    APP.freeSettings.kujiBgC1 = document.getElementById('free-kuji-bg1').value || '#16143a';
+                    APP.freeSettings.kujiBgC2 = document.getElementById('free-kuji-bg2').value || '#0d122e';
+                    APP.freeSettings.kujiBoardColor = document.getElementById('free-kuji-board').value || '#ece6a8';
+                    APP.freeSettings.kujiTicketC1 = document.getElementById('free-kuji-t1').value || '#433a8a';
+                    APP.freeSettings.kujiTicketC2 = document.getElementById('free-kuji-t2').value || '#251e57';
+                    APP.freeSettings.kujiTicketSymbol = document.getElementById('free-kuji-symbol').value || '✦';
+                    APP.freeSettings.customGameTitle = (document.getElementById('free-kuji-title').value || '').trim();
+                }
+
                 ensurePrizesByGame(APP.freeSettings);
                 const gKey = APP.activeGame || 'claw';
                 APP.freeSettings.prizesByGame[gKey] = draftFreePrizes.filter(p => p.name.trim() !== '');
                 if (APP.freeSettings.prizesByGame[gKey].length === 0) APP.freeSettings.prizesByGame[gKey] = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
-                applyThemeSettings();
-                applyCameraSettingsFromConfig();
-                if (APP.activeGame === 'claw' && renderer && prevStyle !== APP.freeSettings.capsuleStyle) {
-                    refreshCapsuleStylesInPlace();
-                    if (APP.playerCount === 2 && DualSlot2P.ready) DualSlot2P.refreshStyles();
+
+                const stEl = document.getElementById('free-cfg-save-status');
+                if (stEl) stEl.textContent = '☁️ 내 자율 모드 설정을 저장하는 중...';
+                const saved = await FreePresetStore.save({
+                    id: APP.activeFreePresetId, game: gKey, eventName: evName, creatorName: creator,
+                    password: APP.activeFreePresetPw, newPassword: newPw, settings: APP.freeSettings
+                });
+                if (saved.ok) {
+                    APP.activeFreePresetId = saved.id;
+                    APP.activeFreePresetMeta = saved.meta;
+                    APP.activeFreePresetPw = saved.password;
+                    if (stEl) stEl.textContent = '✅ 저장 완료! 다음에도 동일 비밀번호로 불러올 수 있습니다.';
+                } else if (stEl) {
+                    stEl.textContent = `⚠️ ${saved.error || '로컬 반영됨'}`;
                 }
-                if (APP.activeGame === 'kuji') renderFinaleKujiUI();
+
+                applyThemeSettings(); updateStageTitles(); applyCameraSettingsFromConfig();
+                if (!isKuji && renderer) {
+                    if (resetGameAfter) {
+                        STATE.phase = 'IDLE'; STATE.grabbedCapsule = null; STATE.airShakeUsed = false;
+                        if (STATE.playsLeft <= 0) STATE.playsLeft = 5;
+                        spawnHybridCapsules(APP.freeSettings.capsuleCount); resetTurnTimer();
+                        if (APP.playerCount === 2 && DualSlot2P.ready) {
+                            DualSlot2P.state.phase = 'IDLE'; DualSlot2P.state.playsLeft = 5;
+                            DualSlot2P.spawnCapsules(APP.freeSettings.capsuleCount); DualSlot2P.resetTurnTimer(); DualSlot2P.updateHUD();
+                        }
+                    } else if (prevStyle !== APP.freeSettings.capsuleStyle) {
+                        refreshCapsuleStylesInPlace();
+                        if (APP.playerCount === 2 && DualSlot2P.ready) DualSlot2P.refreshStyles();
+                    }
+                } else if (isKuji) {
+                    _kujiBoardBuildSig = '';
+                    if (resetGameAfter) {
+                        STATE.finaleBoard = []; STATE.finaleWinners = []; STATE.finaleBonusMode = false;
+                        await initFinaleKujiBoard(true);
+                    } else {
+                        renderFinaleKujiUI();
+                    }
+                }
                 updateStageHUD();
+                document.getElementById('free-config-modal').classList.add('hidden');
+                document.getElementById('free-config-modal').classList.remove('flex');
+                showToast(resetGameAfter ? '🔄 설정이 저장되고 새 보드/게임이 시작되었습니다!' : '💾 내 자율 모드 설정이 저장 및 적용되었습니다!', 'super');
             }
 
-            document.getElementById('btn-free-cfg-save').addEventListener('click', () => {
-                applyFreeConfigFromDOM();
-                document.getElementById('free-config-modal').classList.add('hidden'); document.getElementById('free-config-modal').classList.remove('flex');
-                showToast('설정이 현재 게임에 즉시 반영되었습니다! 🛠️', 'super');
-            });
+            document.getElementById('btn-free-cfg-save').addEventListener('click', () => applyAndPersistFreeConfig(false));
+            document.getElementById('btn-free-new-game').addEventListener('click', () => applyAndPersistFreeConfig(true));
 
             document.getElementById('btn-free-new-game').addEventListener('click', () => {
                 applyFreeConfigFromDOM();
@@ -9052,11 +9940,12 @@
                 kujiNumInput.addEventListener('focus', () => { kujiNumInput.select(); });
                 kujiNumInput.addEventListener('input', () => {
                     const raw = kujiNumInput.value.replace(/[^0-9]/g, '').slice(0, 4);
+                    const hStr = getActiveKujiHiddenNumStr();
                     kujiNumInput.value = raw;
                     STATE.finaleLiveInputStr = raw;
-                    if (raw === '3000') {
-                        STATE.finaleSelectedNum = 3000;
-                    } else if (raw && !'3000'.startsWith(raw)) {
+                    if (hStr && raw === hStr) {
+                        STATE.finaleSelectedNum = Number(hStr);
+                    } else if (raw && !(hStr && hStr.startsWith(raw))) {
                         const n = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(raw) || 1));
                         STATE.finaleSelectedNum = n;
                     } else if (raw && Number(raw) <= (STATE.finaleBoard.length || 1)) {
@@ -9064,7 +9953,7 @@
                     }
                     SoundFX.tick();
                     renderFinaleKujiUI(false);
-                    if (raw && raw !== '3000') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                    if (raw && raw !== hStr) scrollKujiBoardToNum(STATE.finaleSelectedNum);
                 });
                 kujiNumInput.addEventListener('keydown', e => {
                     e.stopPropagation();
@@ -9094,16 +9983,17 @@
                 const codeDigit = e.code.match(/^(?:Digit|Numpad)([0-9])$/)?.[1] || (/^[0-9]$/.test(e.key) ? e.key : null);
                 if (codeDigit !== null) {
                     e.preventDefault();
+                    const hStr = getActiveKujiHiddenNumStr();
                     clearTimeout(pcKujiBufTimer);
                     if (pcKujiBuf.length >= 4) pcKujiBuf = '';
                     pcKujiBuf += codeDigit;
                     STATE.finaleLiveInputStr = pcKujiBuf;
-                    if (pcKujiBuf === '3000') STATE.finaleSelectedNum = 3000;
-                    else if (!'3000'.startsWith(pcKujiBuf)) STATE.finaleSelectedNum = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(pcKujiBuf) || 1));
+                    if (hStr && pcKujiBuf === hStr) STATE.finaleSelectedNum = Number(hStr);
+                    else if (!(hStr && hStr.startsWith(pcKujiBuf))) STATE.finaleSelectedNum = Math.max(1, Math.min(STATE.finaleBoard.length || 1, Number(pcKujiBuf) || 1));
                     else if (Number(pcKujiBuf) <= (STATE.finaleBoard.length || 1)) STATE.finaleSelectedNum = Number(pcKujiBuf);
                     SoundFX.tick();
                     renderFinaleKujiUI(true);
-                    if (pcKujiBuf !== '3000') scrollKujiBoardToNum(STATE.finaleSelectedNum);
+                    if (pcKujiBuf !== hStr) scrollKujiBoardToNum(STATE.finaleSelectedNum);
                     pcKujiBufTimer = setTimeout(() => { pcKujiBuf = ''; }, 3500);
                 } else if (e.key === 'Backspace' && pcKujiBuf) {
                     e.preventDefault();
