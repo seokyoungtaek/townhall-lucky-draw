@@ -93,6 +93,13 @@
         .stage-wrap.dual-mode .center-brand-pillar { display: flex; }
         .center-brand-pillar img { max-height: 46px; max-width: 44%; width: auto; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.55)); }
 
+        /* ★ 자율 모드 입장 시 모든 회사 로고 숨김 */
+        .stage-wrap.free-hide-logos .floating-side-logo,
+        .stage-wrap.free-hide-logos #center-brand-logos-row,
+        .stage-wrap.free-hide-logos #kuji-panel-logos-row,
+        .stage-wrap.free-hide-logos #kuji-header-logos { display: none !important; }
+        .stage-wrap.free-hide-logos #kuji-panel-event-title { border-top: none !important; padding-top: 0 !important; }
+
         /* 세로형 직사각형 + width 트랜지션 제거로 모니터 변경 시 WebGL 캔버스 깨짐 원천 차단 */
         .kiosk-shell {
             --fc1: #38bdf8; --fc2: #0284c7;
@@ -757,7 +764,7 @@
 
                         <!-- 컴팩트 회사 로고 + 행사명 -->
                         <div class="shrink-0 bg-white/5 border border-white/15 rounded-2xl px-3 py-2 text-center space-y-1 shadow-lg">
-                            <div class="flex items-center justify-center gap-3">
+                            <div id="kuji-panel-logos-row" class="flex items-center justify-center gap-3">
                                 <img id="kuji-panel-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" class="h-6 object-contain drop-shadow" onerror="this.style.display='none';document.getElementById('kuji-panel-cj-fb').classList.remove('hidden');">
                                 <span id="kuji-panel-cj-fb" class="hidden brand-en font-black text-sm text-white">CJ MEZZOMEDIA</span>
                                 <span class="text-white/35 text-sm font-light">×</span>
@@ -1073,7 +1080,7 @@
             <div class="text-[11px] font-black tracking-[0.28em] text-cyan-300 uppercase">DUAL ARENA</div>
 
             <!-- 회사 로고 가로 1줄 정렬 -->
-            <div class="w-full flex items-center justify-center gap-3 px-1">
+            <div id="center-brand-logos-row" class="w-full flex items-center justify-center gap-3 px-1">
                 <img id="center-logo-cj" src="./logo_cj.png" alt="CJ메조미디어" onerror="this.style.display='none';document.getElementById('center-cj-fb').classList.remove('hidden');">
                 <div id="center-cj-fb" class="hidden text-center"><div class="brand-en font-black text-lg text-white">CJ</div></div>
                 <span class="text-white/35 text-lg font-light shrink-0">×</span>
@@ -5024,8 +5031,8 @@
             const titleTxt = isFree
                 ? (gs.customGameTitle || APP.activeFreePresetMeta?.eventName || CONFIG.gameTitles[APP.activeGame] || '스크린 랜덤 뽑기')
                 : (CONFIG.gameTitles[APP.activeGame] || '스크린 랜덤 뽑기');
-            const brandTxt = (isFree && gs.customFooterBrand)
-                ? gs.customFooterBrand
+            const brandTxt = isFree
+                ? (gs.customFooterBrand || 'LUCKY DRAW')
                 : (CONFIG.footerBrand || 'CJ MEZZOMEDIA\n× DXE');
             const tSize = Math.max(16, Math.min(120, Number(CONFIG.titleSize) || 36));
             let finalTitleSize = tSize;
@@ -5138,6 +5145,7 @@
             const stageWrap = document.getElementById('stage-wrap');
             const isDual = APP.playerCount === 2 && APP.activeGame === 'claw';
             stageWrap.classList.toggle('dual-mode', isDual);
+            stageWrap.classList.toggle('free-hide-logos', APP.selectedMode === 'free');
             document.getElementById('kiosk-shell-p2').classList.toggle('hidden', !isDual);
 
             document.getElementById('lobby-screen').classList.add('hidden'); document.getElementById('lobby-3d-canvas').classList.add('hidden');
