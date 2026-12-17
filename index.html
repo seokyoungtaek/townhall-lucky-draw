@@ -6303,7 +6303,6 @@
                     if (distXZ < 0.76) stopY = Math.max(stopY, cap.body.position.y + 0.80);
                 }
                 if (clawPos.y <= stopY) { clawPos.y = stopY; STATE.phase = 'CLOSING'; STATE.phaseTimer = 0.46; targetClawOpenAngle = 0.14; SoundFX.grab(); evaluateClawGrab(); }
-            }
             } else if (STATE.phase === 'CLOSING') {
                 STATE.phaseTimer -= dt; holdGrabbedCapsule(); activeMotion = true;
                 if (STATE.phaseTimer <= 0) STATE.phase = 'LIFTING';
