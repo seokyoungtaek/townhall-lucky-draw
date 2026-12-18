@@ -1859,8 +1859,12 @@
                                     <input id="free-hidden-num" type="text" inputmode="numeric" maxlength="4" placeholder="예: 777 또는 3000" class="w-full px-2.5 py-1.5 rounded-lg border border-rose-300 text-xs font-black bg-white text-center">
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">이미지 파일 / URL</label>
-                                    <input id="free-hidden-img-in" type="text" placeholder="예: special.png 또는 URL" class="w-full px-2 py-1.5 rounded-lg border text-xs font-mono bg-white">
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">이미지 URL 또는 업로드</label>
+                                    <div class="flex items-center gap-1">
+                                        <input id="free-hidden-img-in" type="text" placeholder="URL 또는 우측 📁 업로드" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg border text-xs font-mono bg-white">
+                                        <button id="btn-free-hidden-img-up" type="button" title="PC에서 이미지 업로드 (자동 용량 최적화)" class="px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-black shrink-0">📁</button>
+                                        <input id="free-hidden-img-file" type="file" accept="image/*" class="hidden">
+                                    </div>
                                 </div>
                             </div>
                             <input id="free-hidden-title-in" type="text" placeholder="히든 타이틀 (예: 전 팀원 특별 간식!)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white">
@@ -2714,7 +2718,26 @@
                 try { return JSON.parse(localStorage.getItem(this.LOCAL_KEY) || '[]'); } catch (e) { return []; }
             },
             writeLocalAll(arr) {
-                try { localStorage.setItem(this.LOCAL_KEY, JSON.stringify(arr || [])); } catch (e) {}
+                try {
+                    localStorage.setItem(this.LOCAL_KEY, JSON.stringify(arr || []));
+                } catch (e) {
+                    // 브라우저 로컬 캐시(5MB) 초과 시 로컬 사본에서만 data:image/ 제외 (구글 시트에는 원본 유지)
+                    try {
+                        const slim = (arr || []).map(item => {
+                            const copy = JSON.parse(JSON.stringify(item));
+                            if (copy.settings) {
+                                if (String(copy.settings.kujiHiddenImage || '').startsWith('data:')) copy.settings.kujiHiddenImage = '';
+                                ['claw', 'kuji'].forEach(g => {
+                                    (copy.settings.prizesByGame?.[g] || []).forEach(p => {
+                                        if (String(p.image || '').startsWith('data:')) p.image = '';
+                                    });
+                                });
+                            }
+                            return copy;
+                        });
+                        localStorage.setItem(this.LOCAL_KEY, JSON.stringify(slim));
+                    } catch (err) {}
+                }
             },
             async list(gameFilter = null) {
                 let items = [];
@@ -4417,7 +4440,7 @@
                             Net.pub(T.ackPrefix + msg.clientId, {
                                 ok: true, queueMode: false, playMode: APP.selectedMode, gasUrl: SheetAPI.gasUrl,
                                 eventTitle: CONFIG.eventTitle, serverName: getCurrentServerLabel(slot),
-                                activeGame: APP.activeGame, prizes: getVisibleKujiPrizes(),
+                                activeGame: APP.activeGame, prizes: getVisibleKujiPrizes().map(p => ({ ...p, image: (p.image||'').startsWith('data:') ? '' : (p.image||'') })),
                                 finalePrizeIdx: STATE.finalePrizeIdx, finaleTotal: STATE.finaleBoard.length
                             });
                         } else {
@@ -4845,7 +4868,7 @@
                     wonPrizeObj: (STATE.phase === 'REVEALING' || STATE.phase === 'KUJI_DECISION') ? STATE.lastPrize : null,
                     revealCode: STATE.lastTicketCode || '',
                     kujiDecision: STATE.phase === 'KUJI_DECISION' ? STATE.kujiPendingDecision : null,
-                    prizes: getVisibleKujiPrizes(),
+                    prizes: getVisibleKujiPrizes().map(p => ({ ...p, image: (p.image||'').startsWith('data:') ? '' : (p.image||'') })),
                     kujiError: STATE.lastKujiError || '',
                     finalePrizeIdx: STATE.finalePrizeIdx, finaleSelectedNum: STATE.finaleSelectedNum, finaleTotal: STATE.finaleBoard.length,
                     finalePeelOpen: STATE.finalePeelOpen, finaleCurrentWinner: STATE.finaleCurrentWinner,
@@ -6847,7 +6870,9 @@
             },
 
             triggerAirShake() {
-                if (this.state.phase !== 'IDLE' || this.state.playsLeft <= 0 || this.state.airShakeUsed) return;
+                if (!APP.isHost || APP.activeGame !== 'claw' || this.state.phase !== 'IDLE') return;
+                if (this.state.playsLeft <= 0) { showToast('[2P] 먼저 2P QR 인증으로 플레이를 시작하세요! 📱', 'warn', 2); return; }
+                if (this.state.airShakeUsed) { showToast('💨 [2P] 판 띄우기 찬스는 한 게임당 1회만 가능합니다!', 'warn', 2); return; }
                 this.state.airShakeUsed = true;
                 this.state.bedWaveTimer = 2.1;
                 SoundFX.airShake();
@@ -8900,9 +8925,49 @@
             }
         }
 
+        // ★ PC 로컬 이미지 업로드 시 480px WebP로 자동 압축 (1장당 약 15~30KB)
+        function compressImageFileToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('파일 읽기 실패'));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('지원하지 않는 이미지 형식입니다.'));
+                    img.onload = () => {
+                        const encode = (maxDim, quality) => {
+                            let w = img.naturalWidth || img.width;
+                            let h = img.naturalHeight || img.height;
+                            if (w > maxDim || h > maxDim) {
+                                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                            }
+                            const cvs = document.createElement('canvas');
+                            cvs.width = Math.max(1, w);
+                            cvs.height = Math.max(1, h);
+                            const ctx = cvs.getContext('2d');
+                            ctx.clearRect(0, 0, cvs.width, cvs.height);
+                            ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+                            let dataUrl = cvs.toDataURL('image/webp', quality);
+                            if (!dataUrl.startsWith('data:image/webp')) {
+                                dataUrl = cvs.toDataURL('image/jpeg', quality);
+                            }
+                            return dataUrl;
+                        };
+                        let out = encode(480, 0.80);
+                        if (out.length > 55000) out = encode(360, 0.72);
+                        if (out.length > 55000) out = encode(280, 0.65);
+                        resolve(out);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
         function renderPrizeEditor(containerId, listArr) {
             const listEl = document.getElementById(containerId); if (!listEl) return; listEl.innerHTML = '';
-            const isKujiEditor = (containerId === 'admin-prize-list' && adminEditingGame === 'kuji') || (containerId === 'free-prize-list' && APP.activeGame === 'kuji');
+            const isFreeEditor = containerId === 'free-prize-list';
+            const isKujiEditor = (containerId === 'admin-prize-list' && adminEditingGame === 'kuji') || (isFreeEditor && APP.activeGame === 'kuji');
             const header = document.createElement('div');
             header.className = 'hidden sm:grid grid-cols-12 gap-1.5 px-2 py-1.5 rounded-lg bg-slate-200/75 text-[10px] font-black text-slate-600 text-center';
             header.innerHTML = isKujiEditor
@@ -8910,14 +8975,14 @@
                     <div class="col-span-1">등급</div>
                     <div class="col-span-1">연출</div>
                     <div class="col-span-2 text-left pl-1">상품명</div>
-                    <div class="col-span-3 text-left pl-1">이미지 파일/URL</div>
+                    <div class="col-span-3 text-left pl-1">이미지 URL / 업로드</div>
                     <div class="col-span-2 text-left pl-1">당첨 문구</div>
                     <div class="col-span-1">재고</div>
                     <div class="col-span-2">순서 / 삭제</div>`
                 : `
                     <div class="col-span-1">등급</div>
                     <div class="col-span-2 text-left pl-1">상품명</div>
-                    <div class="col-span-3 text-left pl-1">이미지 파일/URL</div>
+                    <div class="col-span-3 text-left pl-1">이미지 URL / 업로드</div>
                     <div class="col-span-2 text-left pl-1">당첨 문구</div>
                     <div class="col-span-1">재고</div>
                     <div class="col-span-1">가중치</div>
@@ -8938,7 +9003,11 @@
                         <option value="speed" ${defaultMode==='speed'?'selected':''}>⚡ 스피드</option>
                     </select>` : ''}
                     <input data-f="name" value="${p.name||''}" placeholder="상품명" class="${isKujiEditor ? 'col-span-7 sm:col-span-2' : 'col-span-10 sm:col-span-2'} px-2 py-1 rounded-lg border text-xs font-bold bg-white">
-                    <input data-f="image" value="${p.image||''}" placeholder="이미지 파일/URL (예: ipad.png)" class="col-span-12 sm:col-span-3 px-2 py-1 rounded-lg border border-sky-200 text-xs font-mono bg-white">
+                    <div class="col-span-12 sm:col-span-3 flex items-center gap-1">
+                        <img data-img-prev class="${p.image ? '' : 'hidden'} w-6 h-6 rounded object-contain bg-white border border-slate-200 shrink-0" alt="">
+                        <input data-f="image" placeholder="이미지 파일/URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-sky-200 text-xs font-mono bg-white">
+                        ${isFreeEditor ? `<button data-img-up type="button" title="PC에서 이미지 업로드 (자동 용량 최적화)" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-black shrink-0">📁</button><input data-img-file type="file" accept="image/*" class="hidden">` : ''}
+                    </div>
                     <input data-f="desc" value="${p.desc||''}" placeholder="당첨 문구" class="col-span-12 sm:col-span-2 px-2 py-1 rounded-lg border text-xs bg-white">
                     <input type="number" min="0" data-f="stock" value="${p.stock}" title="경품 수량(재고)" placeholder="수량" class="${isKujiEditor ? 'col-span-4' : 'col-span-3'} sm:col-span-1 px-1 py-1 rounded-lg border border-emerald-300 text-xs font-black text-center bg-white">
                     ${isKujiEditor ? '' : `<input type="number" min="0" data-f="weight" value="${p.weight}" title="확률 가중치" placeholder="가중치" class="col-span-3 sm:col-span-1 px-1 py-1 rounded-lg border border-indigo-300 text-xs font-black text-center bg-white">`}
@@ -8948,11 +9017,45 @@
                         <button data-move-down type="button" ${isLast ? 'disabled' : ''} title="아래로 이동" class="px-1.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-30 disabled:pointer-events-none text-[10px] font-black transition">▼</button>
                         <button data-del-btn type="button" title="경품 삭제" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600 text-[10px] font-black transition">✕</button>
                     </div>`;
-                row.querySelectorAll('input, select').forEach(inp => inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', e => {
+                const imgInp = row.querySelector('[data-f="image"]');
+                const imgPrev = row.querySelector('[data-img-prev]');
+                const syncThumb = (val) => {
+                    const src = resolveImgSrc(val);
+                    if (src && imgPrev) {
+                        imgPrev.src = src; imgPrev.classList.remove('hidden');
+                        imgPrev.onerror = () => imgPrev.classList.add('hidden');
+                    } else if (imgPrev) imgPrev.classList.add('hidden');
+                };
+                if (imgInp) { imgInp.value = p.image || ''; syncThumb(p.image || ''); }
+
+                row.querySelectorAll('input[data-f], select[data-f]').forEach(inp => inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', e => {
                     const f = e.target.dataset.f;
                     listArr[i][f] = (f === 'weight' || f === 'stock') ? Math.max(0, Number(e.target.value) || 0) : e.target.value;
                     if (f === 'weight' || f === 'stock') updatePrizeMetrics(containerId, listArr);
+                    if (f === 'image') syncThumb(e.target.value);
                 }));
+                if (isFreeEditor) {
+                    const upBtn = row.querySelector('[data-img-up]');
+                    const fileInp = row.querySelector('[data-img-file]');
+                    upBtn?.addEventListener('click', () => fileInp?.click());
+                    fileInp?.addEventListener('change', async e => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                            upBtn.textContent = '⏳';
+                            const dataUrl = await compressImageFileToDataUrl(file);
+                            listArr[i].image = dataUrl;
+                            if (imgInp) imgInp.value = dataUrl;
+                            syncThumb(dataUrl);
+                            showToast(`🖼️ [${listArr[i].name || '경품'}] 이미지가 최적화되어 첨부되었습니다! (${Math.round(dataUrl.length / 1024)}KB)`, 'super');
+                        } catch (err) {
+                            alert(err?.message || '이미지 업로드 오류');
+                        } finally {
+                            upBtn.textContent = '📁';
+                            e.target.value = '';
+                        }
+                    });
+                }
                 row.querySelector('[data-move-up]')?.addEventListener('click', () => {
                     if (i <= 0) return;
                     [listArr[i - 1], listArr[i]] = [listArr[i], listArr[i - 1]];
@@ -9758,6 +9861,23 @@
             document.getElementById('free-excel-file-input')?.addEventListener('change', e => {
                 handleKujiExcelUpload(e.target.files?.[0]);
                 e.target.value = '';
+            });
+            document.getElementById('btn-free-hidden-img-up')?.addEventListener('click', () => document.getElementById('free-hidden-img-file')?.click());
+            document.getElementById('free-hidden-img-file')?.addEventListener('change', async e => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const upBtn = document.getElementById('btn-free-hidden-img-up');
+                try {
+                    if (upBtn) upBtn.textContent = '⏳';
+                    const dataUrl = await compressImageFileToDataUrl(file);
+                    document.getElementById('free-hidden-img-in').value = dataUrl;
+                    showToast(`🖼️ 히든 넘버 이미지가 최적화되어 첨부되었습니다! (${Math.round(dataUrl.length / 1024)}KB)`, 'super');
+                } catch (err) {
+                    alert(err?.message || '이미지 업로드 오류');
+                } finally {
+                    if (upBtn) upBtn.textContent = '📁';
+                    e.target.value = '';
+                }
             });
             document.getElementById('btn-free-reset-prizes')?.addEventListener('click', () => {
                 draftFreePrizes = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
