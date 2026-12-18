@@ -7546,7 +7546,9 @@
         function updateKujiBonusToggleUI() {
             const btn = document.getElementById('btn-kuji-bonus-toggle');
             if (btn) {
-                if (STATE.finaleBonusMode) {
+                if (APP.selectedMode === 'free') {
+                    btn.classList.add('hidden');
+                } else if (STATE.finaleBonusMode) {
                     btn.textContent = '✨ 보너스 ON';
                     btn.className = 'px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-rose-400 text-slate-950 border border-white text-[11px] font-black shadow-lg animate-pulse transition';
                 } else {
@@ -7554,12 +7556,6 @@
                     btn.className = 'px-2.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/70 text-amber-200 text-[11px] font-black shadow transition';
                 }
             }
-            const liveBox = document.getElementById('finale-live-prize-box');
-            if (liveBox) {
-                liveBox.style.borderColor = STATE.finaleBonusMode ? 'rgba(244, 63, 94, 0.95)' : 'rgba(251, 191, 36, 0.55)';
-                liveBox.style.boxShadow = STATE.finaleBonusMode ? '0 0 28px rgba(244, 63, 94, 0.45)' : '';
-            }
-        }
 
         async function toggleKujiBonusMode(forceState = null, skipConfirm = false) {
             if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION' || APP.selectedMode === 'free') return;
