@@ -5198,6 +5198,7 @@
             // switchVisibleGameView 내부: 자율 모드 쿠지 설정 버튼 노출 & 구글 시트 동기화 버튼 숨김
             const isFreeKuji = isKuji && APP.selectedMode === 'free';
             document.getElementById('btn-kuji-free-settings')?.classList.toggle('hidden', !isFreeKuji);
+            document.getElementById('btn-kuji-bonus-toggle')?.classList.toggle('hidden', isFreeKuji);
             document.getElementById('btn-finale-sync-sheet')?.classList.toggle('hidden', isFreeKuji);
 
             if (g === 'claw') { if (!renderer) init3D(); else spawnHybridCapsules(getActiveGameSettings().capsuleCount); onResize(); }
@@ -7512,6 +7513,7 @@
         function getVisibleKujiPrizes() {
             const all = getActivePrizes('kuji');
             if (!all.length) return [];
+            if (APP.selectedMode === 'free') return all;
             if (STATE.finaleBonusMode) {
                 const bonusOnly = all.filter(isKujiBonusPrize);
                 return bonusOnly.length ? bonusOnly : all;
@@ -7539,7 +7541,7 @@
         }
 
         async function toggleKujiBonusMode(forceState = null, skipConfirm = false) {
-            if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION') return;
+            if (!APP.isHost || STATE.finaleDrawing || STATE.phase === 'KUJI_DECISION' || APP.selectedMode === 'free') return;
             const nextMode = (typeof forceState === 'boolean') ? forceState : !STATE.finaleBonusMode;
             if (nextMode === STATE.finaleBonusMode) return;
 
@@ -10117,6 +10119,7 @@
                     if (e.code==='ArrowUp') { e.preventDefault(); DualSlot2P.handleMove(null, -1); }
                     if (e.code==='ArrowDown') { e.preventDefault(); DualSlot2P.handleMove(null, 1); }
                     if (e.code==='Enter') { e.preventDefault(); DualSlot2P.handleAction(); }
+                    if (e.code==='ShiftRight' || e.code==='Numpad0') DualSlot2P.triggerAirShake();
                 } else {
                     if (e.code==='ArrowLeft') handleMoveInput(-1, null);
                     if (e.code==='ArrowRight') handleMoveInput(1, null);
