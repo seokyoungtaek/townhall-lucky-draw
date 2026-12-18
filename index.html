@@ -1813,9 +1813,9 @@
                     </div>
                 </section>
 
-                <!-- ★ B. 피날레 이치방 쿠지 전용 3컬럼 패널 (엑셀 명단/뽑기개수 + 커스텀 히든 넘버 + 쿠지 디자인) -->
+                <!-- ★ B. 피날레 이치방 쿠지 전용 2컬럼 패널 (엑셀 명단/뽑기개수 + 쿠지 디자인) -->
                 <section id="free-pnl-kuji-wrap" class="hidden bg-white rounded-2xl p-4 border-2 border-amber-300 space-y-3">
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                         <!-- 1) 참가자 명단 (엑셀 업로드) & 뽑기 개수 -->
                         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
                             <div class="font-black text-xs text-amber-800">📋 쿠지 보드 구성 (개수 / 엑셀 명단)</div>
@@ -1845,8 +1845,8 @@
                             </div>
                         </div>
 
-                        <!-- 2) 커스텀 히든 넘버 설정 -->
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                        <!-- 2) 커스텀 히든 넘버 설정 (자율 모드 비노출) -->
+                        <div class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
                             <div class="flex items-center justify-between">
                                 <div class="font-black text-xs text-rose-700">🌟 커스텀 히든 넘버 설정</div>
                                 <label class="flex items-center gap-1.5 text-[11px] font-black cursor-pointer">
@@ -7412,11 +7412,7 @@
 
         // ★ 현재 모드(행사/자율)에 맞는 활성 히든 넘버 문자열 반환
         function getActiveKujiHiddenNumStr() {
-            if (APP.selectedMode === 'free') {
-                const fs = APP.freeSettings;
-                if (!fs.kujiHiddenEnabled) return '';
-                return String(fs.kujiHiddenNum || '').replace(/[^0-9]/g, '');
-            }
+            if (APP.selectedMode === 'free') return '';
             return '3000';
         }
 
@@ -7829,6 +7825,7 @@
             if (remainEl) remainEl.textContent = `${total - openedCount} / ${total}`;
             const selNumEl = document.getElementById('finale-selected-num');
             if (selNumEl) {
+                selNumEl.title = APP.selectedMode === 'free' ? '클릭하여 번호를 직접 입력하세요' : '클릭하여 번호를 직접 입력하세요 (히든: 3000)';
                 const liveText = (typeof STATE.finaleLiveInputStr === 'string')
                     ? STATE.finaleLiveInputStr
                     : String(STATE.finaleSelectedNum);
